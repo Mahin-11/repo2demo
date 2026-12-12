@@ -2,7 +2,11 @@
 
 Turn a public GitHub URL into a video of the project actually running, with captions tied to captured output.
 
-**Status: experimental.** This agent runs real code in Docker, retains evidence and failures, and refuses unsupported caption claims. Benchmark results are generated in [EVAL.md](EVAL.md); unmeasured results are never advertised as successes. A repository GIF will appear here after a verified successful run.
+**Status: experimental.** This agent runs real code in Docker, retains evidence and failures, and refuses unsupported caption claims. Benchmark results are generated in [EVAL.md](EVAL.md); unmeasured results are never advertised as successes. 
+
+![A real Click styling example recorded by repo2demo](assets/click-demo.gif)
+
+A real Click API call, source-installed and recorded in the offline sandbox. The GIF is a narrow styling example; it does not demonstrate all of Click.
 
 ## One command, any public repo URL
 
@@ -23,12 +27,12 @@ flowchart LR
     Repair --> Plan
     Sandbox --> Capture[Timestamped terminal / Playwright captures]
     Capture --> Captions[Extractive captions + evidence IDs]
-    Captions --> Verify[Independent LLM + exact-quote checks]
+    Captions --> Verify[Separate verifier + exact-quote checks]
     Verify -->|reject| Captions
     Verify --> Compose[FFmpeg MP4 + square MP4 + GIF]
 ```
 
-Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Local generation is constrained to the JSON schema. The planner receives actual README code examples and small source examples; rejected candidates and errors are retained for repair. Raw Python library examples run in CPython expression-display mode inside the container. Captions select actual output quotes and cite exact evidence lines. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
+Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Local generation is constrained to the JSON schema. The planner receives actual README code examples and small source examples; rejected candidates and errors are retained for repair. Raw Python library examples run in CPython expression-display mode inside the container. Captions select actual output quotes and cite exact evidence lines. A separate call to the same local model verifies them alongside deterministic checks. Grounded means visible in the recording; it does not certify statements printed by a repository. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
 
 ## Setup
 
@@ -81,10 +85,10 @@ This demonstrates core components; it is not a recursive run of the full agent.
 - Cloned target-repository code is never executed or imported on the host. Text inspection and cloning occur on the host; installation and execution occur in containers.
 - UID 1000, two CPUs, 1536 MB memory/no extra swap, 128 tasks (256 for browser capture), capabilities dropped, no new privileges, read-only root filesystem, bounded temporary storage, and a wall-clock deadline.
 - Exactly one host mount: that attempt's external sandbox output folder. No Docker socket, home directory, SSH agent, host credentials, or host environment variables are forwarded.
-- Dependency install has internet. The demo and browser steps use `--network none`. The browser is in the same container as the app; no published ports are needed.
+- Dependency install has internet. The demo and browser steps use `--network none`. HTTP-client examples may use a visibly labeled localhost input fixture. The browser is in the same container as the app; no published ports are needed.
 - Logs and terminal recordings are scrubbed before saving, including tokens split across output chunks. Browser DOM text and inputs are scrubbed before sampled screenshots; images/canvas/iframes and CSS backgrounds are hidden. Raw browser video is never persisted.
 - Mandatory credentials, paid APIs, and GPUs are clean failures. No repo-supplied Dockerfile is built unchecked: its safe installation intent may be mapped into the trusted tooling image. Dockerfiles that need root/system privileges are not supported.
-- All large artifacts belong under the external data root. New work stops below 8,000,000,000 free bytes. Loading the optional browser image requires at least 10 GB free.
+- All large artifacts belong under the external data root. The default reserve is 8 GB on the host filesystem; `REPO2DEMO_DISK_GUARD=data` checks the external data filesystem instead. The default policy requires 10 GB host headroom before loading the browser image.
 
 Containers are a practical isolation boundary, not a proof against kernel/engine vulnerabilities. Dependency installation still has network access, so only public source data is made available inside the mount. Secret matching is heuristic; visual media is hidden rather than claimed to be perfectly OCR-scrubbed. The default workflow does not enable voiceover.
 
@@ -99,12 +103,14 @@ repo2demo-eval --split held-out
 repo2demo-eval --report-only
 ```
 
+<!-- measured-results -->
+
 See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure breakdown. Never quote a full-set rate unless every selected repository completed. Selected hard cases intentionally exercise Rust builds and large web stacks.
 
 ## Limitations and roadmap
 
-This is a research prototype. Linux ARM64, offline execution, missing system packages, source-version metadata, and local-model planning can all prevent a run. A library snippet demonstrates only that snippet. Browser output is sampled at up to 2 fps with media hidden; it is not a full-fidelity screen recording. Native devcontainers, root installs, GPU programs, interactive TUI controls, and arbitrary notebooks are not generally supported. Voiceover is off and currently unimplemented. The agent does not bypass authentication or invent an evaluation result.
+This is a research prototype. Linux ARM64, offline execution, missing system packages, source-version metadata, and local-model planning can all prevent a run. A library snippet demonstrates only that snippet. Local-model repairs can repeat invalid syntax or incorrect assertions; a functioning call can therefore be rejected. Short outputs can produce repetitive captions. Browser output is sampled at up to 2 fps with media hidden; it is not a full-fidelity screen recording. Native devcontainers, root installs, GPU programs, interactive TUI controls, and arbitrary notebooks are not generally supported. Voiceover is off and currently unimplemented. The agent does not bypass authentication or invent an evaluation result.
 
-Next: smaller browser tooling, broader language support, stronger source-provenance checks, visual OCR redaction, and independent human evaluation.
+Next: better planning and repair, richer demonstrations, smaller browser tooling, broader language support, visual OCR redaction, and independent human evaluation.
 
 MIT licensed. Design decisions: [DECISIONS.md](DECISIONS.md).

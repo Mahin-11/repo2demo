@@ -2,8 +2,12 @@
 
 import json
 import os
+from pathlib import Path
 
-os.environ.setdefault("HF_HOME", "/Volumes/Untitled/repo2demo/hf")
+os.environ.setdefault(
+    "HF_HOME",
+    str(Path(os.environ.get("REPO2DEMO_DATA", "/Volumes/Untitled/repo2demo")) / "hf"),
+)
 os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
 from huggingface_hub import snapshot_download
 
