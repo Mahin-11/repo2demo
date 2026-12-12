@@ -1,56 +1,161 @@
 """Local default; optional explicitly selected API. Keys stay in memory."""
+
 from __future__ import annotations
+
 import json
 import os
-from pathlib import Path
+import selectors
+import subprocess
+import sys
+import time
 import urllib.request
+from pathlib import Path
+
 from .security import DATA, scrub
 
-PROMPTS = Path(__file__).parent/"prompts"
+PROMPTS = Path(__file__).parent / "prompts"
+
 
 class LLM:
     def __init__(self, backend: str = "local") -> None:
         self.backend = backend
-        self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA/"models/qwen3-4b"))
+        self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA / "models/qwen3-4b"))
         self.loaded = None
 
     def release(self) -> None:
-        if self.loaded is not None:
-            self.loaded = None
-            import gc
-            gc.collect()
-            import mlx.core as mx
-            mx.clear_cache()
+        if getattr(self, "worker", None) is not None:
+            worker = self.worker
+            self.worker = None
+            if worker.poll() is None:
+                worker.terminate()
+                try:
+                    worker.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    worker.kill()
+                    worker.wait()
+            for pipe in (worker.stdin, worker.stdout, worker.stderr):
+                if pipe is not None:
+                    pipe.close()
+
+    def _local(self, system: str, user: str, max_tokens: int) -> str:
+        from .security import check_disk, clean_env
+
+        if getattr(self, "worker", None) is None:
+            env = clean_env() | {
+                "HF_HOME": str(DATA / "hf"),
+                "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
+                "HF_HUB_OFFLINE": "1",
+                "REPO2DEMO_DISK_GUARD": os.environ.get("REPO2DEMO_DISK_GUARD", "host"),
+            }
+            self.worker = subprocess.Popen(
+                [sys.executable, "-u", "-m", "repo2demo.llm_worker"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=env,
+                text=True,
+                bufsize=1,
+            )
+        worker = self.worker
+        assert worker.stdin is not None and worker.stdout is not None
+        worker.stdin.write(
+            json.dumps(
+                {"model": self.model, "system": system, "user": user, "max_tokens": max_tokens}
+            )
+            + "\n"
+        )
+        worker.stdin.flush()
+        end = min(getattr(self, "deadline", float("inf")), time.monotonic() + 300)
+        selector = selectors.DefaultSelector()
+        selector.register(worker.stdout, selectors.EVENT_READ, "result")
+        if worker.stderr is not None:
+            selector.register(worker.stderr, selectors.EVENT_READ, "progress")
+        try:
+            while True:
+                if time.monotonic() >= end:
+                    raise TimeoutError("local inference hard wall-clock timeout")
+                check_disk()
+                for key, _ in selector.select(0.25):
+                    line = key.fileobj.readline()
+                    if not line:
+                        selector.unregister(key.fileobj)
+                        continue
+                    if key.data == "progress":
+                        try:
+                            progress = json.loads(line)
+                            if "progress" in progress:
+                                print("INFERENCE " + scrub(progress["progress"]), flush=True)
+                        except ValueError:
+                            pass
+                        continue
+                    response = json.loads(line)
+                    if "error" in response:
+                        raise RuntimeError("infrastructure: " + response["error"])
+                    return response["text"]
+                if worker.poll() is not None:
+                    raise RuntimeError("infrastructure: local model worker exited")
+        except BaseException:
+            self.release()
+            raise
+        finally:
+            selector.close()
 
     def complete(self, prompt_name: str, payload: dict, max_tokens: int = 1800) -> dict:
-        system = (PROMPTS/(prompt_name+".txt")).read_text()
+        system = (PROMPTS / (prompt_name + ".txt")).read_text()
         user = scrub(json.dumps(payload, ensure_ascii=False))
         if self.backend == "local":
-            from mlx_lm import load, generate
-            from mlx_lm.sample_utils import make_sampler
-            if self.loaded is None:
-                self.loaded = load(self.model, tokenizer_config={"trust_remote_code": False})
-            model, tokenizer = self.loaded
-            prompt = tokenizer.apply_chat_template([{"role":"system", "content":system}, {"role":"user", "content":user}], tokenize=False, add_generation_prompt=True)
-            raw = generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens,
-                           sampler=make_sampler(temp=0), max_kv_size=4096, prefill_step_size=128, verbose=False)
+            raw = self._local(system, user, max_tokens)
         else:
             provider = self.backend
-            key = os.environ.get("ANTHROPIC_API_KEY" if provider == "anthropic" else "OPENAI_API_KEY")
+            key = os.environ.get(
+                "ANTHROPIC_API_KEY" if provider == "anthropic" else "OPENAI_API_KEY"
+            )
             if not key:
                 raise ValueError("Optional API backend requires a key already in the environment")
             if provider == "anthropic":
-                endpoint = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com") + "/v1/messages"
-                body = {"model":os.environ.get("REPO2DEMO_API_MODEL", "claude-sonnet-4-20250514"), "system":system, "messages":[{"role":"user", "content":user}], "max_tokens":max_tokens}
-                headers = {"x-api-key":key, "anthropic-version":"2023-06-01", "Content-Type":"application/json"}
+                endpoint = (
+                    os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+                    + "/v1/messages"
+                )
+                body = {
+                    "model": os.environ.get("REPO2DEMO_API_MODEL", "claude-sonnet-4-20250514"),
+                    "system": system,
+                    "messages": [{"role": "user", "content": user}],
+                    "max_tokens": max_tokens,
+                }
+                headers = {
+                    "x-api-key": key,
+                    "anthropic-version": "2023-06-01",
+                    "Content-Type": "application/json",
+                }
             else:
-                endpoint = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/") + "/chat/completions"
-                body = {"model":os.environ.get("REPO2DEMO_API_MODEL", "gpt-4.1-mini"), "messages":[{"role":"system", "content":system}, {"role":"user", "content":user}], "max_tokens":max_tokens, "temperature":0}
-                headers = {"Authorization":"Bearer "+key,"Content-Type":"application/json"}
+                endpoint = (
+                    os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+                    + "/chat/completions"
+                )
+                body = {
+                    "model": os.environ.get("REPO2DEMO_API_MODEL", "gpt-4.1-mini"),
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "max_tokens": max_tokens,
+                    "temperature": 0,
+                }
+                headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
             req = urllib.request.Request(endpoint, data=json.dumps(body).encode(), headers=headers)
-            with urllib.request.urlopen(req, timeout=180) as response:
+            with urllib.request.urlopen(
+                req,
+                timeout=max(
+                    1, min(180, getattr(self, "deadline", float("inf")) - time.monotonic())
+                ),
+            ) as response:
                 data = json.load(response)
-            raw = data["content"][0]["text"] if provider == "anthropic" else data["choices"][0]["message"]["content"]
+            raw = (
+                data["content"][0]["text"]
+                if provider == "anthropic"
+                else data["choices"][0]["message"]["content"]
+            )
         raw = raw.strip()
         if raw.startswith("```"):
             raw = raw.split("\n", 1)[1].rsplit("```", 1)[0]

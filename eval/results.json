@@ -6,7 +6,7 @@
       "successes": 0,
       "success_rate": 0.0,
       "failures": {
-        "unclear": 1
+        "timeout": 1
       }
     },
     "held-out": {
@@ -24,40 +24,24 @@
       "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
       "source": "https://github.com/psf/black",
       "success": false,
-      "attempts": 3,
-      "failure_category": "unclear",
-      "duration_seconds": 36.701,
+      "attempts": 1,
+      "failure_category": "timeout",
+      "duration_seconds": 242.125,
       "grounding": null,
       "artifacts": {},
       "name": "black",
-      "error": "'utf-8' codec can't decode byte 0xb0 in position 37: invalid start byte",
+      "error": "local inference hard wall-clock timeout",
       "attempt_log": [
         {
           "attempt": 1,
           "stage": "plan",
           "success": false,
-          "error": "'utf-8' codec can't decode byte 0xb0 in position 37: invalid start byte",
-          "failure_category": "unclear",
-          "duration_seconds": 10.380550792033318
-        },
-        {
-          "attempt": 2,
-          "stage": "plan",
-          "success": false,
-          "error": "'utf-8' codec can't decode byte 0xb0 in position 37: invalid start byte",
-          "failure_category": "unclear",
-          "duration_seconds": 0.0745600409572944
-        },
-        {
-          "attempt": 3,
-          "stage": "plan",
-          "success": false,
-          "error": "'utf-8' codec can't decode byte 0xb0 in position 37: invalid start byte",
-          "failure_category": "unclear",
-          "duration_seconds": 0.006461541983298957
+          "error": "local inference hard wall-clock timeout",
+          "failure_category": "timeout",
+          "duration_seconds": 240.5966607920127
         }
       ],
-      "fingerprint": "bcd5689a81728980c24135e39d1b18112439e413241e861e770b8cb04573bae0"
+      "fingerprint": "3d1b745d4f7708816c3a746092008ed4a2a90ba37c06c338568469e8fcb9ac53"
     }
   ]
 }

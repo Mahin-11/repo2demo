@@ -13,3 +13,5 @@
 
 - 2026-12-12: User authorized completion through GitHub publication before discussing posting. Resolved the synthetic URL fixture using an exact match digest limited to tests/test_core.py, including historical blobs. All logs are still redacted and all other findings block publication. LinkedIn posting is deferred.
 - Docker’s documented digest-pinned desktop-reclaim-space utility reclaimed unused blocks after scoped cleanup, restoring the reserve above 9 GB without deleting unrelated containers or images. This trusted maintenance utility is separate from untrusted repository execution.
+
+- 2026-12-12: User clarified that the external drive should be used without stalling over Mac space. Session runs use REPO2DEMO_DISK_GUARD=data (8 GB reserve on the data filesystem); the product default retains the host reserve. All large files remain external. Local inference runs in a killable worker with a hard deadline, releases memory before Docker, and inherits no API keys or host secrets. Forced runs archive prior attempts and artifacts externally.

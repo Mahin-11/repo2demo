@@ -6,14 +6,14 @@ Success requires execution with literal output assertions, verified extractive c
 
 | Split | Completed / selected | Successes | Success rate (completed) | Failures |
 |---|---:|---:|---:|---|
-| tuning | 1 / 15 | 0 | 0.0% | {'unclear': 1} |
+| tuning | 1 / 15 | 0 | 0.0% | {'timeout': 1} |
 | held-out | 0 / 5 | 0 | not measured | none observed |
 
 A rate is a full-set result only when completed equals selected. Held-out prompts/code must be frozen before running the held-out split.
 
 | Repository | Split | Success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---:|---:|---|---:|
-| psf/black | tuning | False | 3 | 36.7 | unclear | n/a |
+| psf/black | tuning | False | 1 | 242.1 | timeout | n/a |
 
 ## Accuracy review
 

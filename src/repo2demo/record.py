@@ -1,10 +1,12 @@
 """Trusted recorders. Untrusted programs run exclusively inside Docker."""
+
 from __future__ import annotations
-import codecs
+
 import json
-from pathlib import Path
 import re
-from .security import PATTERNS, ANSI_OSC, scrub
+from pathlib import Path
+
+from .security import ANSI_OSC, PATTERNS, scrub
 
 # Runs under the restricted container user; the host captures its stdout in RAM.
 TERMINAL_RUNNER = r"""
@@ -65,41 +67,87 @@ with sync_playwright() as pw:
 print(json.dumps({'kind':'exit','t':time.monotonic()-start,'index':0,'code':0,'data':''}),flush=True)
 """
 
+
 def scrub_events(events: list[dict]) -> list[dict]:
     """Redact credentials even when a token spans PTY chunks, without retiming."""
-    text = ''.join(e.get('data','') for e in events)
-    spans = sorted([(m.start(),m.end()) for p in [*PATTERNS, ANSI_OSC] for m in p.finditer(text)])
+    text = "".join(e.get("data", "") for e in events)
+    spans = sorted([(m.start(), m.end()) for p in [*PATTERNS, ANSI_OSC] for m in p.finditer(text)])
     ranges: list[list[int]] = []
-    for a,b in spans:
-        if ranges and a <= ranges[-1][1]:ranges[-1][1]=max(b,ranges[-1][1])
-        else:ranges.append([a,b])
-    result=[];offset=0
+    for a, b in spans:
+        if ranges and a <= ranges[-1][1]:
+            ranges[-1][1] = max(b, ranges[-1][1])
+        else:
+            ranges.append([a, b])
+    result = []
+    offset = 0
     for event in events:
-        raw=event.get('data','');end=offset+len(raw);parts=[];cursor=offset
-        for a,b in ranges:
-            if b<=offset or a>=end:continue
-            parts.append(text[cursor:max(cursor,a)])
-            if offset<=a<end:parts.append('[REDACTED]')
-            cursor=max(cursor,min(b,end))
+        raw = event.get("data", "")
+        end = offset + len(raw)
+        parts = []
+        cursor = offset
+        for a, b in ranges:
+            if b <= offset or a >= end:
+                continue
+            parts.append(text[cursor : max(cursor, a)])
+            if offset <= a < end:
+                parts.append("[REDACTED]")
+            cursor = max(cursor, min(b, end))
         parts.append(text[cursor:end])
-        result.append(event|{'data':''.join(parts)})
-        offset=end
+        result.append(event | {"data": "".join(parts)})
+        offset = end
     return result
+
 
 def evidence(events: list[dict]) -> list[dict]:
     """Stable line IDs retain exact visible output and source timestamps."""
-    lines=[]
+    lines = []
+    pending = {}
+
+    def add(text, event):
+        text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+        if text.strip():
+            lines.append(
+                {
+                    "id": f"L{len(lines) + 1:04}",
+                    "t": event["t"],
+                    "command": event["index"],
+                    "text": scrub(text),
+                    "kind": event["kind"],
+                }
+            )
+
     for event in events:
-        if event['kind'] not in {'output','frame'}:continue
-        # ANSI is interpreted for terminal rendering; strip it for citation text.
-        text=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',event['data'])
-        for line in text.replace('\r\n','\n').replace('\r','\n').splitlines():
-            if line.strip():
-                lines.append({'id':f'L{len(lines)+1:04}', 't':event['t'], 'command':event['index'], 'text':scrub(line), 'kind':event['kind']})
+        kind = event["kind"]
+        index = event["index"]
+        if kind == "frame":
+            for row in event["data"].splitlines():
+                add(row, event)
+        elif kind == "output":
+            raw = pending.get(index, "") + event["data"]
+            rows = raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            pending[index] = rows.pop()
+            for row in rows:
+                add(row, event)
+        elif kind == "exit" and pending.get(index):
+            add(pending.pop(index), event | {"kind": "output"})
+    for index, text in pending.items():
+        add(text, {"kind": "output", "t": events[-1]["t"], "index": index})
     return lines
 
+
 def save_cast(path: Path, events: list[dict], title: str) -> None:
-    header={'version':2,'width':100,'height':30,'timestamp':0,'title':title,'env':{'TERM':'xterm-256color','SHELL':'/bin/sh'}}
-    rows=[json.dumps(header)]
-    rows += [json.dumps([round(e['t'],4),'o',e['data']]) for e in events if e['kind'] in {'command','output'}]
-    path.write_text('\n'.join(rows)+'\n')
+    header = {
+        "version": 2,
+        "width": 100,
+        "height": 30,
+        "timestamp": 0,
+        "title": title,
+        "env": {"TERM": "xterm-256color", "SHELL": "/bin/sh"},
+    }
+    rows = [json.dumps(header)]
+    rows += [
+        json.dumps([round(e["t"], 4), "o", e["data"]])
+        for e in events
+        if e["kind"] in {"command", "output"}
+    ]
+    path.write_text("\n".join(rows) + "\n")
