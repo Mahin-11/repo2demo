@@ -2,7 +2,7 @@
 
 Development host: macOS-26.5.2-arm64-arm-64bit
 Python: 3.11.3 (v3.11.3:f3909b8bc8, Apr  4 2023, 20:12:10) [Clang 13.0.0 (clang-1300.0.29.30)]
-Runtime environment: /Volumes/Untitled/repo2demo/runtime-venv (project .venv symlink, ignored by git).
+Runtime libraries: /Users/m.mahin/Developer/repo2demo/.venv on the internal SSD; model weights and all run data remain external. An unused runtime backup remains under the project external-drive folder.
 
 | Component | Version |
 |---|---|
@@ -30,4 +30,8 @@ CLI runtime: Python 3.11.14 slim bookworm, pinned multi-architecture digest `sha
 
 Optional browser image: project-owned Dockerfile, Playwright 1.62.0; archived at `/Volumes/Untitled/repo2demo/tooling-image.tar` after disk guard triggered. Browser image must be rebuilt or loaded before web capture.
 
-Host RAM: 8 GB. External drive: exFAT; AppleDouble ._*.pth metadata companions must be excluded from a relocated Python environment.
+Host RAM: 8 GB. External drive: exFAT. Transformers scans Python source files eagerly; AppleDouble companions were removed from the external runtime backup. Active runtime libraries now use the internal SSD.
+
+Session evaluation: `REPO2DEMO_DISK_GUARD=data` and `REPO2DEMO_KEEP_MODEL_WARM=1`, following the user’s instruction to continue using the external drive. The default host-reserve policy remains available for other installations.
+
+Ruff: 0.17.7.

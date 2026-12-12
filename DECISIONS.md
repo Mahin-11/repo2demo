@@ -19,3 +19,11 @@
 - Runtime-only Python libraries moved back to the internal SSD after external-drive startup stalls. Weights, snapshots, archives, media, and run caches remain external. Session evaluation can retain a local worker between stages with REPO2DEMO_KEEP_MODEL_WARM=1; timeout/error paths always terminate it. Full forced-run history is retained.
 
 - Tuning trial diagnosis: 4K rotating KV cache discarded the early task instructions in an oversized prompt; the model returned prose. Reduced repository context, replaced verbose schema descriptions with a compact exact output format, retained runtime JSON-schema validation, reinforced the task at the end, and raised the cache ceiling to 8K. Earlier failed trials remain archived; held-out repositories have not been run or inspected for tuning.
+
+- Tuning exposed port=0 on non-web plans; made this unused field valid only for non-web projects while preserving the >=1024 web-port constraint. Venv creation now uses --without-pip plus trusted-image system pip, avoiding redundant pip/setuptools copies on exFAT. Repository dependencies still install into the isolated per-attempt venv.
+
+- Confirmed inside the sandbox that Docker defaulted /tmp to noexec, so uv-build was not discoverable/executable during PEP 517 installation. Installation tmpfs now explicitly allows exec while retaining nosuid/nodev, resource limits, and non-root; offline run tmpfs remains noexec. This does not add host mounts or privileges. Stopped the exploratory batch to validate this generic infrastructure fix before final evaluation.
+
+- Browser smoke diagnosis: Chromium exhausted the 128-task cgroup limit, preventing Playwright from creating its screenshot writer thread. Browser containers now have a bounded 256-task limit; CLI/install containers retain 128, with the same non-root UID, CPU/memory limits, dropped capabilities, and offline network. Full stderr is retained in memory until exit, scrubbed, then saved.
+
+- Infrastructure checks passed: real uv-build source installation recorded SOURCE_ORIGIN=file:///output/repo and executed offline; real Chromium fill/click changed the DOM to Hello, Codex and rendered/decode-checked MP4, square MP4 and GIF. These are infrastructure fixtures, excluded from benchmark success counts. Full-pipeline SIGALRM enforces the CLI deadline, with bounded container cleanup.

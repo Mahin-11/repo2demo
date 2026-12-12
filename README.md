@@ -10,7 +10,7 @@ Turn a public GitHub URL into a video of the project actually running, with capt
 repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/example
 ```
 
-Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×1080), `social.mp4` (1080×1080), `demo.gif` (10 seconds), and `result.json`. Large intermediates, source snapshots, timing data, and evidence live under the external data root. `--force` reruns stages; otherwise matching successful stages can be reused. `--sha` pins a commit. Default sandbox deadline is ten minutes across planning and execution attempts.
+Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×1080), `social.mp4` (1080×1080), `demo.gif` (10 seconds), and `result.json`. Large intermediates, source snapshots, timing data, and evidence live under the external data root. `--force` reruns stages; otherwise matching successful stages can be reused. `--sha` pins a commit. The default hard deadline is ten minutes across the complete pipeline.
 
 ## How it works
 
@@ -47,14 +47,14 @@ pytest -q
 repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/example
 ```
 
-`REPO2DEMO_DATA` changes the data root (default `/Volumes/Untitled/repo2demo`). `REPO2DEMO_MODEL` can point to a compatible local MLX model. On this development Mac, the Python environment also lives on the external drive; see [ENV.md](ENV.md).
+`REPO2DEMO_DATA` changes the data root (default `/Volumes/Untitled/repo2demo`). `REPO2DEMO_MODEL` can point to a compatible local MLX model. On this development Mac, model weights and run data live on the external drive while runtime libraries use the internal SSD; see [ENV.md](ENV.md).
 
 Optional API backends are explicit: `--backend openai` uses an existing `OPENAI_API_KEY`, and `--backend anthropic` uses an existing `ANTHROPIC_API_KEY`. Base URLs and model names can be configured with the corresponding `*_BASE_URL` and `REPO2DEMO_API_MODEL`. Keys are read in memory and never sent into the sandbox.
 
 ## Safety model
 
-- Repository code is never executed or imported on the host. Text inspection and cloning occur on the host; installation and execution occur in containers.
-- UID 1000, two CPUs, 1536 MB memory/no extra swap, 128 processes, capabilities dropped, no new privileges, read-only root filesystem, bounded temporary storage, and a wall-clock deadline.
+- Cloned target-repository code is never executed or imported on the host. Text inspection and cloning occur on the host; installation and execution occur in containers.
+- UID 1000, two CPUs, 1536 MB memory/no extra swap, 128 tasks (256 for browser capture), capabilities dropped, no new privileges, read-only root filesystem, bounded temporary storage, and a wall-clock deadline.
 - Exactly one host mount: that attempt's external sandbox output folder. No Docker socket, home directory, SSH agent, host credentials, or host environment variables are forwarded.
 - Dependency install has internet. The demo and browser steps use `--network none`. The browser is in the same container as the app; no published ports are needed.
 - Logs and terminal recordings are scrubbed before saving, including tokens split across output chunks. Browser DOM text and inputs are scrubbed before sampled screenshots; images/canvas/iframes and CSS backgrounds are hidden. Raw browser video is never persisted.
@@ -78,7 +78,7 @@ See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure break
 
 ## Limitations and roadmap
 
-This is a research prototype. Linux ARM64, offline execution, missing system packages, source-version metadata, and local-model planning can all prevent a run. A library snippet demonstrates only that snippet. Browser output is sampled at 2 fps with media hidden; it is not a full-fidelity screen recording. Native devcontainers, root installs, GPU programs, interactive TUI controls, and arbitrary notebooks are not generally supported. Voiceover is off and currently unimplemented. The agent does not bypass authentication or invent an evaluation result.
+This is a research prototype. Linux ARM64, offline execution, missing system packages, source-version metadata, and local-model planning can all prevent a run. A library snippet demonstrates only that snippet. Browser output is sampled at up to 2 fps with media hidden; it is not a full-fidelity screen recording. Native devcontainers, root installs, GPU programs, interactive TUI controls, and arbitrary notebooks are not generally supported. Voiceover is off and currently unimplemented. The agent does not bypass authentication or invent an evaluation result.
 
 Next: smaller browser tooling, broader language support, stronger source-provenance checks, visual OCR redaction, and independent human evaluation.
 

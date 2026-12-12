@@ -118,7 +118,7 @@
     "port": {
       "default": 8000,
       "maximum": 65535,
-      "minimum": 1024,
+      "minimum": 0,
       "title": "Port",
       "type": "integer"
     },

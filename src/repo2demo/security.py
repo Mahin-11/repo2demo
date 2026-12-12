@@ -7,7 +7,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
+import threading
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -16,13 +19,13 @@ DATA = Path(os.environ.get("REPO2DEMO_DATA", "/Volumes/Untitled/repo2demo"))
 # Match structured credentials and well-known token formats; never persist matches.
 PATTERNS = [
     re.compile(
-        r"(?i)(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{25,}|xox[baprs]-[\w-]{12,})"
+        r"(?i)(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\w-]{25,}|xox[baprs]-[\w-]{12,}|hf_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})"
     ),
     re.compile(
         r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)"
     ),
     re.compile(
-        r"""(?i)(?:api[_-]?key|access[_-]?token|secret[_-]?key|password|authorization)\s*[=:]\s*["']?(?:bearer\s+)?[A-Za-z0-9_./+\-=]{12,}"""
+        r"""(?i)(?:api[_-]?key|access[_-]?token|secret[_-]?key|password|authorization)["']?\s*[=:]\s*["']?(?:bearer\s+)?[A-Za-z0-9_./+\-=]{12,}"""
     ),
     re.compile(r"""(?i)https?://[^\s/:]+:[^\s/@]+@[^\s'"<>]+"""),
 ]
@@ -122,3 +125,24 @@ def scan_repository(root: Path) -> list[str]:
             if publication_matches(r.stdout.decode("utf-8", "replace"), name):
                 findings.append(f"history:{sha}:{name}")
     return sorted(set(findings))
+
+
+@contextmanager
+def wall_clock(seconds: float):
+    """Bound the complete CLI run, including source inspection and composition."""
+    if threading.current_thread() is not threading.main_thread():
+        raise RuntimeError(
+            "Run the pipeline on the main thread so its hard deadline can be enforced"
+        )
+    previous = signal.getsignal(signal.SIGALRM)
+
+    def expire(signum, frame):
+        raise TimeoutError("hard wall-clock timeout")
+
+    signal.signal(signal.SIGALRM, expire)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)

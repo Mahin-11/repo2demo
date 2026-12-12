@@ -35,14 +35,14 @@ def docker_args(name: str, folder: Path, network: bool, image: str = IMAGE) -> l
         "--memory-swap",
         "1536m",
         "--pids-limit",
-        "128",
+        "256" if image == BROWSER_IMAGE else "128",
         "--cap-drop",
         "ALL",
         "--security-opt",
         "no-new-privileges",
         "--read-only",
         "--tmpfs",
-        "/tmp:rw,nosuid,nodev,size=134217728",
+        "/tmp:rw,nosuid,nodev," + ("exec" if network else "noexec") + ",size=134217728",
         "--shm-size",
         "128m",
         "--network",
@@ -102,6 +102,7 @@ def capture(
     raw = bytearray()
     total = 0
     error = ""
+    fatal = False
     sel = selectors.DefaultSelector()
     assert process.stdout is not None
     sel.register(process.stdout, selectors.EVENT_READ)
@@ -118,6 +119,7 @@ def capture(
                 total += len(block)
                 if total > 4_000_000:
                     error = "output limit exceeded (4 MB)"
+                    fatal = True
                     break
                 raw.extend(block)
                 while b"\n" in raw:
@@ -127,7 +129,7 @@ def capture(
                         events.append(json.loads(row))
                     except ValueError:
                         error += scrub(row.decode("utf-8", "replace")) + "\n"
-            if error:
+            if fatal:
                 break
             if process.poll() is not None and not sel.get_map():
                 break
@@ -158,7 +160,10 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "home").mkdir(exist_ok=True)
     # exFAT does not implement POSIX permissions; Docker Desktop exposes this mount writable.
-    setup = ["/usr/local/bin/python -m venv --system-site-packages /output/venv", *plan.install]
+    setup = [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        *plan.install,
+    ]
     installed = capture(
         folder, TERMINAL_RUNNER, setup, network=True, deadline=deadline, stage="install"
     )
@@ -229,6 +234,13 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         "events": ran,
         "evidence": lines,
         "network_during_run": "none",
-        "limits": {"uid": 1000, "cpus": 2, "memory": "1536m", "pids": 128, "read_only_root": True},
+        "limits": {
+            "uid": 1000,
+            "cpus": 2,
+            "memory": "1536m",
+            "pids": 128,
+            "browser_pids": 256 if plan.project_type == "web app" else None,
+            "read_only_root": True,
+        },
         "image": IMAGE,
     }

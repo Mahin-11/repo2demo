@@ -11,10 +11,10 @@ from .execute import IMAGE, SandboxError, run_plan
 from .ingest import ingest, snapshot
 from .llm import LLM
 from .models import Narration, Plan, classify
-from .narrate import narrate, verify_grounding
+from .narrate import GroundingError, narrate, verify_grounding
 from .plan import make_plan
 from .record import save_cast
-from .security import DATA, check_disk, dump, host, scrub
+from .security import DATA, check_disk, dump, host, scrub, wall_clock
 
 
 def fingerprint(context: dict, settings: dict | None = None) -> str:
@@ -33,7 +33,7 @@ def fingerprint(context: dict, settings: dict | None = None) -> str:
     return hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()
 
 
-def run(
+def _run(
     source: str,
     out: Path,
     *,
@@ -50,7 +50,7 @@ def run(
     # Large intermediate state always resides on the external drive, even --out elsewhere.
     key = hashlib.sha256(str(out).encode()).hexdigest()[:16]
     work = DATA / "runs" / key
-    if force and work.exists():
+    if work.exists() and (force or not (work / "execution.json").exists()):
         history = DATA / "history" / key / str(time.time_ns())
         history.parent.mkdir(parents=True, exist_ok=True)
         work.rename(history)
@@ -210,6 +210,9 @@ def run(
         )
         print("COMPOSE " + artifacts["video"], flush=True)
     except Exception as exc:
+        if isinstance(exc, GroundingError):
+            result["grounding"] = exc.report
+            dump(work / "grounding.json", exc.report)
         result.update(
             failure_category=str(classify(str(exc), stage)), error=scrub(str(exc))[-6000:]
         )
@@ -228,3 +231,17 @@ def run(
     if result["success"]:
         dump(work / "cache.json", {"fingerprint": run_id, "result": result})
     return result
+
+
+def run(
+    source: str,
+    out: Path,
+    *,
+    sha: str | None = None,
+    force: bool = False,
+    timeout: int = 600,
+    backend: str = "local",
+    llm: LLM | None = None,
+) -> dict:
+    with wall_clock(timeout):
+        return _run(source, out, sha=sha, force=force, timeout=timeout, backend=backend, llm=llm)

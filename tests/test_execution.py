@@ -1,3 +1,4 @@
+import pytest
 from repo2demo.execute import docker_args
 from repo2demo.models import Narration
 from repo2demo.narrate import verify_grounding
@@ -46,3 +47,49 @@ def test_grounding_exact_citations():
     )
     assert verify_grounding(narration(quote="invented"), lines, "repo", "https://github.com/a/repo")
     assert verify_grounding(narration(line="L9999"), lines, "repo", "https://github.com/a/repo")
+
+
+def test_build_tools_can_execute_only_in_install_tmpfs(tmp_path):
+    install = docker_args("test", tmp_path, True)
+    run = docker_args("test", tmp_path, False)
+    assert ",exec," in install[install.index("--tmpfs") + 1]
+    assert ",noexec," in run[run.index("--tmpfs") + 1]
+
+
+def test_llm_verifier_cannot_override_false_citations():
+    from repo2demo.narrate import GroundingError, narrate
+
+    class Backend:
+        def complete(self, name, payload, max_tokens):
+            if name == "verify":
+                return {"supported": [True] * 3, "reasons": ["claimed supported"] * 3}
+            return {
+                "title": "repo",
+                "outro": "source",
+                "captions": [{"text": "invented", "quote": "invented", "line_ids": ["L0001"]}] * 3,
+            }
+
+    with pytest.raises(GroundingError) as failure:
+        narrate(
+            Backend(),
+            {"name": "repo", "source": "source"},
+            [{"id": "L0001", "text": "actual output", "t": 1, "kind": "output"}],
+        )
+    assert failure.value.report["pass_rate"] == 0
+    assert len(failure.value.report["attempts"]) == 3
+
+
+def test_capture_retains_root_cause_after_first_stderr_chunk(monkeypatch, tmp_path):
+    import sys
+    import time
+
+    import repo2demo.execute as execution
+
+    monkeypatch.setattr(execution, "check_disk", lambda: None)
+    monkeypatch.setattr(execution, "docker_args", lambda *args: [sys.executable])
+    monkeypatch.setattr(execution, "host", lambda *args, **kwargs: "")
+    script = "import sys,time;sys.stderr.write('Traceback header\\n');sys.stderr.flush();time.sleep(.05);sys.stderr.write('Detailed root cause\\n');sys.exit(1)"
+    with pytest.raises(execution.SandboxError, match="Detailed root cause"):
+        execution.capture(
+            tmp_path, script, [], network=False, deadline=time.monotonic() + 2, stage="run"
+        )

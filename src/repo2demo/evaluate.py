@@ -78,7 +78,7 @@ def report(root: Path = ROOT) -> dict:
         "",
         "## Limits",
         "",
-        "This small, deliberately mixed benchmark is not representative of all GitHub repositories. Hardware, offline execution, ARM64 package availability, and the local model affect results. Help-only output is rejected. A working library snippet demonstrates that snippet only, not the full product. Browser recordings are sampled at 2 fps; external resources and visual media are blocked/redacted for secret safety.",
+        "This small, deliberately mixed benchmark is not representative of all GitHub repositories. Hardware, offline execution, ARM64 package availability, and the local model affect results. Help-only output is rejected. A working library snippet demonstrates that snippet only, not the full product. Browser recordings are sampled at up to 2 fps; external resources and visual media are blocked/redacted for secret safety.",
     ]
     (root / "EVAL.md").write_text("\n".join(rows) + "\n")
     dump(root / "eval/results.json", {"summary": summary, "records": records})

@@ -6,6 +6,12 @@ from .llm import LLM
 from .models import Narration
 
 
+class GroundingError(ValueError):
+    def __init__(self, report: dict) -> None:
+        super().__init__("caption grounding rejected after 3 attempts")
+        self.report = report
+
+
 def verify_grounding(narration: Narration, lines: list[dict], name: str, source: str) -> list[str]:
     errors = []
     by_id = {line["id"]: line for line in lines}
@@ -78,4 +84,12 @@ def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration, dict
         except (ValueError, TypeError) as exc:
             attempts.append({"attempt": attempt + 1, "errors": [str(exc)]})
             payload["repair_errors"] = [str(exc)]
-    raise ValueError("caption grounding rejected after 3 attempts: " + str(attempts))
+    raise GroundingError(
+        {
+            "attempts": attempts,
+            "proposed": proposed,
+            "supported": accepted,
+            "pass_rate": accepted / proposed if proposed else None,
+            "final_pass_rate": None,
+        }
+    )

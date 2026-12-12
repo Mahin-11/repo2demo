@@ -40,7 +40,7 @@ class Plan(Strict):
     demos: list[Demo] = Field(min_length=1, max_length=3)
     story: str = Field(min_length=1, max_length=600)
     server: str | None = Field(default=None, max_length=5000)
-    port: int = Field(default=8000, ge=1024, le=65535)
+    port: int = Field(default=8000, ge=0, le=65535)
     path: str = Field(default="/", max_length=200)
     interactions: list[Interaction] = Field(default_factory=list, max_length=3)
     requires_credentials: bool = False
@@ -55,6 +55,8 @@ class Plan(Strict):
             not self.server or not 2 <= len(self.interactions) <= 3
         ):
             raise ValueError("Web apps need a server and 2–3 interactions")
+        if self.project_type == "web app" and self.port < 1024:
+            raise ValueError("Web server port must be at least 1024")
         if not self.path.startswith("/") or self.path.startswith("//"):
             raise ValueError("Only same-origin paths are allowed")
         for command in [*self.install, *(d.command for d in self.demos), self.server or ""]:

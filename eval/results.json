@@ -6,7 +6,7 @@
       "successes": 0,
       "success_rate": 0.0,
       "failures": {
-        "timeout": 1
+        "unclear": 1
       }
     },
     "held-out": {
@@ -24,37 +24,46 @@
       "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
       "source": "https://github.com/psf/black",
       "success": false,
-      "attempts": 2,
-      "failure_category": "timeout",
-      "duration_seconds": 532.623,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 160.197,
       "grounding": null,
       "artifacts": {},
       "name": "black",
       "configuration": {
         "backend": "local",
         "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
-        "timeout": 600
+        "timeout": 600,
+        "keep_model_warm": true
       },
-      "error": "local inference hard wall-clock timeout",
+      "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
       "attempt_log": [
         {
           "attempt": 1,
           "stage": "plan",
           "success": false,
-          "error": "LLM response is not valid JSON: I see you've shared a detailed and well-structured document about a code formatter called \"Black\" (likely a reference to the Python code formatter), but I don't see the actual request or question you'd like me to answer.\n\nCould you please clarify what you'd like me to do with this information? For e",
+          "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
           "failure_category": "unclear",
-          "duration_seconds": 225.14744783297647
+          "duration_seconds": 102.19434437499149
         },
         {
           "attempt": 2,
           "stage": "plan",
           "success": false,
-          "error": "local inference hard wall-clock timeout",
-          "failure_category": "timeout",
-          "duration_seconds": 300.7812807500013
+          "error": "2 validation errors for Plan\ndemos.0.story\n  Extra inputs are not permitted [type=extra_forbidden, input_value=\"Demonstrates Black's abi...iling newline handling.\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.10/v/extra_forbidden\nstory\n  Field required [type=missing, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing",
+          "failure_category": "unclear",
+          "duration_seconds": 23.556416957988404
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "success": false,
+          "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
+          "failure_category": "unclear",
+          "duration_seconds": 31.505042249977123
         }
       ],
-      "fingerprint": "89cefb99494868e9c6996eb86aeafa41be122951a5e879d4deeea1d7eba3429d"
+      "fingerprint": "f9800fd1449af960f4a955dff247154550c9a8d0fb7ff1cac36ae72cbe7d3e1f"
     }
   ]
 }

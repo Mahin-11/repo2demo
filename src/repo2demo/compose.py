@@ -144,7 +144,7 @@ def terminal_frames(events: list[dict], narration: Narration, lines: list[dict],
                     canvas.paste(view, (75, 155))
                 draw.text(
                     (80, 930),
-                    "Playwright capture: 2 fps • media hidden for secret safety",
+                    "Playwright samples: up to 2 fps • media hidden for secret safety",
                     font=font(21),
                     fill="#a4b8c9",
                 )

@@ -21,7 +21,7 @@ def main() -> None:
         "--timeout",
         type=int,
         default=600,
-        help="Hard deadline across planning and sandbox attempts (seconds)",
+        help="Hard deadline over the complete pipeline (seconds)",
     )
     parser.add_argument("--backend", choices=["local", "openai", "anthropic"], default="local")
     args = parser.parse_args()

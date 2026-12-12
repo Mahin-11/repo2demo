@@ -97,3 +97,22 @@ def test_snapshot_does_not_follow_symlinks_or_secrets(tmp_path):
 
 def test_schema_errors_do_not_imply_credentials():
     assert classify("schema rejected: requires_credentials: False", "plan") == Failure.UNCLEAR
+
+
+def test_unused_nonweb_port_is_allowed_but_web_privileged_port_is_not():
+    data = valid() | {"port": 0}
+    assert Plan.model_validate(data).port == 0
+    data.update(
+        project_type="web app",
+        server="python app.py",
+        interactions=[{"action": "click", "selector": "button"}] * 2,
+    )
+    with pytest.raises(ValidationError):
+        Plan.model_validate(data)
+
+
+def test_additional_credentials_are_scrubbed():
+    token = "hf" + "_" + "x" * 30
+    assert token not in scrub(token)
+    value = "x" * 30
+    assert value not in scrub('{"api_' + 'key": "' + value + '"}')

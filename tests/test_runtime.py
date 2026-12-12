@@ -33,3 +33,17 @@ def test_chunked_lines_are_reconstructed():
     ]
     lines = evidence(events)
     assert [(x["text"], x["t"]) for x in lines] == [("hello", 2), ("next", 3)]
+
+
+def test_complete_run_deadline_interrupts_blocking_work():
+    import signal
+
+    from repo2demo.security import wall_clock
+
+    previous = signal.getsignal(signal.SIGALRM)
+    start = time.monotonic()
+    with pytest.raises(TimeoutError):
+        with wall_clock(0.05):
+            time.sleep(5)
+    assert time.monotonic() - start < 1
+    assert signal.getsignal(signal.SIGALRM) == previous
