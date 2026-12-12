@@ -18,18 +18,24 @@ def main() -> None:
         try:
             cfg = json.loads(line)
             progress("importing local runtime")
+            import mlx.core as mx
             import outlines
+
+            mx.set_cache_limit(64 * 1024 * 1024)
             from mlx_lm import load
             from mlx_lm.sample_utils import make_sampler
             from outlines.inputs import Chat
             from outlines.types import JsonSchema
 
             if loaded is None:
-                progress("loading 4B weights from external drive")
+                progress("loading model weights from external drive")
                 loaded = load(
                     cfg["model"], tokenizer_config={"trust_remote_code": False}
                 )
                 constrained = outlines.from_mlxlm(*loaded)
+                progress(
+                    f"model ready; active {mx.get_active_memory() // 1048576} MiB, cached {mx.get_cache_memory() // 1048576} MiB"
+                )
             model, tokenizer = loaded
             progress("preparing prompt")
             prompt = Chat(
@@ -48,6 +54,7 @@ def main() -> None:
                 prefill_step_size=128,
                 verbose=False,
             )
+            mx.clear_cache()
             print(json.dumps({"text": scrub(answer)}), flush=True)
         except Exception as exc:
             print(

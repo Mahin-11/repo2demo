@@ -160,8 +160,10 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         path
         for path in paths
         if path.suffix == ".py"
+        and path.name != "__init__.py"
+        and 40 <= path.stat().st_size <= 5000
         and any(
-            part in {"examples", "example", "demo", "demos"}
+            part in {"examples", "example", "demo", "demos", "docs_src"}
             for part in path.relative_to(root).parts
         )
     ]

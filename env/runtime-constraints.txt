@@ -1,0 +1,11 @@
+pydantic==2.10.4
+PyYAML==6.0.3
+Pillow==11.3.0
+imageio-ffmpeg==0.6.0
+pyte==0.8.2
+pytest==8.3.4
+mlx==0.32.5
+mlx-lm==0.31.3
+transformers==5.27.1
+outlines==1.3.3
+outlines_core==0.2.14

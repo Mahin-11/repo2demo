@@ -2,7 +2,7 @@
 
 Development host: macOS-26.5.2-arm64-arm-64bit
 Python: 3.11.3 (v3.11.3:f3909b8bc8, Apr  4 2023, 20:12:10) [Clang 13.0.0 (clang-1300.0.29.30)]
-Runtime libraries: /Users/m.mahin/Developer/repo2demo/.venv on the internal SSD; model weights and all run data remain external. An unused runtime backup remains under the project external-drive folder.
+Runtime libraries: isolated /Users/m.mahin/Developer/repo2demo/.venv (no inherited system packages) on the internal SSD; model weights and all run data remain external. An unused runtime backup remains under the project external-drive folder.
 
 | Component | Version |
 |---|---|
@@ -37,3 +37,5 @@ Session evaluation: `REPO2DEMO_DISK_GUARD=data` and `REPO2DEMO_KEEP_MODEL_WARM=1
 Ruff: 0.17.7.
 
 Outlines 1.3.3 and outlines_core 0.2.14 constrain local JSON generation. See `env/browser-toolchain.json` for exact browser/Debian package versions and `env/macos-runtime.lock` for the Python runtime.
+
+MLX unused-buffer cache is limited to 64 MiB and cleared between responses. A 7B coding-model trial (revision `019cc73c45c770444708a6dd8690c66243cc5c80`) missed the 300-second inference deadline both before and after runtime isolation; it is retained externally but is not the default or final evaluation model. License: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE. The final configuration retains the ungated Qwen3 4B model above.

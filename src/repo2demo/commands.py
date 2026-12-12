@@ -41,3 +41,25 @@ def python_snippet_command(command: str) -> str:
     if len(result) > 5000:
         raise ValueError("Python snippet exceeds the bounded command length")
     return result
+
+
+def validate_inline_python(command: str) -> None:
+    """Catch literal python -c syntax errors by parsing only, never running code."""
+    if not re.match(
+        r"^(?:/output/venv/bin/)?python(?:3(?:\.11)?)?\s+-c\s", command.strip()
+    ):
+        return
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        return  # Complex shell syntax remains the container's responsibility.
+    if len(parts) != 3 or "$" in parts[2] or "`" in parts[2]:
+        return
+    try:
+        ast.parse(parts[2])
+    except SyntaxError as exc:
+        raise ValueError(
+            f"Invalid python -c syntax at line {exc.lineno}: {exc.msg}. "
+            "Use a raw multiline Python snippet with real newlines and indentation; "
+            "decorators and function definitions cannot follow a semicolon."
+        ) from exc

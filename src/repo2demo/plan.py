@@ -9,7 +9,7 @@ from .llm import LLM
 from .models import Plan
 
 FORMAT = {
-    "project_type": "Python library",
+    "project_type": "choose one of project_types",
     "install": ["python -m pip install -e ."],
     "demos": [
         {
@@ -83,7 +83,14 @@ def make_plan(
         "error": error[-1800:],
         "format": FORMAT,
         "project_types": ["CLI", "Python library", "web app", "notebook-ish", "other"],
-        "task": "Return ONLY the JSON demo plan now, with concrete commands for this repository. No prose or questions. Omit unused optional fields. Use the exact keys in format; never copy placeholder values.",
+        "task": (
+            "Return ONLY the JSON demo plan now. Choose one minimal actual source example, not extra features. success_contains must be literal visible output, not descriptive words. Omit unused fields and never copy placeholder values."
+            + (
+                " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax failed, use a raw multiline Python snippet with real newlines, not semicolon-separated decorators/functions."
+                if previous is not None
+                else ""
+            )
+        ),
     }
     candidate = llm.complete("plan", payload, 1600)
     try:

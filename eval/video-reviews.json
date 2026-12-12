@@ -8,7 +8,7 @@
       6.644028166949283
     ],
     "reviewer": "Codex agent; not independent human",
-    "cohort": "final tuning run",
+    "cohort": "4B exploratory tuning success; not final benchmark cohort",
     "judgment": "Accurate but narrow. Real Click echo/style output is blue Hello, World! in both decoded frames. Captions repeat the exact one-line output three times. Demonstrates styling only, not a complete CLI."
   },
   {
@@ -20,7 +20,7 @@
       8.231453708955087
     ],
     "reviewer": "Codex agent; not independent human",
-    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "cohort": "4B exploratory tuning diagnostic; excluded from benchmark successes",
     "judgment": "Faithful diagnostic. The frames show Black format_str returning the two-line function, with an observed return-42 caption. The pipeline rejected a nonexistent line-length=88 assertion; this is a conservative false negative, and the video is prominently labeled REJECTED ATTEMPT. It remains excluded from successes."
   },
   {
@@ -32,7 +32,7 @@
       7.714560625026934
     ],
     "reviewer": "Codex agent; not independent human",
-    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "cohort": "4B exploratory tuning diagnostic; excluded from benchmark successes",
     "judgment": "Faithful diagnostic. World is visibly bold magenta and the caption quotes Hello, World!. The model wrongly expected literal bold/magenta words in output, causing rejection. This conservative false negative remains excluded from successes; the title clearly labels the rejected attempt."
   },
   {
@@ -44,7 +44,7 @@
       6.016835333954077
     ],
     "reviewer": "Codex agent; not independent human",
-    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "cohort": "4B exploratory tuning diagnostic; excluded from benchmark successes",
     "judgment": "Accurate failure evidence, not a functional Typer demonstration. Both frames show SyntaxError at the inline decorator. The long repeated command and caret caption are cluttered and unhelpful. The REJECTED ATTEMPT title prevents interpreting the video as success."
   }
 ]

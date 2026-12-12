@@ -1,0 +1,20 @@
+{
+  "cohort": "Partial 4B exploratory tuning pass; stopped before held-out testing",
+  "loaded_implementation_commit": "150939b313fdf3881029031221301e7b35cbb555",
+  "local_model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "model_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "parameters": {
+    "attempts_max": 3,
+    "deadline_seconds": 600,
+    "keep_model_warm": true,
+    "disk_guard": "external data filesystem"
+  },
+  "method": "All exploratory attempts and completed outputs are retained externally. The final benchmark will rerun all 15 tuning repositories and all 5 untouched held-out repositories under one frozen configuration.",
+  "later_hardening_before_heldout": [
+    "Tracked source enumeration and credential-directory exclusions (2d7cffe); public clones in the active process contain only tracked source.",
+    "Browser-image cache invalidation (7a06402); this forced pass never reuses stages.",
+    "Shared browser credential regexes (d126b3f); the active process already imported its recorder."
+  ],
+  "provenance_note": "The long-lived tuning process imported its implementation at startup. Cache fingerprints hash files on disk and are invalidation keys, not runtime attestations. Use loaded_implementation_commit here; held-out execution will use the clean commit recorded in heldout-freeze.json. Model and planning prompts have not changed during this pass.",
+  "status": "Stopped after repeated elementary planning/repair failures to validate a permissive 7B coding model. Not the final benchmark cohort."
+}

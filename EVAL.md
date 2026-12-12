@@ -6,18 +6,20 @@ Success requires execution with literal output assertions, verified extractive c
 
 | Split | Completed / selected | Successes | Success rate (completed) | Failures |
 |---|---:|---:|---:|---|
-| tuning | 6 / 15 | 2 | 33.3% | {'unclear': 3, 'install error': 1} |
+| tuning | 8 / 15 | 2 | 25.0% | {'unclear': 6} |
 | held-out | 0 / 5 | 0 | not measured | none observed |
 
 A rate is a full-set result only when completed equals selected. Held-out prompts/code must be frozen before running the held-out split.
 
 | Repository | Split | Success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---:|---:|---|---:|
-| psf/black | tuning | False | 3 | 157.3 | unclear | n/a |
-| Textualize/rich | tuning | False | 3 | 313.3 | unclear | n/a |
-| pallets/click | tuning | True | 1 | 131.6 | — | 100.0% |
-| fastapi/typer | tuning | False | 3 | 446.5 | install error | n/a |
-| httpie/cli | tuning | False | 3 | 405.3 | unclear | n/a |
+| psf/black | tuning | False | 3 | 256.3 | unclear | n/a |
+| Textualize/rich | tuning | False | 3 | 384.8 | unclear | n/a |
+| pallets/click | tuning | True | 1 | 134.3 | — | 100.0% |
+| fastapi/typer | tuning | False | 3 | 359.3 | unclear | n/a |
+| httpie/cli | tuning | False | 3 | 196.0 | unclear | n/a |
+| astral-sh/ruff | tuning | False | 3 | 349.8 | unclear | n/a |
+| psf/requests | tuning | False | 3 | 315.6 | unclear | n/a |
 | more-itertools/more-itertools | tuning | True | 1 | 192.8 | — | 100.0% |
 
 ## Accuracy review
