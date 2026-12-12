@@ -176,39 +176,59 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
 
 
 def source_files(root: Path):
-    """Prune caches before descent; avoid copying large weights/media or dot-underscore metadata."""
-    for directory, dirs, names in os.walk(root, followlinks=False):
-        dirs[:] = sorted(
-            name
-            for name in dirs
-            if name not in EXCLUDED
-            and not name.startswith("._")
-            and not (Path(directory) / name).is_symlink()
-        )
-        for name in sorted(names):
-            path = Path(directory) / name
-            if (
-                name == ".DS_Store"
-                or name.startswith(("._", ".env"))
-                or path.is_symlink()
-                or not path.is_file()
-            ):
-                continue
-            if path.suffix.lower() in {
-                ".mp4",
-                ".webm",
-                ".mov",
-                ".safetensors",
-                ".pt",
-                ".pth",
-                ".onnx",
-                ".zip",
-                ".tar",
-                ".gz",
-            }:
-                continue
-            if path.stat().st_size <= 5_000_000:
-                yield path
+    """Use tracked source for git projects; ignore local datasets and run caches."""
+    if (root / ".git").exists():
+        names = host(
+            ["git", "-c", "core.fsmonitor=false", "ls-files", "-z"], cwd=root
+        ).split("\0")
+        paths = (root / name for name in sorted(names) if name)
+    else:
+
+        def walk():
+            for directory, dirs, names in os.walk(root, followlinks=False):
+                dirs[:] = sorted(
+                    name
+                    for name in dirs
+                    if name not in EXCLUDED
+                    and not name.startswith("._")
+                    and not (Path(directory) / name).is_symlink()
+                )
+                for name in sorted(names):
+                    yield Path(directory) / name
+
+        paths = walk()
+    for path in paths:
+        rel = path.relative_to(root)
+        if any(
+            part in EXCLUDED
+            or part in {".aws", ".ssh", ".npmrc", ".pypirc", ".DS_Store"}
+            or part.startswith(("._", ".env"))
+            for part in rel.parts
+        ):
+            continue
+        if (
+            any(
+                (root.joinpath(*rel.parts[:n])).is_symlink()
+                for n in range(1, len(rel.parts) + 1)
+            )
+            or not path.is_file()
+        ):
+            continue
+        if path.suffix.lower() in {
+            ".mp4",
+            ".webm",
+            ".mov",
+            ".safetensors",
+            ".pt",
+            ".pth",
+            ".onnx",
+            ".zip",
+            ".tar",
+            ".gz",
+        }:
+            continue
+        if path.stat().st_size <= 5_000_000:
+            yield path
 
 
 def snapshot(root: Path, destination: Path) -> None:

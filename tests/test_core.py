@@ -135,3 +135,18 @@ def test_known_api_key_is_redacted_without_a_recognizable_prefix(monkeypatch):
     key = "fixture-" + "Z" * 30
     monkeypatch.setenv("OPENAI_API_KEY", key)
     assert key not in scrub("response echoed " + key)
+
+
+def test_git_snapshot_ignores_untracked_caches_and_symlink_parents(tmp_path):
+    import subprocess
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    (root / "source.py").write_text("print(1)")
+    subprocess.run(["git", "-C", str(root), "add", "source.py"], check=True)
+    (root / "private-cache.txt").write_text("private")
+    (root / ".ssh").mkdir()
+    (root / ".ssh" / "config").write_text("private")
+    snapshot(root, tmp_path / "out")
+    assert sorted(x.name for x in (tmp_path / "out").iterdir()) == ["source.py"]
