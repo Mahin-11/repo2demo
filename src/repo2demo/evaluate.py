@@ -24,7 +24,16 @@ def report(root: Path = ROOT) -> dict:
         if path.exists():
             value = json.loads(path.read_text())
             if value.get("sha") != repo["sha"]:
-                raise ValueError("SHA mismatch for " + repo["name"])
+                if (
+                    value.get("sha") is None
+                    and not value.get("success")
+                    and value.get("attempts") == 0
+                    and value.get("source") == repo["url"]
+                ):
+                    value["sha"] = repo["sha"]
+                    value["checked_out_sha"] = None
+                else:
+                    raise ValueError("SHA mismatch for " + repo["name"])
             records.append(
                 {"repo": repo["name"], "split": repo["split"], "sha": repo["sha"], **value}
             )

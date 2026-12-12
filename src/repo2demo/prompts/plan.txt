@@ -5,3 +5,7 @@ For a web app, server is a separate long-lived localhost command on port 8000; d
 A repair must use a different approach that addresses the supplied error. Follow the supplied field names exactly, project_type must be one of the supplied choices. Return JSON now.
 
 For a CLI/library, omit unused server, port, path, interactions, and dockerfile fields. The story key is required. For a web app use port 8000.
+
+Printing version metadata is not a functional demo. Prefer a real working code example from source_examples or README. Never invent an API; copy actual imports and calls from the supplied source when available.
+
+Each demo is an independent command: include imports in each one. Prefer one self-contained Python example. A raw Python snippet is accepted and runs in CPython expression-display mode inside the container; expressions display real return values. Shell commands must otherwise include their executable.

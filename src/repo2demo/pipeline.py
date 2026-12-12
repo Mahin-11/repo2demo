@@ -12,7 +12,7 @@ from .ingest import ingest, snapshot
 from .llm import LLM
 from .models import Narration, Plan, classify
 from .narrate import GroundingError, narrate, verify_grounding
-from .plan import make_plan
+from .plan import PlanError, make_plan
 from .record import save_cast
 from .security import DATA, check_disk, dump, host, scrub, wall_clock
 
@@ -33,6 +33,21 @@ def fingerprint(context: dict, settings: dict | None = None) -> str:
     return hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()
 
 
+def archive_run(work: Path, out: Path) -> None:
+    history = DATA / "history" / work.name / str(time.time_ns())
+    history.parent.mkdir(parents=True, exist_ok=True)
+    work.rename(history)
+    dump(
+        history / "archive.json",
+        {"former_work_dir": str(work), "archive_dir": str(history), "former_out_dir": str(out)},
+    )
+    for name in ("result.json", "demo.mp4", "social.mp4", "demo.gif"):
+        old = out / name
+        if old.is_file() and not old.is_symlink():
+            (history / "artifacts").mkdir(exist_ok=True)
+            shutil.move(str(old), str(history / "artifacts" / name))
+
+
 def _run(
     source: str,
     out: Path,
@@ -51,14 +66,7 @@ def _run(
     key = hashlib.sha256(str(out).encode()).hexdigest()[:16]
     work = DATA / "runs" / key
     if work.exists() and (force or not (work / "execution.json").exists()):
-        history = DATA / "history" / key / str(time.time_ns())
-        history.parent.mkdir(parents=True, exist_ok=True)
-        work.rename(history)
-        for name in ("result.json", "demo.mp4", "social.mp4", "demo.gif"):
-            old = out / name
-            if old.is_file() and not old.is_symlink():
-                (history / "artifacts").mkdir(exist_ok=True)
-                shutil.move(str(old), str(history / "artifacts" / name))
+        archive_run(work, out)
     work.mkdir(parents=True, exist_ok=True)
     attempts = []
     stage = "ingest"
@@ -66,6 +74,8 @@ def _run(
     run_id = ""
     result = {
         "source": source,
+        "sha": sha,
+        "checked_out_sha": None,
         "success": False,
         "attempts": 0,
         "failure_category": None,
@@ -76,12 +86,13 @@ def _run(
     llm = llm or LLM(backend)
     try:
         root, context = ingest(source, sha)
-        result.update(sha=context["sha"], name=context["name"])
+        result.update(sha=context["sha"], checked_out_sha=context["sha"], name=context["name"])
         configuration = {
             "backend": backend,
             "model": llm.model,
             "timeout": timeout,
             "keep_model_warm": llm.keep_warm,
+            "local_decoding": "Outlines JSON schema" if backend == "local" else "provider JSON",
         }
         run_id = fingerprint(context, configuration)
         result["configuration"] = configuration
@@ -98,11 +109,14 @@ def _run(
                 and previous["result"].get("success")
             ):
                 return previous["result"] | {"cached": True}
-        dump(work / "ingest.json", context)
         print("INGEST " + context["name"] + " @ " + context["sha"][:12], flush=True)
         state_path = work / "state.json"
         state = json.loads(state_path.read_text()) if state_path.exists() else {}
         reusable = not force and state.get("fingerprint") == run_id
+        if not reusable and (work / "execution.json").exists():
+            archive_run(work, out)
+            work.mkdir(parents=True, exist_ok=True)
+        dump(work / "ingest.json", context)
         dump(state_path, {"fingerprint": run_id})
         previous_plan = None
         error = ""
@@ -154,6 +168,9 @@ def _run(
                     break
                 except Exception as exc:
                     stage = exc.stage if isinstance(exc, SandboxError) else stage
+                    if isinstance(exc, PlanError):
+                        previous_plan = exc.candidate
+                        entry["plan"] = exc.candidate
                     error = scrub(str(exc))
                     category = str(classify(error, stage))
                     entry.update(

@@ -192,7 +192,10 @@ def compose(out: Path, execution: dict, narration: Narration, browser_dir: Path)
     out.mkdir(parents=True, exist_ok=True)
     intro = card(
         narration.title,
-        ["A real run from a pinned source checkout.", "Extractive captions cite captured output."],
+        [
+            "Real execution inside a restricted Docker container.",
+            "Extractive captions cite captured output.",
+        ],
     )
     outro = card(
         narration.title,

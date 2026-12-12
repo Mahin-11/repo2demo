@@ -13,31 +13,33 @@ def main() -> None:
         print(json.dumps({"progress": phase}), file=sys.stderr, flush=True)
 
     loaded = None
+    constrained = None
     for line in sys.stdin:
         try:
             cfg = json.loads(line)
             progress("importing local runtime")
-            from mlx_lm import generate, load
+            import outlines
+            from mlx_lm import load
             from mlx_lm.sample_utils import make_sampler
+            from outlines.inputs import Chat
+            from outlines.types import JsonSchema
 
             if loaded is None:
                 progress("loading 4B weights from external drive")
                 loaded = load(cfg["model"], tokenizer_config={"trust_remote_code": False})
+                constrained = outlines.from_mlxlm(*loaded)
             model, tokenizer = loaded
             progress("preparing prompt")
-            prompt = tokenizer.apply_chat_template(
+            prompt = Chat(
                 [
                     {"role": "system", "content": cfg["system"]},
                     {"role": "user", "content": cfg["user"]},
-                ],
-                tokenize=False,
-                add_generation_prompt=True,
+                ]
             )
             progress("generating structured response")
-            answer = generate(
-                model,
-                tokenizer,
-                prompt=prompt,
+            answer = constrained(
+                prompt,
+                output_type=JsonSchema(cfg["schema"]),
                 max_tokens=cfg["max_tokens"],
                 sampler=make_sampler(temp=0),
                 max_kv_size=8192,

@@ -33,6 +33,10 @@ ANSI_OSC = re.compile(r"\x1b\][\s\S]*?(?:\x07|\x1b\\)")
 
 
 def scrub(text: str) -> str:
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+        known = os.environ.get(name)
+        if known and len(known) >= 8:
+            text = text.replace(known, "[REDACTED]")
     text = ANSI_OSC.sub("", text)
     for pattern in PATTERNS:
         text = pattern.sub("[REDACTED]", text)

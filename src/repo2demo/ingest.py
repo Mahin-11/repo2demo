@@ -30,8 +30,6 @@ EXCLUDED = {
     "__pycache__",
     "weights",
     "recordings",
-    "demos",
-    "demo",
 }
 
 
@@ -84,6 +82,8 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
                         "core.hooksPath=/dev/null",
                         "-c",
                         "protocol.file.allow=never",
+                        "-c",
+                        "http.version=HTTP/1.1",
                         "clone",
                         "--depth=1",
                         "--no-recurse-submodules",
@@ -141,6 +141,20 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         "entry_points": [
             f for f in files if f.endswith(("__main__.py", "cli.py", "app.py", "main.py", ".ipynb"))
         ][:25],
+    }
+    examples = [
+        path
+        for path in paths
+        if path.suffix == ".py"
+        and any(
+            part in {"examples", "example", "demo", "demos"}
+            for part in path.relative_to(root).parts
+        )
+    ]
+    examples.sort(key=lambda path: (len(path.relative_to(root).parts), path.stat().st_size))
+    context["source_examples"] = {
+        str(path.relative_to(root)): scrub(path.read_text(errors="replace")[:1800])
+        for path in examples[:2]
     }
     return root, context
 

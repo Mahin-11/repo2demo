@@ -39,12 +39,14 @@ class LLM:
                 if pipe is not None:
                     pipe.close()
 
-    def _local(self, system: str, user: str, max_tokens: int) -> str:
+    def _local(self, system: str, user: str, max_tokens: int, schema: dict | None = None) -> str:
         from .security import check_disk, clean_env
 
         if getattr(self, "worker", None) is None:
             env = clean_env() | {
                 "HF_HOME": str(DATA / "hf"),
+                "OUTLINES_CACHE_DIR": str(DATA / "cache/outlines"),
+                "XDG_CACHE_HOME": str(DATA / "cache"),
                 "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
                 "HF_HUB_OFFLINE": "1",
                 "REPO2DEMO_DISK_GUARD": os.environ.get("REPO2DEMO_DISK_GUARD", "host"),
@@ -62,7 +64,13 @@ class LLM:
         assert worker.stdin is not None and worker.stdout is not None
         worker.stdin.write(
             json.dumps(
-                {"model": self.model, "system": system, "user": user, "max_tokens": max_tokens}
+                {
+                    "model": self.model,
+                    "system": system,
+                    "user": user,
+                    "max_tokens": max_tokens,
+                    "schema": schema,
+                }
             )
             + "\n"
         )
@@ -106,7 +114,9 @@ class LLM:
         system = (PROMPTS / (prompt_name + ".txt")).read_text()
         user = scrub(json.dumps(payload, ensure_ascii=False))
         if self.backend == "local":
-            raw = self._local(system, user, max_tokens)
+            from .structured import generation_schema
+
+            raw = self._local(system, user, max_tokens, generation_schema(prompt_name, payload))
         else:
             provider = self.backend
             key = os.environ.get(

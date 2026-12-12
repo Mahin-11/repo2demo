@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7", "Pillow>=11,<13", "imageio-ffmpeg>=0.6,<0.7", "pyte>=0.8,<0.9"]
 
 [project.optional-dependencies]
-local = ["mlx-lm>=0.31,<0.32; platform_system == 'Darwin'"]
+local = ["mlx-lm>=0.31,<0.32; platform_system == 'Darwin'", "outlines>=1.3,<2; platform_system == 'Darwin'"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]

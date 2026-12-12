@@ -35,3 +35,5 @@ Host RAM: 8 GB. External drive: exFAT. Transformers scans Python source files ea
 Session evaluation: `REPO2DEMO_DISK_GUARD=data` and `REPO2DEMO_KEEP_MODEL_WARM=1`, following the user’s instruction to continue using the external drive. The default host-reserve policy remains available for other installations.
 
 Ruff: 0.17.7.
+
+Outlines 1.3.3 and outlines_core 0.2.14 constrain local JSON generation. See `env/browser-toolchain.json` for exact browser/Debian package versions and `env/macos-runtime.lock` for the Python runtime.

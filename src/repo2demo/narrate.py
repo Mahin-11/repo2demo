@@ -32,7 +32,7 @@ def verify_grounding(narration: Narration, lines: list[dict], name: str, source:
 
 def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration, dict]:
     # Keep actual output, bounded context, and stable citations. No README claims.
-    candidates = [x for x in lines if 2 <= len(x["text"]) <= 240][-30:]
+    candidates = [x for x in lines if 1 <= len(x["text"]) <= 240][-30:]
     payload = {
         "name": context["name"],
         "source": context["source"],

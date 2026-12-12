@@ -17,7 +17,7 @@ Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×
 ```mermaid
 flowchart LR
     URL[Public GitHub URL] --> Ingest[Shallow clone and inspect text]
-    Ingest --> Plan[Local LLM / validated JSON plan]
+    Ingest --> Plan[Local LLM / constrained JSON plan]
     Plan --> Sandbox[Non-root Docker sandbox]
     Sandbox -->|failure + scrubbed error| Repair[Repair: max 3 total attempts]
     Repair --> Plan
@@ -28,7 +28,7 @@ flowchart LR
     Verify --> Compose[FFmpeg MP4 + square MP4 + GIF]
 ```
 
-Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Captions quote actual output and cite evidence lines. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
+Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Local generation is constrained to the JSON schema. The planner receives actual README code examples and small source examples; rejected candidates and errors are retained for repair. Raw Python library examples run in CPython expression-display mode inside the container. Captions select actual output quotes and cite exact evidence lines. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
 
 ## Setup
 

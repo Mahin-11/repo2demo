@@ -1,0 +1,79 @@
+"""Generation constraints; the full Pydantic validators remain authoritative."""
+
+from __future__ import annotations
+
+from .models import Plan
+
+
+def slim(value):
+    if isinstance(value, dict):
+        return {
+            key: slim(item)
+            for key, item in value.items()
+            if key not in {"title", "description", "default", "minLength", "maxLength"}
+        }
+    if isinstance(value, list):
+        return [slim(item) for item in value]
+    return value
+
+
+def generation_schema(kind: str, payload: dict) -> dict:
+    if kind == "plan":
+        return slim(Plan.model_json_schema())
+    if kind == "verify":
+        count = len(payload["captions"])
+        return {
+            "type": "object",
+            "properties": {
+                "supported": {
+                    "type": "array",
+                    "items": {"type": "boolean"},
+                    "minItems": count,
+                    "maxItems": count,
+                },
+                "reasons": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": count,
+                    "maxItems": count,
+                },
+            },
+            "required": ["supported", "reasons"],
+            "additionalProperties": False,
+        }
+    if kind == "narrate":
+        choices = []
+        for line in payload["evidence"]:
+            quote = line["text"][:180]
+            if not any(char.isalnum() for char in quote):
+                continue
+            choices.append(
+                {
+                    "type": "object",
+                    "properties": {
+                        "text": {"const": quote},
+                        "line_ids": {"const": [line["id"]]},
+                        "quote": {"const": quote},
+                    },
+                    "required": ["text", "line_ids", "quote"],
+                    "additionalProperties": False,
+                }
+            )
+        if not choices:
+            raise ValueError("caption grounding rejected: no informative output")
+        return {
+            "type": "object",
+            "properties": {
+                "title": {"const": payload["name"]},
+                "captions": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 6,
+                    "items": {"anyOf": choices},
+                },
+                "outro": {"const": payload["source"]},
+            },
+            "required": ["title", "captions", "outro"],
+            "additionalProperties": False,
+        }
+    raise ValueError("Unknown generation stage")

@@ -116,3 +116,16 @@ def test_additional_credentials_are_scrubbed():
     assert token not in scrub(token)
     value = "x" * 30
     assert value not in scrub('{"api_' + 'key": "' + value + '"}')
+
+
+def test_library_version_metadata_alone_is_not_a_demo():
+    data = valid()
+    data["demos"][0]["command"] = "python -c 'import package;print(package.__version__)'"
+    with pytest.raises(ValidationError):
+        Plan.model_validate(data)
+
+
+def test_known_api_key_is_redacted_without_a_recognizable_prefix(monkeypatch):
+    key = "fixture-" + "Z" * 30
+    monkeypatch.setenv("OPENAI_API_KEY", key)
+    assert key not in scrub("response echoed " + key)

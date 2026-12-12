@@ -2,11 +2,11 @@
   "summary": {
     "tuning": {
       "selected": 15,
-      "completed": 1,
+      "completed": 3,
       "successes": 0,
       "success_rate": 0.0,
       "failures": {
-        "unclear": 1
+        "unclear": 3
       }
     },
     "held-out": {
@@ -26,7 +26,7 @@
       "success": false,
       "attempts": 3,
       "failure_category": "unclear",
-      "duration_seconds": 160.197,
+      "duration_seconds": 145.742,
       "grounding": null,
       "artifacts": {},
       "name": "black",
@@ -36,34 +36,277 @@
         "timeout": 600,
         "keep_model_warm": true
       },
-      "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
+      "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
       "attempt_log": [
         {
           "attempt": 1,
           "stage": "plan",
           "success": false,
-          "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
           "failure_category": "unclear",
-          "duration_seconds": 102.19434437499149
+          "duration_seconds": 100.11468604195397
         },
         {
           "attempt": 2,
           "stage": "plan",
           "success": false,
-          "error": "2 validation errors for Plan\ndemos.0.story\n  Extra inputs are not permitted [type=extra_forbidden, input_value=\"Demonstrates Black's abi...iling newline handling.\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.10/v/extra_forbidden\nstory\n  Field required [type=missing, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing",
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
           "failure_category": "unclear",
-          "duration_seconds": 23.556416957988404
+          "duration_seconds": 21.47100983397104
         },
         {
           "attempt": 3,
           "stage": "plan",
           "success": false,
-          "error": "1 validation error for Plan\nport\n  Input should be greater than or equal to 1024 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.10/v/greater_than_equal",
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
           "failure_category": "unclear",
-          "duration_seconds": 31.505042249977123
+          "duration_seconds": 21.189102500036824
         }
       ],
-      "fingerprint": "f9800fd1449af960f4a955dff247154550c9a8d0fb7ff1cac36ae72cbe7d3e1f"
+      "fingerprint": "e66aab292a6ed3b5afcf4142fc5a7a734e0e29dee7e75ce70eebe11e1d1220de"
+    },
+    {
+      "repo": "Textualize/rich",
+      "split": "tuning",
+      "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "source": "https://github.com/Textualize/rich",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 169.349,
+      "grounding": null,
+      "artifacts": {},
+      "name": "rich",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true
+      },
+      "error": "2 validation errors for Plan\ndemos.0.expected\n  Field required [type=missing, input_value={'command': 'python -c \"f...ccess![/bold blue]\\')\"'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing\ndemos.0.success_contains\n  Field required [type=missing, input_value={'command': 'python -c \"f...ccess![/bold blue]\\')\"'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from rich import print; print('[bold green]Hello, World![/bold green]')\"",
+                "expected": "display formatted text with green bold styling",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              },
+              {
+                "command": "python -c \"from rich.table import Table; table = Table(title='Simple table'); table.add_column('Left aligned', justify='left'); table.add_column('Centered', justify='center'); table.add_row('Left', 'Center'); print(table)\"",
+                "expected": "render a simple table with left and center alignment",
+                "success_contains": [
+                  "Simple table",
+                  "Left",
+                  "Center"
+                ]
+              }
+            ],
+            "story": "Demonstrate Rich's ability to render styled text and tables in the terminal with minimal code.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Expected output assertion missing for demo 1: <rich.table.Table object at 0xffff991d5390>",
+          "failure_category": "unclear",
+          "duration_seconds": 83.0226111249649
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "success": false,
+          "error": "Repair repeated the failed plan; use a different approach",
+          "failure_category": "unclear",
+          "duration_seconds": 59.61191550001968
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "success": false,
+          "error": "2 validation errors for Plan\ndemos.0.expected\n  Field required [type=missing, input_value={'command': 'python -c \"f...ccess![/bold blue]\\')\"'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing\ndemos.0.success_contains\n  Field required [type=missing, input_value={'command': 'python -c \"f...ccess![/bold blue]\\')\"'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/missing",
+          "failure_category": "unclear",
+          "duration_seconds": 22.720362542022485
+        }
+      ],
+      "fingerprint": "641ae6f70e504585c0f46dcf07ffb9e20dfa60735b1067f8329eb5778f14671c"
+    },
+    {
+      "repo": "pallets/click",
+      "split": "tuning",
+      "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "source": "https://github.com/pallets/click",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 454.22,
+      "grounding": null,
+      "artifacts": {},
+      "name": "click",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true
+      },
+      "error": "Expected output assertion missing for demo 2: ",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import click; click.echo(click.__version__)\"",
+                "expected": "prints the Click version",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              },
+              {
+                "command": "python -m examples.complex.complex.cli",
+                "expected": "displays help for the complex CLI with nested commands",
+                "success_contains": [
+                  "complex",
+                  "subcommands",
+                  "help"
+                ]
+              },
+              {
+                "command": "python -c \"import click; print(click.get_binary_version())\"",
+                "expected": "prints the Click binary version",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              }
+            ],
+            "story": "Demonstrate Click's core functionality: version output, complex CLI structure, and dynamic subcommand loading via the provided example.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ python -c \"import click; click.echo(click.__version__)\"\r\n<string>:1: DeprecationWarning: The '__version__' attribute is deprecated and will be removed in Click 9.1. Use feature detection or 'importlib.metadata.version(\"click\")' instead.\r\n9.0.0.dev0\r\n$ python -m examples.complex.complex.cli\r\n$ python -c \"import click; print(click.get_binary_version())\"\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"/output/repo/src/click/__init__.py\", line 92, in __getattr__\r\n    raise AttributeError(name)\r\nAttributeError: get_binary_version\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 100.33498766703997
+        },
+        {
+          "attempt": 2,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import click; print(click.__version__)\"",
+                "expected": "prints the Click version",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              },
+              {
+                "command": "python -m examples.complex.complex.cli",
+                "expected": "displays help for the complex CLI with nested commands",
+                "success_contains": [
+                  "complex",
+                  "subcommands",
+                  "help"
+                ]
+              },
+              {
+                "command": "python -c \"import click; importlib.metadata.version('click')\"",
+                "expected": "prints the Click version using importlib.metadata",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              }
+            ],
+            "story": "Demonstrate Click's core functionality with version output, complex CLI structure, and modern version detection using importlib.metadata.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ python -c \"import click; print(click.__version__)\"\r\n<string>:1: DeprecationWarning: The '__version__' attribute is deprecated and will be removed in Click 9.1. Use feature detection or 'importlib.metadata.version(\"click\")' instead.\r\n9.0.0.dev0\r\n$ python -m examples.complex.complex.cli\r\n$ python -c \"import click; importlib.metadata.version('click')\"\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\nNameError: name 'importlib' is not defined\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 165.9440660419641
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import click; print(click.__version__)\"",
+                "expected": "displays Click version",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              },
+              {
+                "command": "python -c \"import importlib.metadata; print(importlib.metadata.version('click'))\"",
+                "expected": "displays Click version using importlib.metadata",
+                "success_contains": [
+                  "9.0.0.dev"
+                ]
+              },
+              {
+                "command": "python -m examples.complex.complex.cli",
+                "expected": "shows help for complex CLI with nested subcommands",
+                "success_contains": [
+                  "complex",
+                  "subcommands",
+                  "help"
+                ]
+              }
+            ],
+            "story": "Verify Click's version output, modern version detection, and complex CLI structure with dynamic subcommands.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Expected output assertion missing for demo 2: ",
+          "failure_category": "unclear",
+          "duration_seconds": 176.99560024996754
+        }
+      ],
+      "fingerprint": "9de5754ef17795d1980db365eb1d02dd0466d0bb6026f87f7879fff56725e6b4"
     }
   ]
 }

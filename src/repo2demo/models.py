@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .commands import python_snippet_command
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -49,6 +51,10 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def policy(self) -> Plan:
+        for demo in self.demos:
+            demo.command = python_snippet_command(demo.command)
+        if self.server:
+            self.server = python_snippet_command(self.server)
         if self.requires_credentials or self.requires_gpu:
             raise ValueError(Failure.CREDENTIALS)
         if self.project_type == "web app" and (
@@ -65,7 +71,12 @@ class Plan(Strict):
                 command,
             ):
                 raise ValueError("Privileged or host-directed command refused")
-        if all(re.search(r"(?:--help|-h|--version)\s*$", d.command) for d in self.demos):
+        if all(
+            re.search(
+                r"(?:--help|-h|--version)\s*$|\.__version__|metadata\.version\s*\(", d.command
+            )
+            for d in self.demos
+        ):
             raise ValueError("Help/version alone is not a working demo")
         return self
 
