@@ -10,5 +10,29 @@
     "reviewer": "Codex agent; not independent human",
     "cohort": "final tuning run",
     "judgment": "Accurate but narrow. Real Click echo/style output is blue Hello, World! in both decoded frames. Captions repeat the exact one-line output three times. Demonstrates styling only, not a complete CLI."
+  },
+  {
+    "repo": "https://github.com/psf/black",
+    "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+    "video_sha256": "31285f1bd9f2bdc90d304fcfb8eb74caf41805363f2a0877d35c026460037856",
+    "frames": [
+      5.396895458968356,
+      8.231453708955087
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "judgment": "Faithful diagnostic. The frames show Black format_str returning the two-line function, with an observed return-42 caption. The pipeline rejected a nonexistent line-length=88 assertion; this is a conservative false negative, and the video is prominently labeled REJECTED ATTEMPT. It remains excluded from successes."
+  },
+  {
+    "repo": "https://github.com/Textualize/rich",
+    "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "video_sha256": "c9fd8e2944b1ea53deb432e246acc78c48314d99b10e99b609ba22800977dc57",
+    "frames": [
+      4.9020796250435525,
+      7.714560625026934
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "judgment": "Faithful diagnostic. World is visibly bold magenta and the caption quotes Hello, World!. The model wrongly expected literal bold/magenta words in output, causing rejection. This conservative false negative remains excluded from successes; the title clearly labels the rejected attempt."
   }
 ]
