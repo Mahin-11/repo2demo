@@ -13,3 +13,6 @@ weights/
 *.log
 demos/*/
 .DS_Store
+
+.venv
+._*

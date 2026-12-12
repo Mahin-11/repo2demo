@@ -1,0 +1,85 @@
+# repo2demo
+
+Turn a public GitHub URL into a video of the project actually running, with captions tied to captured output.
+
+**Status: experimental.** This agent runs real code in Docker, retains evidence and failures, and refuses unsupported caption claims. Benchmark results are generated in [EVAL.md](EVAL.md); unmeasured results are never advertised as successes. A repository GIF will appear here after a verified successful run.
+
+## One command, any public repo URL
+
+```sh
+repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/example
+```
+
+Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×1080), `social.mp4` (1080×1080), `demo.gif` (10 seconds), and `result.json`. Large intermediates, source snapshots, timing data, and evidence live under the external data root. `--force` reruns stages; otherwise matching successful stages can be reused. `--sha` pins a commit. Default sandbox deadline is ten minutes across planning and execution attempts.
+
+## How it works
+
+```mermaid
+flowchart LR
+    URL[Public GitHub URL] --> Ingest[Shallow clone and inspect text]
+    Ingest --> Plan[Local LLM / validated JSON plan]
+    Plan --> Sandbox[Non-root Docker sandbox]
+    Sandbox -->|failure + scrubbed error| Repair[Repair: max 3 total attempts]
+    Repair --> Plan
+    Sandbox --> Capture[Timestamped terminal / Playwright captures]
+    Capture --> Captions[Extractive captions + evidence IDs]
+    Captions --> Verify[Independent LLM + exact-quote checks]
+    Verify -->|reject| Captions
+    Verify --> Compose[FFmpeg MP4 + square MP4 + GIF]
+```
+
+Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Captions quote actual output and cite evidence lines. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
+
+## Setup
+
+Python 3.11, Docker engine/CLI, and an external data directory are required. On Apple Silicon, use the local MLX extra and an ungated Apache-2.0 Qwen3 instruct model. No login or paid API is needed. The setup helper downloads a SHA-pinned model directly to the external drive.
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[local,test]'
+python scripts/setup_model.py
+# Minimal CLI/library runtime (pinned by digest in execute.py):
+docker pull python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+# Optional browser tooling; requires adequate disk headroom:
+docker build -t repo2demo-tools:0.1 docker
+pytest -q
+repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/example
+```
+
+`REPO2DEMO_DATA` changes the data root (default `/Volumes/Untitled/repo2demo`). `REPO2DEMO_MODEL` can point to a compatible local MLX model. On this development Mac, the Python environment also lives on the external drive; see [ENV.md](ENV.md).
+
+Optional API backends are explicit: `--backend openai` uses an existing `OPENAI_API_KEY`, and `--backend anthropic` uses an existing `ANTHROPIC_API_KEY`. Base URLs and model names can be configured with the corresponding `*_BASE_URL` and `REPO2DEMO_API_MODEL`. Keys are read in memory and never sent into the sandbox.
+
+## Safety model
+
+- Repository code is never executed or imported on the host. Text inspection and cloning occur on the host; installation and execution occur in containers.
+- UID 1000, two CPUs, 1536 MB memory/no extra swap, 128 processes, capabilities dropped, no new privileges, read-only root filesystem, bounded temporary storage, and a wall-clock deadline.
+- Exactly one host mount: that attempt's external sandbox output folder. No Docker socket, home directory, SSH agent, host credentials, or host environment variables are forwarded.
+- Dependency install has internet. The demo and browser steps use `--network none`. The browser is in the same container as the app; no published ports are needed.
+- Logs and terminal recordings are scrubbed before saving, including tokens split across output chunks. Browser DOM text and inputs are scrubbed before sampled screenshots; images/canvas/iframes and CSS backgrounds are hidden. Raw browser video is never persisted.
+- Mandatory credentials, paid APIs, and GPUs are clean failures. No repo-supplied Dockerfile is built unchecked: its safe installation intent may be mapped into the trusted tooling image. Dockerfiles that need root/system privileges are not supported.
+- All large artifacts belong under the external data root. New work stops below 8,000,000,000 free bytes. Loading the optional browser image requires at least 10 GB free.
+
+Containers are a practical isolation boundary, not a proof against kernel/engine vulnerabilities. Dependency installation still has network access, so only public source data is made available inside the mount. Secret matching is heuristic; visual media is hidden rather than claimed to be perfectly OCR-scrubbed. The default workflow does not enable voiceover.
+
+## Evaluation
+
+The 20-repository list, licenses, stars at selection, exact SHAs, and 15/5 split were frozen before implementation in [eval/repos.yaml](eval/repos.yaml). The five held-out repos must not guide prompt or code changes. Frame review judgments are by an agent and are labeled as such, not attributed to a human.
+
+```sh
+repo2demo-eval --split tuning
+# Commit the frozen implementation before this command:
+repo2demo-eval --split held-out
+repo2demo-eval --report-only
+```
+
+See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure breakdown. Never quote a full-set rate unless every selected repository completed. Selected hard cases intentionally exercise Rust builds and large web stacks.
+
+## Limitations and roadmap
+
+This is a research prototype. Linux ARM64, offline execution, missing system packages, source-version metadata, and local-model planning can all prevent a run. A library snippet demonstrates only that snippet. Browser output is sampled at 2 fps with media hidden; it is not a full-fidelity screen recording. Native devcontainers, root installs, GPU programs, interactive TUI controls, and arbitrary notebooks are not generally supported. Voiceover is off and currently unimplemented. The agent does not bypass authentication or invent an evaluation result.
+
+Next: smaller browser tooling, broader language support, stronger source-provenance checks, visual OCR redaction, and independent human evaluation.
+
+MIT licensed. Design decisions: [DECISIONS.md](DECISIONS.md).

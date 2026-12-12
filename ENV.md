@@ -1,0 +1,33 @@
+# Environment
+
+Development host: macOS-26.5.2-arm64-arm-64bit
+Python: 3.11.3 (v3.11.3:f3909b8bc8, Apr  4 2023, 20:12:10) [Clang 13.0.0 (clang-1300.0.29.30)]
+Runtime environment: /Volumes/Untitled/repo2demo/runtime-venv (project .venv symlink, ignored by git).
+
+| Component | Version |
+|---|---|
+| pytest | 8.3.4 |
+| pydantic | 2.10.4 |
+| PyYAML | 6.0.3 |
+| Pillow | 11.3.0 |
+| imageio-ffmpeg | 0.6.0 |
+| pyte | 0.8.2 |
+| mlx | 0.32.5 |
+| mlx-lm | 0.31.3 |
+| mlx-metal | 0.32.5 |
+| huggingface-hub | 2.7.0 |
+| transformers | 5.27.1 |
+| tokenizers | 0.23.3 |
+| safetensors | 0.8.0 |
+| Git | git version 2.50.1 (Apple Git-155) |
+| Docker | 29.2.1 / 29.2.1 |
+| gh | gh version 2.101.0 (2026-09-15) |
+| FFmpeg | ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers |
+
+Local model: mlx-community/Qwen3-4B-Instruct-2507-4bit, Apache-2.0, revision `50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b`, weights on external drive. No remote code trusted.
+
+CLI runtime: Python 3.11.14 slim bookworm, pinned multi-architecture digest `sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d`.
+
+Optional browser image: project-owned Dockerfile, Playwright 1.62.0; archived at `/Volumes/Untitled/repo2demo/tooling-image.tar` after disk guard triggered. Browser image must be rebuilt or loaded before web capture.
+
+Host RAM: 8 GB. External drive: exFAT; AppleDouble ._*.pth metadata companions must be excluded from a relocated Python environment.
