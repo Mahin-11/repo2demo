@@ -34,5 +34,17 @@
     "reviewer": "Codex agent; not independent human",
     "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
     "judgment": "Faithful diagnostic. World is visibly bold magenta and the caption quotes Hello, World!. The model wrongly expected literal bold/magenta words in output, causing rejection. This conservative false negative remains excluded from successes; the title clearly labels the rejected attempt."
+  },
+  {
+    "repo": "https://github.com/fastapi/typer",
+    "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+    "video_sha256": "f7585ade897cfe9fbdcf1a2cbd7ffe6128c2de2aeef2a6d18fe5ecb7593205e1",
+    "frames": [
+      3.215303749998566,
+      6.016835333954077
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "rejected tuning diagnostic; excluded from benchmark successes",
+    "judgment": "Accurate failure evidence, not a functional Typer demonstration. Both frames show SyntaxError at the inline decorator. The long repeated command and caret caption are cluttered and unhelpful. The REJECTED ATTEMPT title prevents interpreting the video as success."
   }
 ]

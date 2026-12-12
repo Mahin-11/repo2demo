@@ -11,8 +11,11 @@ weights/
 *.cast
 *.safetensors
 *.log
-demos/*/
+demos/*
+!demos/README.md
+!demos/results.json
 .DS_Store
 
-.venv
 ._*
+
+.ruff_cache/
