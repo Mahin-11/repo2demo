@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.cache/
+clones/
+recordings/
+weights/
+*.mp4
+*.webm
+*.cast
+*.safetensors
+*.log
+demos/*/
+.DS_Store

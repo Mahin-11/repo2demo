@@ -1,0 +1,166 @@
+{
+  "frozen_at": "2026-12-11",
+  "policy": "15 tuning / 5 held-out; no tuning on held-out; SHA-pinned; selected before implementation",
+  "repos": [
+    {
+      "name": "psf/black",
+      "url": "https://github.com/psf/black",
+      "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+      "license": "MIT",
+      "stars": 42286,
+      "split": "tuning"
+    },
+    {
+      "name": "Textualize/rich",
+      "url": "https://github.com/Textualize/rich",
+      "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "license": "MIT",
+      "stars": 58102,
+      "split": "tuning"
+    },
+    {
+      "name": "pallets/click",
+      "url": "https://github.com/pallets/click",
+      "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "license": "BSD-3-Clause",
+      "stars": 17876,
+      "split": "tuning"
+    },
+    {
+      "name": "fastapi/typer",
+      "url": "https://github.com/fastapi/typer",
+      "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+      "license": "MIT",
+      "stars": 20639,
+      "split": "tuning"
+    },
+    {
+      "name": "httpie/cli",
+      "url": "https://github.com/httpie/cli",
+      "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "license": "BSD-3-Clause",
+      "stars": 38755,
+      "split": "tuning"
+    },
+    {
+      "name": "astral-sh/ruff",
+      "url": "https://github.com/astral-sh/ruff",
+      "sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+      "license": "MIT",
+      "stars": 51925,
+      "split": "tuning"
+    },
+    {
+      "name": "psf/requests",
+      "url": "https://github.com/psf/requests",
+      "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "license": "Apache-2.0",
+      "stars": 54827,
+      "split": "tuning"
+    },
+    {
+      "name": "more-itertools/more-itertools",
+      "url": "https://github.com/more-itertools/more-itertools",
+      "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+      "license": "MIT",
+      "stars": 4110,
+      "split": "tuning"
+    },
+    {
+      "name": "pydantic/pydantic",
+      "url": "https://github.com/pydantic/pydantic",
+      "sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
+      "license": "MIT",
+      "stars": 29948,
+      "split": "tuning"
+    },
+    {
+      "name": "jmespath/jmespath.py",
+      "url": "https://github.com/jmespath/jmespath.py",
+      "sha": "2812594e69d43098ef60f81f4efc404c071b0418",
+      "license": "MIT",
+      "stars": 2455,
+      "split": "tuning"
+    },
+    {
+      "name": "pallets/flask",
+      "url": "https://github.com/pallets/flask",
+      "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "license": "BSD-3-Clause",
+      "stars": 74621,
+      "split": "tuning"
+    },
+    {
+      "name": "bottlepy/bottle",
+      "url": "https://github.com/bottlepy/bottle",
+      "sha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "license": "MIT",
+      "stars": 8808,
+      "split": "tuning"
+    },
+    {
+      "name": "streamlit/streamlit",
+      "url": "https://github.com/streamlit/streamlit",
+      "sha": "3907004e8379d161d512ecd01837b21b2a5a3749",
+      "license": "Apache-2.0",
+      "stars": 46733,
+      "split": "tuning"
+    },
+    {
+      "name": "Textualize/textual",
+      "url": "https://github.com/Textualize/textual",
+      "sha": "5e5b7ef58b8c5572c13a3ff9027d756623661495",
+      "license": "MIT",
+      "stars": 37941,
+      "split": "tuning"
+    },
+    {
+      "name": "chmln/sd",
+      "url": "https://github.com/chmln/sd",
+      "sha": "44febdf86343c653255ae4f20f5e1882dad6be17",
+      "license": "MIT",
+      "stars": 7604,
+      "split": "tuning"
+    },
+    {
+      "name": "python-humanize/humanize",
+      "url": "https://github.com/python-humanize/humanize",
+      "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+      "license": "MIT",
+      "stars": 777,
+      "split": "held-out"
+    },
+    {
+      "name": "un33k/python-slugify",
+      "url": "https://github.com/un33k/python-slugify",
+      "sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+      "license": "MIT",
+      "stars": 1633,
+      "split": "held-out"
+    },
+    {
+      "name": "lepture/mistune",
+      "url": "https://github.com/lepture/mistune",
+      "sha": "f7ec702edfc1ad5579a76f881238841af266d93c",
+      "license": "BSD-3-Clause",
+      "stars": 3085,
+      "split": "held-out"
+    },
+    {
+      "name": "fastapi/fastapi",
+      "url": "https://github.com/fastapi/fastapi",
+      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "license": "MIT",
+      "stars": 105344,
+      "split": "held-out"
+    },
+    {
+      "name": "gradio-app/gradio",
+      "url": "https://github.com/gradio-app/gradio",
+      "sha": "cd7056eac61b508e67ac59e434f41356388e8aa7",
+      "license": "Apache-2.0",
+      "stars": 44282,
+      "split": "held-out"
+    }
+  ]
+}
