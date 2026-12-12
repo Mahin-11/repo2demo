@@ -1,0 +1,39 @@
+[
+  {
+    "source": "/Users/m.mahin/Developer/repo2demo",
+    "sha": "ee7fe4db99faeaabc8b4b007c88ba304c393666f",
+    "protocol": "observed-execution-v1",
+    "success": false,
+    "attempts": 3,
+    "duration_seconds": 254.146,
+    "failure_category": "unclear",
+    "artifacts": {},
+    "evidence_dir": "/Volumes/Untitled/repo2demo/runs/af2f1843e04d2bfe",
+    "failure_diagnostic": "/Volumes/Untitled/repo2demo/dogfood/repo2demo/failure/demo.mp4",
+    "accuracy_review": {
+      "reviewer": "Codex agent; not independent human",
+      "sample_seconds": [
+        6.0
+      ],
+      "video_sha256": "2c82ab8a4ad5160bdb51a377061c63894c61e58daa7ed1e0e2c3bc58fcc066b3",
+      "judgment": "Faithful failure diagnostic: REJECTED DOGFOOD ATTEMPT title, actual NameError for unquoted CLI, matching observed error caption. Not a functional demo."
+    }
+  },
+  {
+    "source": "/Users/m.mahin/Developer/PlaybookVision",
+    "sha": "79892c1a4877d4ac2b7ef9a9069e209c523fc114",
+    "protocol": "observed-execution-v1",
+    "success": false,
+    "attempts": 3,
+    "duration_seconds": 281.027,
+    "failure_category": "unclear",
+    "artifacts": {},
+    "evidence_dir": "/Volumes/Untitled/repo2demo/runs/1bdd818c3aa6b6fa",
+    "observed_install_error": "Dependency build installation reported OSError ENOSPC within the resource-limited sandbox. Temporary filesystem is bounded to 128 MiB; external data capacity was not exhausted."
+  },
+  {
+    "source": "/Users/m.mahin/Developer/laptop-llm-speedrun",
+    "status": "skipped",
+    "reason": "Optional source directory does not exist"
+  }
+]
