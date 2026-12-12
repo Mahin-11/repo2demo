@@ -1,0 +1,44 @@
+from pathlib import Path
+import pytest
+from pydantic import ValidationError
+from repo2demo.models import Plan, Failure, classify
+from repo2demo.ingest import github_url, snapshot
+from repo2demo.security import scrub, scan_text
+
+def valid():
+    return {"project_type":"Python library", "install":["python -m pip install -e ."], "demos":[{"command":"python -c 'import x; print(x.f(1))'", "expected":"2", "success_contains":["2"]}], "story":"Transform a value"}
+
+def test_schema():
+    assert Plan.model_validate(valid()).port == 8000
+    for bad in ({"unexpected":1}, {"requires_gpu":True}, {"requires_credentials":True}, {"demos":[]}, {"path":"//evil.test"}):
+        with pytest.raises(ValidationError):
+            Plan.model_validate(valid() | bad)
+
+def test_help_is_not_demo():
+    v=valid(); v['demos'][0]['command']='x --help'
+    with pytest.raises(ValidationError): Plan.model_validate(v)
+
+@pytest.mark.parametrize('url', ['http://github.com/a/b','https://u:pass@github.com/a/b', 'https://github.com/a/b/tree/main','https://evil.test/a/b','https://github.com/a/..','https://github.com/a/b?token=x'])
+def test_urls(url):
+    with pytest.raises(ValueError): github_url(url)
+
+def test_canonical_url():
+    assert github_url('https://github.com/a/b.git') == 'https://github.com/a/b'
+
+@pytest.mark.parametrize('message,stage,want', [('missing API key','install',Failure.CREDENTIALS),('CUDA unavailable','run',Failure.CREDENTIALS),('timed out','install',Failure.TIMEOUT),('wheel failed','install',Failure.INSTALL),('command not found','run',Failure.ENTRY),('mystery','run',Failure.UNCLEAR)])
+def test_classify(message,stage,want): assert classify(message,stage)==want
+
+def test_scrubbing():
+    token='gh'+'p_'+'z'*36
+    value='api_'+'key='+ 'a'*30
+    assert token not in scrub(token)
+    assert value not in scrub(value)
+    assert scan_text(token)
+    assert scrub('hello normal output')=='hello normal output'
+    assert 'SECRET' not in scrub('\x1b]0;SECRET\x07hello')
+
+def test_snapshot_does_not_follow_symlinks_or_secrets(tmp_path):
+    root=tmp_path/'in';root.mkdir();(root/'good.py').write_text('print(1)')
+    (root/'.env').write_text('secret');(root/'escape').symlink_to('/etc/passwd')
+    snapshot(root,tmp_path/'out')
+    assert sorted(p.name for p in (tmp_path/'out').iterdir())==['good.py']

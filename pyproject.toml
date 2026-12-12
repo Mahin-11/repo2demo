@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo2demo"
+version = "0.1.0"
+description = "Evidence-grounded repository demo videos in a restricted Docker sandbox"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7", "Pillow>=11,<13", "imageio-ffmpeg>=0.6,<0.7", "pyte>=0.8,<0.9"]
+
+[project.optional-dependencies]
+local = ["mlx-lm>=0.31,<0.32; platform_system == 'Darwin'"]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+repo2demo = "repo2demo.cli:main"
+repo2demo-eval = "repo2demo.evaluate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+repo2demo = ["prompts/*.txt"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

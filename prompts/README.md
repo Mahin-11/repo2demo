@@ -1,0 +1,1 @@
+Versioned runtime prompts are packaged in `src/repo2demo/prompts/` so installed wheels retain them. This top-level directory is reserved for prompt experiment notes; held-out repositories must never guide a prompt change.
