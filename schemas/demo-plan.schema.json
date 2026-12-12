@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "Demo": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "title": "Command",
+          "type": "string"
+        },
+        "expected": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Expected",
+          "type": "string"
+        },
+        "success_contains": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Success Contains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "command",
+        "expected",
+        "success_contains"
+      ],
+      "title": "Demo",
+      "type": "object"
+    },
+    "Interaction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "click",
+            "fill",
+            "press"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "selector": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        },
+        "value": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "selector"
+      ],
+      "title": "Interaction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "project_type": {
+      "enum": [
+        "CLI",
+        "Python library",
+        "web app",
+        "notebook-ish",
+        "other"
+      ],
+      "title": "Project Type",
+      "type": "string"
+    },
+    "install": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Install",
+      "type": "array"
+    },
+    "demos": {
+      "items": {
+        "$ref": "#/$defs/Demo"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Demos",
+      "type": "array"
+    },
+    "story": {
+      "maxLength": 600,
+      "minLength": 1,
+      "title": "Story",
+      "type": "string"
+    },
+    "server": {
+      "anyOf": [
+        {
+          "maxLength": 5000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Server"
+    },
+    "port": {
+      "default": 8000,
+      "maximum": 65535,
+      "minimum": 1024,
+      "title": "Port",
+      "type": "integer"
+    },
+    "path": {
+      "default": "/",
+      "maxLength": 200,
+      "title": "Path",
+      "type": "string"
+    },
+    "interactions": {
+      "items": {
+        "$ref": "#/$defs/Interaction"
+      },
+      "maxItems": 3,
+      "title": "Interactions",
+      "type": "array"
+    },
+    "requires_credentials": {
+      "default": false,
+      "title": "Requires Credentials",
+      "type": "boolean"
+    },
+    "requires_gpu": {
+      "default": false,
+      "title": "Requires Gpu",
+      "type": "boolean"
+    },
+    "dockerfile": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dockerfile"
+    }
+  },
+  "required": [
+    "project_type",
+    "install",
+    "demos",
+    "story"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

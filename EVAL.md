@@ -13,7 +13,7 @@ A rate is a full-set result only when completed equals selected. Held-out prompt
 
 | Repository | Split | Success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---:|---:|---|---:|
-| psf/black | tuning | False | 1 | 242.1 | timeout | n/a |
+| psf/black | tuning | False | 2 | 532.6 | timeout | n/a |
 
 ## Accuracy review
 

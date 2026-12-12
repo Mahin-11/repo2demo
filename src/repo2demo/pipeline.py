@@ -77,7 +77,12 @@ def run(
     try:
         root, context = ingest(source, sha)
         result.update(sha=context["sha"], name=context["name"])
-        configuration = {"backend": backend, "model": llm.model, "timeout": timeout}
+        configuration = {
+            "backend": backend,
+            "model": llm.model,
+            "timeout": timeout,
+            "keep_model_warm": llm.keep_warm,
+        }
         run_id = fingerprint(context, configuration)
         result["configuration"] = configuration
         cache = work / "cache.json"

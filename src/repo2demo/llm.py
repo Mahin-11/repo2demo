@@ -20,9 +20,11 @@ class LLM:
     def __init__(self, backend: str = "local") -> None:
         self.backend = backend
         self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA / "models/qwen3-4b"))
-        self.loaded = None
+        self.keep_warm = os.environ.get("REPO2DEMO_KEEP_MODEL_WARM") == "1"
 
-    def release(self) -> None:
+    def release(self, *, force: bool = False) -> None:
+        if self.keep_warm and not force:
+            return
         if getattr(self, "worker", None) is not None:
             worker = self.worker
             self.worker = None
@@ -95,7 +97,7 @@ class LLM:
                 if worker.poll() is not None:
                     raise RuntimeError("infrastructure: local model worker exited")
         except BaseException:
-            self.release()
+            self.release(force=True)
             raise
         finally:
             selector.close()

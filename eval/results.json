@@ -24,24 +24,37 @@
       "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
       "source": "https://github.com/psf/black",
       "success": false,
-      "attempts": 1,
+      "attempts": 2,
       "failure_category": "timeout",
-      "duration_seconds": 242.125,
+      "duration_seconds": 532.623,
       "grounding": null,
       "artifacts": {},
       "name": "black",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600
+      },
       "error": "local inference hard wall-clock timeout",
       "attempt_log": [
         {
           "attempt": 1,
           "stage": "plan",
           "success": false,
+          "error": "LLM response is not valid JSON: I see you've shared a detailed and well-structured document about a code formatter called \"Black\" (likely a reference to the Python code formatter), but I don't see the actual request or question you'd like me to answer.\n\nCould you please clarify what you'd like me to do with this information? For e",
+          "failure_category": "unclear",
+          "duration_seconds": 225.14744783297647
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "success": false,
           "error": "local inference hard wall-clock timeout",
           "failure_category": "timeout",
-          "duration_seconds": 240.5966607920127
+          "duration_seconds": 300.7812807500013
         }
       ],
-      "fingerprint": "3d1b745d4f7708816c3a746092008ed4a2a90ba37c06c338568469e8fcb9ac53"
+      "fingerprint": "89cefb99494868e9c6996eb86aeafa41be122951a5e879d4deeea1d7eba3429d"
     }
   ]
 }

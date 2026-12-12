@@ -40,7 +40,7 @@ def main() -> None:
                 prompt=prompt,
                 max_tokens=cfg["max_tokens"],
                 sampler=make_sampler(temp=0),
-                max_kv_size=4096,
+                max_kv_size=8192,
                 prefill_step_size=128,
                 verbose=False,
             )

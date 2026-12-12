@@ -93,3 +93,7 @@ def test_snapshot_does_not_follow_symlinks_or_secrets(tmp_path):
     (root / "escape").symlink_to("/etc/passwd")
     snapshot(root, tmp_path / "out")
     assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["good.py"]
+
+
+def test_schema_errors_do_not_imply_credentials():
+    assert classify("schema rejected: requires_credentials: False", "plan") == Failure.UNCLEAR

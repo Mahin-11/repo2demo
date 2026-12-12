@@ -118,6 +118,7 @@ def main() -> None:
             print("BENCHMARK " + args.split + " " + repo["name"], flush=True)
             run(repo["url"], out, sha=repo["sha"], force=args.force, llm=llm)
             report()
+        llm.release(force=True)
     print(json.dumps(report(), indent=2))
 
 

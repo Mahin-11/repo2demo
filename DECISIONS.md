@@ -15,3 +15,7 @@
 - Docker’s documented digest-pinned desktop-reclaim-space utility reclaimed unused blocks after scoped cleanup, restoring the reserve above 9 GB without deleting unrelated containers or images. This trusted maintenance utility is separate from untrusted repository execution.
 
 - 2026-12-12: User clarified that the external drive should be used without stalling over Mac space. Session runs use REPO2DEMO_DISK_GUARD=data (8 GB reserve on the data filesystem); the product default retains the host reserve. All large files remain external. Local inference runs in a killable worker with a hard deadline, releases memory before Docker, and inherits no API keys or host secrets. Forced runs archive prior attempts and artifacts externally.
+
+- Runtime-only Python libraries moved back to the internal SSD after external-drive startup stalls. Weights, snapshots, archives, media, and run caches remain external. Session evaluation can retain a local worker between stages with REPO2DEMO_KEEP_MODEL_WARM=1; timeout/error paths always terminate it. Full forced-run history is retained.
+
+- Tuning trial diagnosis: 4K rotating KV cache discarded the early task instructions in an oversized prompt; the model returned prose. Reduced repository context, replaced verbose schema descriptions with a compact exact output format, retained runtime JSON-schema validation, reinforced the task at the end, and raised the cache ceiling to 8K. Earlier failed trials remain archived; held-out repositories have not been run or inspected for tuning.
