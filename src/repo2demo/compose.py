@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import subprocess
 import textwrap
 from pathlib import Path
@@ -106,7 +107,28 @@ def terminal_color(value, default):
     return default
 
 
-def terminal_frames(events: list[dict], narration: Narration, lines: list[dict], browser_dir: Path):
+def browser_frame(directory: Path, name: str) -> Image.Image:
+    """Decode only bounded PNGs in the stopped container's exact output folder."""
+    if not re.fullmatch(r"[0-9]{5}\.png", name) or directory.is_symlink():
+        raise ValueError("Unsafe browser frame path")
+    path = directory / name
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.resolve().parent != directory.resolve()
+    ):
+        raise ValueError("Unsafe browser frame path")
+    if path.stat().st_size > 10_000_000:
+        raise ValueError("Browser frame exceeds size limit")
+    with Image.open(path) as raw:
+        if raw.format != "PNG" or raw.size != (1600, 900):
+            raise ValueError("Unexpected browser frame format or dimensions")
+        return raw.convert("RGB")
+
+
+def terminal_frames(
+    events: list[dict], narration: Narration, lines: list[dict], browser_dir: Path
+):
     screen = pyte.Screen(100, 30)
     stream = pyte.Stream(screen)
     position = 0
@@ -114,7 +136,10 @@ def terminal_frames(events: list[dict], narration: Narration, lines: list[dict],
     duration = max(end + 8, 12)
     cited = {line["id"]: line for line in lines}
     caps = sorted(
-        [(min(cited[x]["t"] for x in cap.line_ids), cap.text) for cap in narration.captions]
+        [
+            (min(cited[x]["t"] for x in cap.line_ids), cap.text)
+            for cap in narration.captions
+        ]
     )
     last_browser = None
     canvas = None
@@ -129,19 +154,19 @@ def terminal_frames(events: list[dict], narration: Narration, lines: list[dict],
                 stream.feed(event["data"])
                 changed = True
             if event["kind"] == "frame":
-                last_browser = browser_dir / event["file"]
+                last_browser = event["file"]
                 changed = True
             position += 1
         if changed:
             canvas = base(
-                narration.title, "Recorded execution • original timing • sanitized output"
+                narration.title,
+                "Recorded execution • original timing • sanitized output",
             )
             draw = ImageDraw.Draw(canvas)
-            if last_browser and last_browser.is_file() and not last_browser.is_symlink():
-                with Image.open(last_browser) as raw:
-                    view = raw.convert("RGB")
-                    view.thumbnail((1770, 770))
-                    canvas.paste(view, (75, 155))
+            if last_browser:
+                view = browser_frame(browser_dir, last_browser)
+                view.thumbnail((1770, 770))
+                canvas.paste(view, (75, 155))
                 draw.text(
                     (80, 930),
                     "Playwright samples: up to 2 fps • media hidden for secret safety",
@@ -183,11 +208,18 @@ def terminal_frames(events: list[dict], narration: Narration, lines: list[dict],
         for row, text in enumerate(textwrap.wrap(caption, 106)[:2]):
             d.text((80, 970 + row * 35), text, font=font(27), fill="#4bd9c5")
         if t > end:
-            d.text((1250, 1050), "Final frame held for readability", font=font(17), fill="#a4b8c9")
+            d.text(
+                (1250, 1050),
+                "Final frame held for readability",
+                font=font(17),
+                fill="#a4b8c9",
+            )
         yield im
 
 
-def compose(out: Path, execution: dict, narration: Narration, browser_dir: Path) -> dict:
+def compose(
+    out: Path, execution: dict, narration: Narration, browser_dir: Path
+) -> dict:
     check_disk()
     out.mkdir(parents=True, exist_ok=True)
     intro = card(
@@ -199,7 +231,10 @@ def compose(out: Path, execution: dict, narration: Narration, browser_dir: Path)
     )
     outro = card(
         narration.title,
-        [narration.outro, "Evidence, plan, attempts, and caption citations saved with this video."],
+        [
+            narration.outro,
+            "Evidence, plan, attempts, and caption citations saved with this video.",
+        ],
     )
 
     def frames():

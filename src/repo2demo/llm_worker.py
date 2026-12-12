@@ -26,7 +26,9 @@ def main() -> None:
 
             if loaded is None:
                 progress("loading 4B weights from external drive")
-                loaded = load(cfg["model"], tokenizer_config={"trust_remote_code": False})
+                loaded = load(
+                    cfg["model"], tokenizer_config={"trust_remote_code": False}
+                )
                 constrained = outlines.from_mlxlm(*loaded)
             model, tokenizer = loaded
             progress("preparing prompt")
@@ -48,7 +50,10 @@ def main() -> None:
             )
             print(json.dumps({"text": scrub(answer)}), flush=True)
         except Exception as exc:
-            print(json.dumps({"error": scrub(type(exc).__name__ + ": " + str(exc))}), flush=True)
+            print(
+                json.dumps({"error": scrub(type(exc).__name__ + ": " + str(exc))}),
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

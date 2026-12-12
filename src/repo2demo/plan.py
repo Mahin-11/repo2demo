@@ -39,13 +39,19 @@ def readme_evidence(text: str) -> str:
     blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
     head = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", text)[:450]
     return (
-        head + "\nRepository code examples:\n" + "\n\n".join(block[:1000] for block in blocks[:3])
+        head
+        + "\nRepository code examples:\n"
+        + "\n\n".join(block[:1000] for block in blocks[:3])
     )
 
 
-def make_plan(llm: LLM, context: dict, previous: dict | None = None, error: str = "") -> Plan:
+def make_plan(
+    llm: LLM, context: dict, previous: dict | None = None, error: str = ""
+) -> Plan:
     compact = {key: context[key] for key in ("source", "sha", "name", "entry_points")}
-    useful = [f for f in context["files"] if not f.startswith((".github/", "docs/", "tests/"))]
+    useful = [
+        f for f in context["files"] if not f.startswith((".github/", "docs/", "tests/"))
+    ]
     compact["files"] = useful[:35]
     documents = context["documents"]
     keys = sorted(

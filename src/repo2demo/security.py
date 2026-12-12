@@ -73,7 +73,9 @@ def dump(path: Path, value: Any) -> None:
 
 
 def host(args: list[str], *, timeout: float = 60, cwd: Path | None = None) -> str:
-    r = subprocess.run(args, cwd=cwd, env=clean_env(), capture_output=True, timeout=timeout)
+    r = subprocess.run(
+        args, cwd=cwd, env=clean_env(), capture_output=True, timeout=timeout
+    )
     output = scrub((r.stdout + r.stderr).decode("utf-8", "replace"))
     if r.returncode:
         raise RuntimeError(output[:8000])
@@ -85,7 +87,9 @@ def scan_text(text: str) -> bool:
 
 
 # Exact synthetic fixture approved by the user on 2026-12-12.
-APPROVED_FIXTURE_DIGEST = "204a820586d90ab724a05d59f4e915e50838ae5d9e487e62964f83c1e6d678b2"
+APPROVED_FIXTURE_DIGEST = (
+    "204a820586d90ab724a05d59f4e915e50838ae5d9e487e62964f83c1e6d678b2"
+)
 
 
 def publication_matches(text: str, location: str) -> bool:
@@ -93,7 +97,8 @@ def publication_matches(text: str, location: str) -> bool:
         for match in pattern.finditer(text):
             approved = (
                 location == "tests/test_core.py"
-                and hashlib.sha256(match.group().encode()).hexdigest() == APPROVED_FIXTURE_DIGEST
+                and hashlib.sha256(match.group().encode()).hexdigest()
+                == APPROVED_FIXTURE_DIGEST
             )
             if not approved:
                 return True
@@ -104,7 +109,9 @@ def scan_repository(root: Path) -> list[str]:
     """Return only locations, including every historical blob; never matched secrets."""
     findings: list[str] = []
     for path in root.rglob("*"):
-        if any(x in path.parts for x in (".git", ".venv", "__pycache__", ".pytest_cache")):
+        if any(
+            x in path.parts for x in (".git", ".venv", "__pycache__", ".pytest_cache")
+        ):
             continue
         if path.is_symlink():
             continue

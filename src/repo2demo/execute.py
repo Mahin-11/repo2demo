@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import selectors
 import shutil
 import subprocess
@@ -19,7 +21,9 @@ IMAGE = "python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa
 BROWSER_IMAGE = "repo2demo-tools:0.1"
 
 
-def docker_args(name: str, folder: Path, network: bool, image: str = IMAGE) -> list[str]:
+def docker_args(
+    name: str, folder: Path, network: bool, image: str = IMAGE
+) -> list[str]:
     return [
         "docker",
         "run",
@@ -82,6 +86,40 @@ class SandboxError(RuntimeError):
         self.events = events
 
 
+def validate_event(event: object, elapsed: float, *, browser: bool, count: int) -> dict:
+    """The same-UID target can forge recorder output: validate every field."""
+    if not isinstance(event, dict) or event.get("kind") not in {
+        "command",
+        "output",
+        "exit",
+        "frame",
+    }:
+        raise ValueError("invalid recorder event kind")
+    timestamp = event.get("t")
+    if (
+        type(timestamp) not in (int, float)
+        or not math.isfinite(timestamp)
+        or not 0 <= timestamp <= elapsed + 2
+    ):
+        raise ValueError("invalid recorder timestamp")
+    index = event.get("index")
+    if type(index) is not int or not 0 <= index < count:
+        raise ValueError("invalid recorder command index")
+    if not isinstance(event.get("data"), str) or len(event["data"]) > 100_000:
+        raise ValueError("invalid recorder text")
+    if event["kind"] == "exit" and (
+        type(event.get("code")) is not int or not -255 <= event["code"] <= 255
+    ):
+        raise ValueError("invalid recorder exit status")
+    if event["kind"] == "frame" and (
+        not browser
+        or not isinstance(event.get("file"), str)
+        or not re.fullmatch(r"[0-9]{5}\.png", event["file"])
+    ):
+        raise ValueError("invalid recorder frame")
+    return event
+
+
 def capture(
     folder: Path,
     script: str,
@@ -94,9 +132,21 @@ def capture(
 ) -> list[dict]:
     check_disk()
     name = "repo2demo-" + uuid.uuid4().hex[:12]
-    cmd = docker_args(name, folder, network, image) + ["-u", "-c", script, json.dumps(payload)]
+    cmd = docker_args(name, folder, network, image) + [
+        "-I",
+        "-u",
+        "-c",
+        script,
+        json.dumps(payload),
+    ]
     process = subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=clean_env()
+    )
+    started = time.monotonic()
+    count = (
+        1
+        if script == WEB_RUNNER
+        else len(payload["commands"] if isinstance(payload, dict) else payload)
     )
     events = []
     raw = bytearray()
@@ -126,9 +176,24 @@ def capture(
                     row, _, rest = raw.partition(b"\n")
                     raw = bytearray(rest)
                     try:
-                        events.append(json.loads(row))
+                        value = json.loads(row)
                     except ValueError:
                         error += scrub(row.decode("utf-8", "replace")) + "\n"
+                        continue
+                    try:
+                        value = validate_event(
+                            value,
+                            time.monotonic() - started,
+                            browser=script == WEB_RUNNER,
+                            count=count,
+                        )
+                        if events and value["t"] < events[-1]["t"]:
+                            raise ValueError("recorder timestamps out of order")
+                        events.append(value)
+                    except ValueError as exc:
+                        error = str(exc)
+                        fatal = True
+                        break
             if fatal:
                 break
             if process.poll() is not None and not sel.get_map():
@@ -143,7 +208,9 @@ def capture(
         safe = scrub_events(events)
         if code or error:
             tail = "".join(e.get("data", "") for e in safe)[-5000:]
-            raise SandboxError(scrub(error + tail) or f"Container exited {code}", stage, safe)
+            raise SandboxError(
+                scrub(error + tail) or f"Container exited {code}", stage, safe
+            )
         return safe
     finally:
         sel.close()
@@ -168,17 +235,28 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         folder, TERMINAL_RUNNER, setup, network=True, deadline=deadline, stage="install"
     )
     provenance = []
-    if any("pip" in command and "install" in command for command in plan.install) and any(
-        (folder / "repo" / name).exists() for name in ("pyproject.toml", "setup.py", "setup.cfg")
+    if any(
+        "pip" in command and "install" in command for command in plan.install
+    ) and any(
+        (folder / "repo" / name).exists()
+        for name in ("pyproject.toml", "setup.py", "setup.cfg")
     ):
         probe = "python -c \"import importlib.metadata as m,json; origins=[json.loads(d.read_text('direct_url.json') or '{}').get('url','') for d in m.distributions()]; source=[x for x in origins if x.startswith('file:///output/repo')]; assert source, 'No installed distribution originates from cloned source'; print('SOURCE_ORIGIN='+','.join(source))\""
         provenance = capture(
-            folder, TERMINAL_RUNNER, [probe], network=False, deadline=deadline, stage="install"
+            folder,
+            TERMINAL_RUNNER,
+            [probe],
+            network=False,
+            deadline=deadline,
+            stage="install",
         )
     ran = capture(
         folder,
         TERMINAL_RUNNER,
-        [d.command for d in plan.demos],
+        {
+            "commands": [d.command for d in plan.demos],
+            "http_fixture": any("127.0.0.1:8765" in d.command for d in plan.demos),
+        },
         network=False,
         deadline=deadline,
         stage="run",
@@ -188,7 +266,13 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         output = "\n".join(row["text"] for row in lines if row["command"] == index)
         if not all(marker in output for marker in demo.success_contains):
             raise SandboxError(
-                "Expected output assertion missing for demo " + str(index) + ": " + output[-2500:],
+                "Command exited 0 but expected output assertion missing for demo "
+                + str(index)
+                + ". Required literal substrings: "
+                + repr(demo.success_contains)
+                + ". Actual visible output: "
+                + output[-2500:]
+                + "\nRepair the assertion using actual visible text (no markup) if the command worked. Do not fabricate output.",
                 "run",
                 ran,
             )

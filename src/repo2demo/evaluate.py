@@ -35,7 +35,12 @@ def report(root: Path = ROOT) -> dict:
                 else:
                     raise ValueError("SHA mismatch for " + repo["name"])
             records.append(
-                {"repo": repo["name"], "split": repo["split"], "sha": repo["sha"], **value}
+                {
+                    "repo": repo["name"],
+                    "split": repo["split"],
+                    "sha": repo["sha"],
+                    **value,
+                }
             )
     summary = {}
     rows = [
@@ -52,7 +57,9 @@ def report(root: Path = ROOT) -> dict:
         selected = [x for x in manifest["repos"] if x["split"] == split]
         group = [x for x in records if x["split"] == split]
         successes = sum(x["success"] for x in group)
-        failures = dict(Counter(x.get("failure_category") for x in group if not x["success"]))
+        failures = dict(
+            Counter(x.get("failure_category") for x in group if not x["success"])
+        )
         rate = successes / len(group) if group else None
         summary[split] = {
             "selected": len(selected),

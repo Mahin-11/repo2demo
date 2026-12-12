@@ -39,7 +39,11 @@ def archive_run(work: Path, out: Path) -> None:
     work.rename(history)
     dump(
         history / "archive.json",
-        {"former_work_dir": str(work), "archive_dir": str(history), "former_out_dir": str(out)},
+        {
+            "former_work_dir": str(work),
+            "archive_dir": str(history),
+            "former_out_dir": str(out),
+        },
     )
     for name in ("result.json", "demo.mp4", "social.mp4", "demo.gif"):
         old = out / name
@@ -86,13 +90,17 @@ def _run(
     llm = llm or LLM(backend)
     try:
         root, context = ingest(source, sha)
-        result.update(sha=context["sha"], checked_out_sha=context["sha"], name=context["name"])
+        result.update(
+            sha=context["sha"], checked_out_sha=context["sha"], name=context["name"]
+        )
         configuration = {
             "backend": backend,
             "model": llm.model,
             "timeout": timeout,
             "keep_model_warm": llm.keep_warm,
-            "local_decoding": "Outlines JSON schema" if backend == "local" else "provider JSON",
+            "local_decoding": "Outlines JSON schema"
+            if backend == "local"
+            else "provider JSON",
         }
         run_id = fingerprint(context, configuration)
         result["configuration"] = configuration
@@ -142,7 +150,10 @@ def _run(
                     plan = make_plan(llm, context, previous_plan, error)
                     previous_plan = plan.model_dump()
                     entry["plan"] = previous_plan
-                    print("PLAN validated: " + plan.project_type + " / " + plan.story, flush=True)
+                    print(
+                        "PLAN validated: " + plan.project_type + " / " + plan.story,
+                        flush=True,
+                    )
                     for demo in plan.demos:
                         print("PLANNED COMMAND " + scrub(demo.command), flush=True)
                     llm.release()
@@ -161,7 +172,9 @@ def _run(
                     )
                     execution = run_plan(plan, folder, deadline)
                     entry.update(
-                        stage="run", success=True, duration_seconds=time.monotonic() - tick
+                        stage="run",
+                        success=True,
+                        duration_seconds=time.monotonic() - tick,
                     )
                     attempts.append(entry)
                     dump(work / "attempts.json", attempts)
@@ -184,7 +197,9 @@ def _run(
                         dump(work / f"failed-events-{attempt}.json", exc.events)
                     attempts.append(entry)
                     dump(work / "attempts.json", attempts)
-                    print("ATTEMPT FAILED " + category + ": " + error[-350:], flush=True)
+                    print(
+                        "ATTEMPT FAILED " + category + ": " + error[-350:], flush=True
+                    )
                     if category in {
                         "needs credentials/GPU",
                         "infrastructure unavailable",
@@ -197,12 +212,21 @@ def _run(
         stage = "record"
         dump(work / "execution.json", execution)
         save_cast(work / "session.cast", execution["events"], context["name"])
-        print("RECORD captured " + str(len(execution["evidence"])) + " evidence lines", flush=True)
+        print(
+            "RECORD captured " + str(len(execution["evidence"])) + " evidence lines",
+            flush=True,
+        )
         for row in execution["evidence"][-8:]:
             print("OBSERVED " + row["id"] + " " + row["text"][:200], flush=True)
         stage = "narrate"
-        if reusable and (work / "narration.json").exists() and (work / "grounding.json").exists():
-            narration = Narration.model_validate_json((work / "narration.json").read_text())
+        if (
+            reusable
+            and (work / "narration.json").exists()
+            and (work / "grounding.json").exists()
+        ):
+            narration = Narration.model_validate_json(
+                (work / "narration.json").read_text()
+            )
             grounding = json.loads((work / "grounding.json").read_text())
             if verify_grounding(
                 narration, execution["evidence"], context["name"], context["source"]
@@ -213,7 +237,9 @@ def _run(
             narration, grounding = narrate(llm, context, execution["evidence"])
         dump(work / "narration.json", narration.model_dump())
         dump(work / "grounding.json", grounding)
-        print("GROUNDING independent verifier accepted exact output citations", flush=True)
+        print(
+            "GROUNDING independent verifier accepted exact output citations", flush=True
+        )
         llm.release()
         stage = "compose"
         check_disk()
@@ -231,10 +257,12 @@ def _run(
             result["grounding"] = exc.report
             dump(work / "grounding.json", exc.report)
         result.update(
-            failure_category=str(classify(str(exc), stage)), error=scrub(str(exc))[-6000:]
+            failure_category=str(classify(str(exc), stage)),
+            error=scrub(str(exc))[-6000:],
         )
         print(
-            "FAILED " + str(result["failure_category"]) + ": " + result["error"][-400:], flush=True
+            "FAILED " + str(result["failure_category"]) + ": " + result["error"][-400:],
+            flush=True,
         )
     llm.release()
     result.update(
@@ -261,4 +289,6 @@ def run(
     llm: LLM | None = None,
 ) -> dict:
     with wall_clock(timeout):
-        return _run(source, out, sha=sha, force=force, timeout=timeout, backend=backend, llm=llm)
+        return _run(
+            source, out, sha=sha, force=force, timeout=timeout, backend=backend, llm=llm
+        )

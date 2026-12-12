@@ -14,7 +14,9 @@ def python_snippet_command(command: str) -> str:
     if source.startswith(">>>"):
         source = re.sub(r"\\+n", "\n", source)
         source = "\n".join(
-            line[4:] for line in source.splitlines() if line.startswith((">>> ", "... "))
+            line[4:]
+            for line in source.splitlines()
+            if line.startswith((">>> ", "... "))
         )
     try:
         ast.parse(source)

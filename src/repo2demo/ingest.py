@@ -6,6 +6,7 @@ import hashlib
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -62,7 +63,9 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
             for x in ("repo2demo", "PlaybookVision", "laptop-llm-speedrun")
         }
         if local.resolve() not in allowed:
-            raise ValueError("Local paths are limited to the three authorized dogfood projects")
+            raise ValueError(
+                "Local paths are limited to the three authorized dogfood projects"
+            )
         root = local.resolve()
         commit = host(["git", "rev-parse", "HEAD"], cwd=root)
         identity = str(root)
@@ -93,7 +96,10 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
                     timeout=120,
                 )
                 if sha:
-                    host(["git", "-C", str(root), "fetch", "--depth=1", "origin", sha], timeout=120)
+                    host(
+                        ["git", "-C", str(root), "fetch", "--depth=1", "origin", sha],
+                        timeout=120,
+                    )
                     host(
                         [
                             "git",
@@ -118,10 +124,16 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         raise ValueError("Repository snapshot exceeds 150 MB source limit")
     files = [str(path.relative_to(root)) for path in paths]
     candidates = [
-        path for path in paths if path.name in MANIFESTS or path.name.lower().startswith("readme")
+        path
+        for path in paths
+        if path.name in MANIFESTS or path.name.lower().startswith("readme")
     ]
     candidates.sort(
-        key=lambda path: (len(path.relative_to(root).parts), path.name not in MANIFESTS, str(path))
+        key=lambda path: (
+            len(path.relative_to(root).parts),
+            path.name not in MANIFESTS,
+            str(path),
+        )
     )
     docs = {
         str(path.relative_to(root)): scrub(path.read_text(errors="replace")[:10000])
@@ -139,7 +151,9 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         "files": files[:500],
         "documents": docs,
         "entry_points": [
-            f for f in files if f.endswith(("__main__.py", "cli.py", "app.py", "main.py", ".ipynb"))
+            f
+            for f in files
+            if f.endswith(("__main__.py", "cli.py", "app.py", "main.py", ".ipynb"))
         ][:25],
     }
     examples = [
@@ -151,7 +165,9 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
             for part in path.relative_to(root).parts
         )
     ]
-    examples.sort(key=lambda path: (len(path.relative_to(root).parts), path.stat().st_size))
+    examples.sort(
+        key=lambda path: (len(path.relative_to(root).parts), path.stat().st_size)
+    )
     context["source_examples"] = {
         str(path.relative_to(root)): scrub(path.read_text(errors="replace")[:1800])
         for path in examples[:2]
@@ -171,7 +187,12 @@ def source_files(root: Path):
         )
         for name in sorted(names):
             path = Path(directory) / name
-            if name.startswith(("._", ".env")) or path.is_symlink() or not path.is_file():
+            if (
+                name == ".DS_Store"
+                or name.startswith(("._", ".env"))
+                or path.is_symlink()
+                or not path.is_file()
+            ):
                 continue
             if path.suffix.lower() in {
                 ".mp4",
@@ -196,7 +217,9 @@ def snapshot(root: Path, destination: Path) -> None:
     for path in source_files(root):
         rel = path.relative_to(root)
         if any(
-            x in EXCLUDED or x.startswith(".env") or x in {".aws", ".ssh", ".npmrc", ".pypirc"}
+            x in EXCLUDED
+            or x.startswith(".env")
+            or x in {".aws", ".ssh", ".npmrc", ".pypirc"}
             for x in rel.parts
         ):
             continue
@@ -206,3 +229,12 @@ def snapshot(root: Path, destination: Path) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
         dest.chmod(0o644)
+
+    # macOS creates AppleDouble metadata even for copyfile on exFAT. Remove it
+    # ONLY from this fresh host-owned snapshot, before any target code runs.
+    if sys.platform == "darwin" and Path("/usr/sbin/dot_clean").exists():
+        host(["/usr/sbin/dot_clean", "-m", str(destination)], timeout=60)
+    for directory, _, names in os.walk(destination, followlinks=False):
+        for name in names:
+            if name.startswith("._"):
+                (Path(directory) / name).unlink()

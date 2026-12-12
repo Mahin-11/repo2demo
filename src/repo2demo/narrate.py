@@ -12,7 +12,9 @@ class GroundingError(ValueError):
         self.report = report
 
 
-def verify_grounding(narration: Narration, lines: list[dict], name: str, source: str) -> list[str]:
+def verify_grounding(
+    narration: Narration, lines: list[dict], name: str, source: str
+) -> list[str]:
     errors = []
     by_id = {line["id"]: line for line in lines}
     if narration.title != name:
@@ -46,10 +48,15 @@ def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration, dict
         try:
             narration = Narration.model_validate(llm.complete("narrate", payload, 1200))
             proposed += len(narration.captions)
-            errors = verify_grounding(narration, lines, context["name"], context["source"])
+            errors = verify_grounding(
+                narration, lines, context["name"], context["source"]
+            )
             result = llm.complete(
                 "verify",
-                {"captions": [x.model_dump() for x in narration.captions], "evidence": candidates},
+                {
+                    "captions": [x.model_dump() for x in narration.captions],
+                    "evidence": candidates,
+                },
                 500,
             )
             supported = result.get("supported", [])

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -11,7 +12,17 @@ from .security import ANSI_OSC, PATTERNS, scrub
 # Runs under the restricted container user; the host captures its stdout in RAM.
 TERMINAL_RUNNER = r"""
 import os,sys,time,json,pty,select,subprocess,fcntl,termios,struct,codecs
-commands=json.loads(sys.argv[1]);start=time.monotonic()
+cfg=json.loads(sys.argv[1]);commands=cfg['commands'] if isinstance(cfg,dict) else cfg;start=time.monotonic()
+if isinstance(cfg,dict) and cfg.get('http_fixture'):
+ from http.server import BaseHTTPRequestHandler,HTTPServer
+ from threading import Thread
+ class Fixture(BaseHTTPRequestHandler):
+  def log_message(self,*args):pass
+  def do_GET(self):
+   body=json.dumps({'fixture':True,'message':'hello','path':self.path}).encode()
+   self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+ server=HTTPServer(('127.0.0.1',8765),Fixture);Thread(target=server.serve_forever,daemon=True).start()
+ print(json.dumps({'kind':'output','t':time.monotonic()-start,'index':0,'data':'[repo2demo local HTTP input fixture: 127.0.0.1:8765]\r\n'}),flush=True)
 for index,cmd in enumerate(commands):
  print(json.dumps({'kind':'command','t':time.monotonic()-start,'index':index,'data':'$ '+cmd+'\r\n'}),flush=True)
  master,slave=pty.openpty();fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',30,100,0,0))
@@ -71,7 +82,18 @@ print(json.dumps({'kind':'exit','t':time.monotonic()-start,'index':0,'code':0,'d
 def scrub_events(events: list[dict]) -> list[dict]:
     """Redact credentials even when a token spans PTY chunks, without retiming."""
     text = "".join(e.get("data", "") for e in events)
-    spans = sorted([(m.start(), m.end()) for p in [*PATTERNS, ANSI_OSC] for m in p.finditer(text)])
+    known = [
+        re.compile(re.escape(value))
+        for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY")
+        if (value := os.environ.get(name)) and len(value) >= 8
+    ]
+    spans = sorted(
+        [
+            (m.start(), m.end())
+            for p in [*PATTERNS, ANSI_OSC, *known]
+            for m in p.finditer(text)
+        ]
+    )
     ranges: list[list[int]] = []
     for a, b in spans:
         if ranges and a <= ranges[-1][1]:

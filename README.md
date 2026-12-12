@@ -51,6 +51,31 @@ repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/
 
 Optional API backends are explicit: `--backend openai` uses an existing `OPENAI_API_KEY`, and `--backend anthropic` uses an existing `ANTHROPIC_API_KEY`. Base URLs and model names can be configured with the corresponding `*_BASE_URL` and `REPO2DEMO_API_MODEL`. Keys are read in memory and never sent into the sandbox.
 
+## Safe core-library example
+
+The orchestration CLI needs Docker and a local model. Its validation and redaction components can also be demonstrated in a plain container without nested Docker:
+
+```python
+from pydantic import ValidationError
+from repo2demo.models import Plan
+from repo2demo.security import scrub
+
+plan = Plan(
+    project_type="CLI",
+    install=[],
+    demos=[{"command": "python -c 'print(2 + 2)'", "expected": "4", "success_contains": ["4"]}],
+    story="Validate a structured demo plan",
+)
+print(plan.project_type)
+print(scrub("gh" + "p_" + "x" * 36))
+try:
+    Plan.model_validate(plan.model_dump() | {"requires_gpu": True})
+except ValidationError:
+    print("GPU-required plan refused")
+```
+
+This demonstrates core components; it is not a recursive run of the full agent.
+
 ## Safety model
 
 - Cloned target-repository code is never executed or imported on the host. Text inspection and cloning occur on the host; installation and execution occur in containers.

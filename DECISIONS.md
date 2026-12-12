@@ -33,3 +33,11 @@
 - Cache audit fixed a stale-evidence hazard: a failed rerun with a changed source/code fingerprint could leave an older execution file beside the new state marker. Fingerprint changes now archive prior execution and artifacts before writing state; a regression test covers two failed reruns. Known configured API key values are also redacted in memory even without a recognizable token prefix.
 
 - The constrained pilot returned a valid Python library example in the command field but not a shell executable. Added a deterministic Python-snippet adapter: parse only on host, then run each statement in CPython single/expression-display mode inside the sandbox. This produces real return values, never synthetic expected output. Canonical executed commands are recorded. REPL output lines are discarded when importing >>> examples.
+
+### External-drive source builds and recorder boundaries
+
+macOS copyfile creates AppleDouble `._` companions on exFAT. Typer's PDM backend attempted to read one and failed with EPERM. Fresh snapshots now remove AppleDouble metadata with dot_clean before any untrusted code starts; cleanup never runs concurrently with a target. A real PDM-backend source-install fixture on the external drive validates this path separately from benchmark results.
+
+Trusted recorder Python starts with `-I` so a repository cannot shadow its standard-library imports. Recorder messages remain untrusted: times, indices, text, exit codes and browser filenames are bounded and validated. Host frame decoding rejects symlink directories/files, traversal, oversized files, unexpected formats and dimensions. Known host API values are scrubbed across recording chunks as well as ordinary logs. These tests address data crossing the container boundary; they do not imply kernel isolation is perfect.
+
+A visibly labeled localhost HTTP input fixture is available for HTTP-client demonstrations while Docker networking remains disabled. The target client makes the actual request and produces the recorded response. The fixture is input data, never substituted library behavior. Literal output-assertion failures now report both the assertion and observed output for model repair, without automatically accepting a mismatch.

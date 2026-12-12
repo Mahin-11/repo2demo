@@ -16,14 +16,18 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=DATA / "demos/latest")
     parser.add_argument("--sha", help="Optional immutable commit SHA")
-    parser.add_argument("--force", action="store_true", help="Invalidate all cached stages")
+    parser.add_argument(
+        "--force", action="store_true", help="Invalidate all cached stages"
+    )
     parser.add_argument(
         "--timeout",
         type=int,
         default=600,
         help="Hard deadline over the complete pipeline (seconds)",
     )
-    parser.add_argument("--backend", choices=["local", "openai", "anthropic"], default="local")
+    parser.add_argument(
+        "--backend", choices=["local", "openai", "anthropic"], default="local"
+    )
     args = parser.parse_args()
     if not 1 <= args.timeout <= 3600:
         parser.error("--timeout must be between 1 and 3600 seconds")

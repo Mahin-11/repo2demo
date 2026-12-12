@@ -39,7 +39,9 @@ class LLM:
                 if pipe is not None:
                     pipe.close()
 
-    def _local(self, system: str, user: str, max_tokens: int, schema: dict | None = None) -> str:
+    def _local(
+        self, system: str, user: str, max_tokens: int, schema: dict | None = None
+    ) -> str:
         from .security import check_disk, clean_env
 
         if getattr(self, "worker", None) is None:
@@ -94,7 +96,10 @@ class LLM:
                         try:
                             progress = json.loads(line)
                             if "progress" in progress:
-                                print("INFERENCE " + scrub(progress["progress"]), flush=True)
+                                print(
+                                    "INFERENCE " + scrub(progress["progress"]),
+                                    flush=True,
+                                )
                         except ValueError:
                             pass
                         continue
@@ -116,21 +121,27 @@ class LLM:
         if self.backend == "local":
             from .structured import generation_schema
 
-            raw = self._local(system, user, max_tokens, generation_schema(prompt_name, payload))
+            raw = self._local(
+                system, user, max_tokens, generation_schema(prompt_name, payload)
+            )
         else:
             provider = self.backend
             key = os.environ.get(
                 "ANTHROPIC_API_KEY" if provider == "anthropic" else "OPENAI_API_KEY"
             )
             if not key:
-                raise ValueError("Optional API backend requires a key already in the environment")
+                raise ValueError(
+                    "Optional API backend requires a key already in the environment"
+                )
             if provider == "anthropic":
                 endpoint = (
                     os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
                     + "/v1/messages"
                 )
                 body = {
-                    "model": os.environ.get("REPO2DEMO_API_MODEL", "claude-sonnet-4-20250514"),
+                    "model": os.environ.get(
+                        "REPO2DEMO_API_MODEL", "claude-sonnet-4-20250514"
+                    ),
                     "system": system,
                     "messages": [{"role": "user", "content": user}],
                     "max_tokens": max_tokens,
@@ -142,7 +153,9 @@ class LLM:
                 }
             else:
                 endpoint = (
-                    os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+                    os.environ.get(
+                        "OPENAI_BASE_URL", "https://api.openai.com/v1"
+                    ).rstrip("/")
                     + "/chat/completions"
                 )
                 body = {
@@ -154,12 +167,20 @@ class LLM:
                     "max_tokens": max_tokens,
                     "temperature": 0,
                 }
-                headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
-            req = urllib.request.Request(endpoint, data=json.dumps(body).encode(), headers=headers)
+                headers = {
+                    "Authorization": "Bearer " + key,
+                    "Content-Type": "application/json",
+                }
+            req = urllib.request.Request(
+                endpoint, data=json.dumps(body).encode(), headers=headers
+            )
             with urllib.request.urlopen(
                 req,
                 timeout=max(
-                    1, min(180, getattr(self, "deadline", float("inf")) - time.monotonic())
+                    1,
+                    min(
+                        180, getattr(self, "deadline", float("inf")) - time.monotonic()
+                    ),
                 ),
             ) as response:
                 data = json.load(response)
@@ -174,4 +195,6 @@ class LLM:
         try:
             return json.loads(scrub(raw))
         except ValueError as exc:
-            raise ValueError("LLM response is not valid JSON: " + scrub(raw[:300])) from exc
+            raise ValueError(
+                "LLM response is not valid JSON: " + scrub(raw[:300])
+            ) from exc

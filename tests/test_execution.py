@@ -1,4 +1,5 @@
 import pytest
+
 from repo2demo.execute import docker_args
 from repo2demo.models import Narration
 from repo2demo.narrate import verify_grounding
@@ -45,8 +46,12 @@ def test_grounding_exact_citations():
     assert verify_grounding(
         narration(text="10x faster"), lines, "repo", "https://github.com/a/repo"
     )
-    assert verify_grounding(narration(quote="invented"), lines, "repo", "https://github.com/a/repo")
-    assert verify_grounding(narration(line="L9999"), lines, "repo", "https://github.com/a/repo")
+    assert verify_grounding(
+        narration(quote="invented"), lines, "repo", "https://github.com/a/repo"
+    )
+    assert verify_grounding(
+        narration(line="L9999"), lines, "repo", "https://github.com/a/repo"
+    )
 
 
 def test_build_tools_can_execute_only_in_install_tmpfs(tmp_path):
@@ -66,7 +71,10 @@ def test_llm_verifier_cannot_override_false_citations():
             return {
                 "title": "repo",
                 "outro": "source",
-                "captions": [{"text": "invented", "quote": "invented", "line_ids": ["L0001"]}] * 3,
+                "captions": [
+                    {"text": "invented", "quote": "invented", "line_ids": ["L0001"]}
+                ]
+                * 3,
             }
 
     with pytest.raises(GroundingError) as failure:
@@ -91,5 +99,10 @@ def test_capture_retains_root_cause_after_first_stderr_chunk(monkeypatch, tmp_pa
     script = "import sys,time;sys.stderr.write('Traceback header\\n');sys.stderr.flush();time.sleep(.05);sys.stderr.write('Detailed root cause\\n');sys.exit(1)"
     with pytest.raises(execution.SandboxError, match="Detailed root cause"):
         execution.capture(
-            tmp_path, script, [], network=False, deadline=time.monotonic() + 2, stage="run"
+            tmp_path,
+            script,
+            [],
+            network=False,
+            deadline=time.monotonic() + 2,
+            stage="run",
         )

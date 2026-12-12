@@ -1,4 +1,5 @@
 import pytest
+
 from repo2demo.plan import PlanError, make_plan, readme_evidence
 from repo2demo.structured import generation_schema
 
@@ -21,7 +22,9 @@ def test_rejected_candidate_is_available_for_repair():
     candidate = {
         "project_type": "CLI",
         "install": [],
-        "demos": [{"command": "tool --help", "expected": "help", "success_contains": ["help"]}],
+        "demos": [
+            {"command": "tool --help", "expected": "help", "success_contains": ["help"]}
+        ],
         "story": "bad plan",
     }
 
@@ -43,5 +46,8 @@ def test_rejected_candidate_is_available_for_repair():
 
 
 def test_readme_code_survives_badge_noise():
-    text = "![badge](https://example.test/image)\n" * 100 + "```python\nprint('real example')\n```"
+    text = (
+        "![badge](https://example.test/image)\n" * 100
+        + "```python\nprint('real example')\n```"
+    )
     assert "print('real example')" in readme_evidence(text)

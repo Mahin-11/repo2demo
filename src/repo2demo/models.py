@@ -65,7 +65,11 @@ class Plan(Strict):
             raise ValueError("Web server port must be at least 1024")
         if not self.path.startswith("/") or self.path.startswith("//"):
             raise ValueError("Only same-origin paths are allowed")
-        for command in [*self.install, *(d.command for d in self.demos), self.server or ""]:
+        for command in [
+            *self.install,
+            *(d.command for d in self.demos),
+            self.server or "",
+        ]:
             if re.search(
                 r"(?i)\b(?:sudo|docker|podman|ssh|mount)\b|/var/run|/proc/|host\.docker\.internal",
                 command,
@@ -73,7 +77,8 @@ class Plan(Strict):
                 raise ValueError("Privileged or host-directed command refused")
         if all(
             re.search(
-                r"(?:--help|-h|--version)\s*$|\.__version__|metadata\.version\s*\(", d.command
+                r"(?:--help|-h|--version)\s*$|\.__version__|metadata\.version\s*\(",
+                d.command,
             )
             for d in self.demos
         ):
@@ -122,7 +127,10 @@ def classify(message: str, stage: str = "run") -> Failure:
         return Failure.TIMEOUT
     if stage == "install":
         return Failure.INSTALL
-    if any(x in s for x in ("no runnable", "no entry point", "command not found", "no such file")):
+    if any(
+        x in s
+        for x in ("no runnable", "no entry point", "command not found", "no such file")
+    ):
         return Failure.ENTRY
     if "grounding" in s:
         return Failure.GROUNDING

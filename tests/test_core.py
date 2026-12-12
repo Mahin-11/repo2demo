@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+
 from repo2demo.ingest import github_url, snapshot
 from repo2demo.models import Failure, Plan, classify
 from repo2demo.security import scan_text, scrub
@@ -96,7 +97,10 @@ def test_snapshot_does_not_follow_symlinks_or_secrets(tmp_path):
 
 
 def test_schema_errors_do_not_imply_credentials():
-    assert classify("schema rejected: requires_credentials: False", "plan") == Failure.UNCLEAR
+    assert (
+        classify("schema rejected: requires_credentials: False", "plan")
+        == Failure.UNCLEAR
+    )
 
 
 def test_unused_nonweb_port_is_allowed_but_web_privileged_port_is_not():
@@ -120,7 +124,9 @@ def test_additional_credentials_are_scrubbed():
 
 def test_library_version_metadata_alone_is_not_a_demo():
     data = valid()
-    data["demos"][0]["command"] = "python -c 'import package;print(package.__version__)'"
+    data["demos"][0]["command"] = (
+        "python -c 'import package;print(package.__version__)'"
+    )
     with pytest.raises(ValidationError):
         Plan.model_validate(data)
 
