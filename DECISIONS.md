@@ -10,3 +10,6 @@
 
 - Publication halted at the user-mandated secret-scan gate: the synthetic invalid-URL fixture in tests/test_core.py matched the credential-URL detector in the working tree and historical blob 6f5fce14adfa69c0946bca57ed2f3e6cda0182bf. No real credential identified. Wrote NEEDS_HUMAN.md; did not suppress the finding, rewrite history, create a public repo, or fabricate LinkedIn/evaluation deliverables.
 - Verified infrastructure smoke outputs live externally under smoke/. All 22 unit tests pass. First tuning run failed on Transformers parsing exFAT AppleDouble Python companions; 12,273 runtime metadata files removed afterward. Held-out set remains untouched.
+
+- 2026-12-12: User authorized completion through GitHub publication before discussing posting. Resolved the synthetic URL fixture using an exact match digest limited to tests/test_core.py, including historical blobs. All logs are still redacted and all other findings block publication. LinkedIn posting is deferred.
+- Docker’s documented digest-pinned desktop-reclaim-space utility reclaimed unused blocks after scoped cleanup, restoring the reserve above 9 GB without deleting unrelated containers or images. This trusted maintenance utility is separate from untrusted repository execution.

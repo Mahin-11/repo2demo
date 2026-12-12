@@ -1,6 +1,7 @@
 """Host-side safety boundaries. No repository code is imported here."""
 from __future__ import annotations
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ PATTERNS = [
     re.compile(r"(?i)(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{25,}|xox[baprs]-[\w-]{12,})"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)"),
     re.compile(r"""(?i)(?:api[_-]?key|access[_-]?token|secret[_-]?key|password|authorization)\s*[=:]\s*["']?(?:bearer\s+)?[A-Za-z0-9_./+\-=]{12,}"""),
-    re.compile(r"(?i)https?://[^\s/:]+:[^\s/@]+@[^\s]+"),
+    re.compile(r"""(?i)https?://[^\s/:]+:[^\s/@]+@[^\s'"<>]+"""),
 ]
 ANSI_OSC = re.compile(r"\x1b\][\s\S]*?(?:\x07|\x1b\\)")
 
@@ -52,6 +53,18 @@ def host(args: list[str], *, timeout: float = 60, cwd: Path | None = None) -> st
 def scan_text(text: str) -> bool:
     return any(p.search(text) for p in PATTERNS)
 
+# Exact synthetic fixture approved by the user on 2026-12-12.
+APPROVED_FIXTURE_DIGEST = "204a820586d90ab724a05d59f4e915e50838ae5d9e487e62964f83c1e6d678b2"
+
+def publication_matches(text: str, location: str) -> bool:
+    for pattern in PATTERNS:
+        for match in pattern.finditer(text):
+            approved = (location == "tests/test_core.py" and
+                        hashlib.sha256(match.group().encode()).hexdigest() == APPROVED_FIXTURE_DIGEST)
+            if not approved:
+                return True
+    return False
+
 def scan_repository(root: Path) -> list[str]:
     """Return only locations, including every historical blob; never matched secrets."""
     findings: list[str] = []
@@ -62,7 +75,7 @@ def scan_repository(root: Path) -> list[str]:
             continue
         if path.is_file() and path.stat().st_size < 5_000_000:
             raw = path.read_bytes()
-            if b"\0" not in raw and scan_text(raw.decode("utf-8", "replace")):
+            if b"\0" not in raw and publication_matches(raw.decode("utf-8", "replace"), str(path.relative_to(root))):
                 findings.append(str(path.relative_to(root)))
     listing = host(["git", "rev-list", "--objects", "--all"], cwd=root)
     for row in listing.splitlines():
@@ -70,6 +83,6 @@ def scan_repository(root: Path) -> list[str]:
         kind = host(["git", "cat-file", "-t", sha], cwd=root)
         if kind in {"blob", "commit", "tag"}:
             r = subprocess.run(["git", "cat-file", "-p", sha], cwd=root, env=clean_env(), capture_output=True, check=True)
-            if scan_text(r.stdout.decode("utf-8", "replace")):
+            if publication_matches(r.stdout.decode("utf-8", "replace"), name):
                 findings.append(f"history:{sha}:{name}")
     return sorted(set(findings))
