@@ -2,12 +2,18 @@
   "summary": {
     "tuning": {
       "selected": 15,
-      "completed": 0,
-      "artifact_successes": 0,
+      "completed": 15,
+      "artifact_successes": 6,
       "awaiting_review": 0,
-      "successes": 0,
-      "success_rate": null,
-      "failures": {}
+      "successes": 5,
+      "success_rate": 0.3333333333333333,
+      "failures": {
+        "unclear": 5,
+        "install error": 1,
+        "caption grounding rejected": 1,
+        "functional review rejected": 1,
+        "timeout": 2
+      }
     },
     "held-out": {
       "selected": 5,
@@ -19,5 +25,2246 @@
       "failures": {}
     }
   },
-  "records": []
+  "records": [
+    {
+      "repo": "psf/black",
+      "split": "tuning",
+      "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/46aada35637d041e",
+      "source": "https://github.com/psf/black",
+      "checked_out_sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 154.827,
+      "grounding": null,
+      "artifacts": {},
+      "name": "black",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -m black --version",
+                "expected": "formatting version output",
+                "success_contains": [
+                  "black",
+                  "version"
+                ]
+              }
+            ],
+            "story": "Demonstrate Black's CLI version output to confirm installation and functionality",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 102.59136358398246
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -m black --version",
+                "expected": "confirm Black is installed and functional",
+                "success_contains": [
+                  "black",
+                  "version",
+                  "1.28.0"
+                ]
+              }
+            ],
+            "story": "Verify Black CLI is installed and outputs its version",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 23.575164499983657
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -m black --version",
+                "expected": "confirm Black is installed and functional",
+                "success_contains": [
+                  "black",
+                  "1.28.0"
+                ]
+              }
+            ],
+            "story": "Verify Black CLI outputs its version when run with --version",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 23.724832792009693
+        }
+      ],
+      "fingerprint": "e3778a3816c2ecd7c8efedb490bb6acce37b24f321b209119099a934857bf712",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "Textualize/rich",
+      "split": "tuning",
+      "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/b040dc01966b936f",
+      "source": "https://github.com/Textualize/rich",
+      "checked_out_sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 103.085,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line"
+              ]
+            },
+            "captions": [
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/Textualize__rich/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/Textualize__rich/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/Textualize__rich/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "rich",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "1476e79ff83b0fa6de68c28d695b7891c6df5e19b924978ad123fa0c501eca71",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "Hello, [bold magenta]World[/bold magenta]!"
+            ],
+            "missing": [
+              "Hello, [bold magenta]World[/bold magenta]!"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.667009200900793e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.1821202919818461,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.1906952079734765,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c \"from rich import print; print('Hello, [bold magenta]World[/bold magenta]!')\" ",
+            "expected": "terminal output with styled text",
+            "success_contains": [
+              "Hello, [bold magenta]World[/bold magenta]!"
+            ]
+          }
+        ],
+        "story": "Demonstrate Rich's ability to render styled terminal text with bold and magenta color.",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from rich import print; print('Hello, [bold magenta]World[/bold magenta]!')\" ",
+                "expected": "terminal output with styled text",
+                "success_contains": [
+                  "Hello, [bold magenta]World[/bold magenta]!"
+                ]
+              }
+            ],
+            "story": "Demonstrate Rich's ability to render styled terminal text with bold and magenta color.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 82.35549812501995
+        }
+      ],
+      "fingerprint": "6eb932d8cd683295b611ef9d86dc68c53f5824876f846683b3b2d6a1d0ca46d7",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/Textualize/rich",
+        "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+        "video_sha256": "1476e79ff83b0fa6de68c28d695b7891c6df5e19b924978ad123fa0c501eca71",
+        "frames": [
+          4.568453333969228,
+          7.375984626007266
+        ],
+        "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning",
+        "functional_success": true,
+        "judgment": "Accurate narrow styling demonstration. The actual Rich print API renders World in bold magenta, with the captured Hello, World! line and matching caption. The model expected literal markup; title/body disclose that prediction mismatch. Repeated one-line captions are uninformative beyond this feature."
+      }
+    },
+    {
+      "repo": "pallets/click",
+      "split": "tuning",
+      "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/df89ccb41060b1f8",
+      "source": "https://github.com/pallets/click",
+      "checked_out_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 74.939,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line"
+              ]
+            },
+            "captions": [
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/pallets__click/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/pallets__click/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/pallets__click/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "click",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "ab98af409da9092cafe16f340ce35053872a5c856801c0ec8cc480be5093635a",
+      "expected_checks": {
+        "all_matched": true,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "Hello, World!"
+            ],
+            "missing": [],
+            "matched": true
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.167005393654108e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.16158270800951868,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.16641858301591128,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "CLI",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c \"import click; click.echo(click.style('Hello, World!', fg='red'))\"",
+            "expected": "prints colored text",
+            "success_contains": [
+              "Hello, World!"
+            ]
+          }
+        ],
+        "story": "Demonstrates Click's color output capability using a simple styled string.",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import click; click.echo(click.style('Hello, World!', fg='red'))\"",
+                "expected": "prints colored text",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              }
+            ],
+            "story": "Demonstrates Click's color output capability using a simple styled string.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 49.981531249999534
+        }
+      ],
+      "fingerprint": "cef38ee6efd95dfa5068fe6ef175592339858882a302b85e6f1e17c0d90069dd",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/pallets/click",
+        "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+        "video_sha256": "ab98af409da9092cafe16f340ce35053872a5c856801c0ec8cc480be5093635a",
+        "frames": [
+          3.715339125005994,
+          6.521275583014358
+        ],
+        "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning",
+        "functional_success": true,
+        "judgment": "Accurate narrow API demonstration. Click echo/style renders red Hello, World! in both inspected frames, matching the captured output and caption. The clip shows styling rather than a full argument parser or application; captions repeat one line."
+      }
+    },
+    {
+      "repo": "fastapi/typer",
+      "split": "tuning",
+      "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/06618d93e0756e43",
+      "source": "https://github.com/fastapi/typer",
+      "checked_out_sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 239.386,
+      "grounding": null,
+      "artifacts": {},
+      "name": "typer",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from typer import typer; typer.run(lambda: print('Hello World'))\"",
+                "expected": "prints a greeting",
+                "success_contains": [
+                  "Hello World"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Typer CLI app that prints a greeting when run.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ python -c \"from typer import typer; typer.run(lambda: print('Hello World'))\"\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\nImportError: cannot import name 'typer' from 'typer' (/output/repo/typer/__init__.py)\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 139.0310272090137
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from typer import typer; typer.run(lambda: print('Hello World'))\"\"",
+                "expected": "prints a greeting",
+                "success_contains": [
+                  "Hello World"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Typer CLI app that prints a greeting when run.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Unbalanced python -c shell quotes; use a raw multiline Python snippet [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 52.74169625004288
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nimport typer\\n\\ndef main(name: str):\\n    print(f\"Hello {name}\")\\n\\nif __name__ == \"__main__\":\\n    typer.run(main)\"",
+                "expected": "demonstrate a CLI app with a required argument",
+                "success_contains": [
+                  "Hello Camila"
+                ]
+              }
+            ],
+            "story": "Show a Typer CLI app that prints a greeting with a required name argument when executed.",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'CLI', '...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 42.74126012501074
+        }
+      ],
+      "fingerprint": "8f1badda50240def5e97db7a4f1d49da5c62b0c2437554f1d3dfdd7cb395b9cd",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "httpie/cli",
+      "split": "tuning",
+      "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/d3fdd0065ea92762",
+      "source": "https://github.com/httpie/cli",
+      "checked_out_sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "success": true,
+      "attempts": 2,
+      "failure_category": null,
+      "duration_seconds": 312.556,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote appear contiguously in L0002",
+                "Exact text and quote appear contiguously in L0003",
+                "Exact text and quote appear contiguously in L0006",
+                "Exact text and quote appear contiguously in L0008"
+              ]
+            },
+            "captions": [
+              {
+                "text": "HTTP/1.0 200 OK",
+                "line_ids": [
+                  "L0002"
+                ],
+                "quote": "HTTP/1.0 200 OK"
+              },
+              {
+                "text": "Content-Length: 57",
+                "line_ids": [
+                  "L0003"
+                ],
+                "quote": "Content-Length: 57"
+              },
+              {
+                "text": "Server: BaseHTTP/0.6 Python/3.11.14",
+                "line_ids": [
+                  "L0006"
+                ],
+                "quote": "Server: BaseHTTP/0.6 Python/3.11.14"
+              },
+              {
+                "text": "    \"fixture\": true,",
+                "line_ids": [
+                  "L0008"
+                ],
+                "quote": "    \"fixture\": true,"
+              }
+            ]
+          }
+        ],
+        "proposed": 4,
+        "supported": 4,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/httpie__cli/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/httpie__cli/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/httpie__cli/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "cli",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "69acddf33db3be5dde4a6dfb244cf62a285285d0a706c6a21ef26350ab40d8de",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "\"fixture\":true",
+              "\"message\":\"hello\""
+            ],
+            "missing": [
+              "\"fixture\":true",
+              "\"message\":\"hello\""
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.2500095181167126e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.1965369579847902,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.20251620799535885,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "CLI",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "http GET http://localhost:8765/example",
+            "expected": "send an HTTP GET request to a local fixture server",
+            "success_contains": [
+              "\"fixture\":true",
+              "\"message\":\"hello\""
+            ]
+          }
+        ],
+        "story": "Demonstrate HTTPie CLI sending a GET request to a local fixture server that returns a known JSON payload with 'fixture': true and 'message': 'hello'",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "http GET httpie.io/hello",
+                "expected": "send an HTTP GET request to httpie.io/hello",
+                "success_contains": [
+                  "\"hello\""
+                ]
+              }
+            ],
+            "story": "Demonstrate HTTPie CLI sending a GET request to httpie.io/hello and receiving a JSON response with the message 'hello'",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ http GET httpie.io/hello\r\n\r\n\u001b[31mhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\u001b[0m\r\n\u001b[31mCouldn’t connect to a DNS server. Please check your connection and try again.\u001b[0m\r\n\r\n\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 147.15669120801613
+        },
+        {
+          "attempt": 2,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "http GET http://localhost:8765/example",
+                "expected": "send an HTTP GET request to a local fixture server",
+                "success_contains": [
+                  "\"fixture\":true",
+                  "\"message\":\"hello\""
+                ]
+              }
+            ],
+            "story": "Demonstrate HTTPie CLI sending a GET request to a local fixture server that returns a known JSON payload with 'fixture': true and 'message': 'hello'",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 99.8363503330038
+        }
+      ],
+      "fingerprint": "ca1c5fc45f1738e0fbc12374f8cae381ad2d9344b43a7b6dc045d2a0407ae081",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/httpie/cli",
+        "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+        "video_sha256": "69acddf33db3be5dde4a6dfb244cf62a285285d0a706c6a21ef26350ab40d8de",
+        "frames": [
+          3.3559367089648733,
+          9.98130229394883
+        ],
+        "implementation_commit": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning; affected localhost replay",
+        "functional_success": true,
+        "judgment": "Accurate narrow HTTP-client demonstration. The first decoded frame precedes the response; the later frame shows the real HTTPie status, headers and color-formatted JSON with fixture=true, message=hello and path=/example. The input server is visibly labeled as a repo2demo localhost fixture. This proves an actual offline GET and response formatting, not internet access or a remote service. Exact captions include observed status/header/fixture quotes. Prediction spacing differed and is labeled."
+      }
+    },
+    {
+      "repo": "astral-sh/ruff",
+      "split": "tuning",
+      "sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/86e67fb24dddaf7b",
+      "source": "https://github.com/astral-sh/ruff",
+      "checked_out_sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "install error",
+      "duration_seconds": 113.525,
+      "grounding": null,
+      "artifacts": {},
+      "name": "ruff",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'def hello():\\n    return 'hello'\\n' | ruff format --stdin",
+                "expected": "Format a function definition with Ruff",
+                "success_contains": [
+                  "hello"
+                ]
+              }
+            ],
+            "story": "Demonstrate Ruff's ability to format a simple Python function",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "install error",
+          "duration_seconds": 38.71375433303183
+        },
+        {
+          "attempt": 2,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'def hello():\\n    return \"hello\"\\n' | ruff format --stdin",
+                "expected": "Format a simple Python function",
+                "success_contains": [
+                  "hello"
+                ]
+              }
+            ],
+            "story": "Demonstrate Ruff's ability to format a simple Python function",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "install error",
+          "duration_seconds": 47.242571874987334
+        },
+        {
+          "attempt": 3,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'def hello():\\n    return \"hello\"\\n' | ruff format --stdin",
+                "expected": "Format a simple Python function",
+                "success_contains": [
+                  "def hello():",
+                  "return \"hello\""
+                ]
+              }
+            ],
+            "story": "Demonstrate Ruff's ability to format a simple Python function",
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "install error",
+          "duration_seconds": 26.32786625000881
+        }
+      ],
+      "fingerprint": "e4bc90a62ad1d205b9d2e2f1ab1df9c43cbf4b303740cf63a923d3f373775ef0",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "psf/requests",
+      "split": "tuning",
+      "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/d6d55ce01b74d6ad",
+      "source": "https://github.com/psf/requests",
+      "checked_out_sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 186.153,
+      "grounding": null,
+      "artifacts": {},
+      "name": "requests",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "$ python -c \"import requests; r = requests.get('https://httpbin.org/basic-auth/user/pass', auth=('user', 'pass')); print(r.json()['authenticated'])\" \r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 239, in _new_conn\r\n    sock = connection.create_connection(\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/connection.py\", line 60, in create_connection\r\n    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/usr/local/lib/python3.11/socket.py\", line 974, in getaddrinfo\r\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 793, in urlopen\r\n    response = self._make_request(\r\n               ^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 494, in _make_request\r\n    raise new_e\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 470, in _make_request\r\n    self._validate_conn(conn)\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 1125, in _validate_conn\r\n    conn.connect()\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 827, in connect\r\n    self.sock = sock = self._new_conn()\r\n                       ^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 246, in _new_conn\r\n    raise NameResolutionError(self.host, self, e) from e\r\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/repo/src/requests/adapters.py\", line 696, in send\r\n    resp = conn.urlopen(\r\n           ^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 847, in urlopen\r\n    retries = retries.increment(\r\n              ^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/retry.py\", line 555, in increment\r\n    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]\r\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"/output/repo/src/requests/api.py\", line 87, in get\r\n    return request(\"get\", url, params=params, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/api.py\", line 71, in request\r\n    return session.request(method=method, url=url, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 651, in request\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source=\"import requests; r = requests.get('\"'\"'https://httpbin.org/basic-auth/user/pass'\"'\"', auth=('\"'\"'user'\"'\"', '\"'\"'pass'\"'\"')); print(r.json())\"; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+                "expected": "Demonstrates authenticated HTTP GET request with basic auth",
+                "success_contains": [
+                  "\"authenticated\": true"
+                ]
+              }
+            ],
+            "story": "Show a real authenticated HTTP GET request using requests with basic auth and parse the JSON response",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source=\"import requests; r = requests.get('\"'\"'https://httpbin.org/basic-auth/user/pass'\"'\"', auth=('\"'\"'user'\"'\"', '\"'\"'pass'\"'\"')); print(r.json())\"; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'\r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 239, in _new_conn\r\n    sock = connection.create_connection(\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/connection.py\", line 60, in create_connection\r\n    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/usr/local/lib/python3.11/socket.py\", line 974, in getaddrinfo\r\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 793, in urlopen\r\n    response = self._make_request(\r\n               ^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 494, in _make_request\r\n    raise new_e\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 470, in _make_request\r\n    self._validate_conn(conn)\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 1125, in _validate_conn\r\n    conn.connect()\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 827, in connect\r\n    self.sock = sock = self._new_conn()\r\n                       ^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 246, in _new_conn\r\n    raise NameResolutionError(self.host, self, e) from e\r\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/repo/src/requests/adapters.py\", line 696, in send\r\n    resp = conn.urlopen(\r\n           ^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 847, in urlopen\r\n    retries = retries.increment(\r\n              ^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/retry.py\", line 555, in increment\r\n    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]\r\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"<string>\", line 1, in <listcomp>\r\n  File \"<repo2demo-snippet>\", line 1, in <module>\r\n  File \"/output/repo/src/requests/api.py\", line 87, in get\r\n    return request(\"get\", url, params=params, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/api.py\", line 71, in request\r\n    return session.request(method=method, url=url, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 651, in request\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 69.25469758402323
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import requests; print(requests.__version__)\" ",
+                "expected": "Demonstrates retrieval of the requests library version",
+                "success_contains": [
+                  "1.2.1"
+                ]
+              }
+            ],
+            "story": "Show the version of the requests library after installation",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 43.660572041990235
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import requests; r = requests.get('https://httpbin.org/basic-auth/user/pass', auth=('user', 'pass')); print(r.json()['authenticated'])\" ",
+                "expected": "Demonstrates successful authentication and JSON response parsing",
+                "success_contains": [
+                  "True"
+                ]
+              }
+            ],
+            "story": "Show that requests can perform authenticated HTTP GET and return the authenticated status",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ python -c \"import requests; r = requests.get('https://httpbin.org/basic-auth/user/pass', auth=('user', 'pass')); print(r.json()['authenticated'])\" \r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 239, in _new_conn\r\n    sock = connection.create_connection(\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/connection.py\", line 60, in create_connection\r\n    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/usr/local/lib/python3.11/socket.py\", line 974, in getaddrinfo\r\n    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):\r\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 793, in urlopen\r\n    response = self._make_request(\r\n               ^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 494, in _make_request\r\n    raise new_e\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 470, in _make_request\r\n    self._validate_conn(conn)\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 1125, in _validate_conn\r\n    conn.connect()\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 827, in connect\r\n    self.sock = sock = self._new_conn()\r\n                       ^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connection.py\", line 246, in _new_conn\r\n    raise NameResolutionError(self.host, self, e) from e\r\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\r\n\r\nThe above exception was the direct cause of the following exception:\r\n\r\nTraceback (most recent call last):\r\n  File \"/output/repo/src/requests/adapters.py\", line 696, in send\r\n    resp = conn.urlopen(\r\n           ^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/connectionpool.py\", line 847, in urlopen\r\n    retries = retries.increment(\r\n              ^^^^^^^^^^^^^^^^^^\r\n  File \"/output/venv/lib/python3.11/site-packages/urllib3/util/retry.py\", line 555, in increment\r\n    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]\r\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"/output/repo/src/requests/api.py\", line 87, in get\r\n    return request(\"get\", url, params=params, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/api.py\", line 71, in request\r\n    return session.request(method=method, url=url, **kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 651, in request\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 71.66495491698151
+        }
+      ],
+      "fingerprint": "c48bdc38b2c70bd8c09b7fdd3b5a76c0490134955d9fa6edfab443b60a28d65c",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "more-itertools/more-itertools",
+      "split": "tuning",
+      "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/ad87a1f8d2b56a3c",
+      "source": "https://github.com/more-itertools/more-itertools",
+      "checked_out_sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 96.728,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line"
+              ]
+            },
+            "captions": [
+              {
+                "text": "[[1, 2], [3, 4], [5, 6]]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "[[1, 2], [3, 4], [5, 6]]"
+              },
+              {
+                "text": "[[1, 2], [3, 4], [5, 6]]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "[[1, 2], [3, 4], [5, 6]]"
+              },
+              {
+                "text": "[[1, 2], [3, 4], [5, 6]]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "[[1, 2], [3, 4], [5, 6]]"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/more-itertools__more-itertools/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/more-itertools__more-itertools/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/more-itertools__more-itertools/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "more-itertools",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "47312271c25bd927624d6c1b83aff259be15bb023b10b9bfcec81de6bcdae378",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "[(1, 2), (3, 4), (5, 6)]"
+            ],
+            "missing": [
+              "[(1, 2), (3, 4), (5, 6)]"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 2.582964953035116e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.18292024999391288,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.18834633298683912,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source='\"'\"'from more_itertools import chunked\\nlist(chunked([1, 2, 3, 4, 5, 6], 2))'\"'\"'; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+            "expected": "chunked iterables are created from input",
+            "success_contains": [
+              "[(1, 2), (3, 4), (5, 6)]"
+            ]
+          }
+        ],
+        "story": "Demonstrates the chunked function splitting a list into equal-sized sublists",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source='\"'\"'from more_itertools import chunked\\nlist(chunked([1, 2, 3, 4, 5, 6], 2))'\"'\"'; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+                "expected": "chunked iterables are created from input",
+                "success_contains": [
+                  "[(1, 2), (3, 4), (5, 6)]"
+                ]
+              }
+            ],
+            "story": "Demonstrates the chunked function splitting a list into equal-sized sublists",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 61.15884654194815
+        }
+      ],
+      "fingerprint": "4668c02ed7f40e0493cb26c02afebae3cb8dc31165e9818dfab84e3411f1dbdf",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/more-itertools/more-itertools",
+        "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+        "video_sha256": "47312271c25bd927624d6c1b83aff259be15bb023b10b9bfcec81de6bcdae378",
+        "frames": [
+          3.3546104999724777,
+          6.158589124970604
+        ],
+        "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning",
+        "functional_success": true,
+        "judgment": "Accurate narrow chunked API demonstration: six integers become three two-element lists. Both decoded frames show the real result; captions quote it exactly but repeat. The model predicted tuples, and the visible warning correctly labels that discrepancy. No claim about the whole library."
+      }
+    },
+    {
+      "repo": "pydantic/pydantic",
+      "split": "tuning",
+      "sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/cef1e0c2ed9bf70f",
+      "source": "https://github.com/pydantic/pydantic",
+      "checked_out_sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
+      "success": false,
+      "attempts": 1,
+      "failure_category": "caption grounding rejected",
+      "duration_seconds": 365.579,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [
+              "Independent verifier rejected one or more captions"
+            ],
+            "verifier": {
+              "supported": [
+                true,
+                false,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote appear contiguously in L0001 output",
+                "Text '123' appears alone and does not contain the full structured data as claimed; no visible program output matches the full caption",
+                "Exact text and quote appear contiguously in L0001 output"
+              ]
+            },
+            "captions": [
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              },
+              {
+                "text": "123",
+                "line_ids": [
+                  "L0002"
+                ],
+                "quote": "123"
+              },
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              }
+            ]
+          },
+          {
+            "attempt": 2,
+            "errors": [
+              "Independent verifier rejected one or more captions"
+            ],
+            "verifier": {
+              "supported": [
+                true,
+                false,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote appear contiguously in L0001 output",
+                "Text '123' appears alone and does not contain the full structured data as claimed; no visible program output matches the full caption",
+                "Exact text and quote appear contiguously in L0001 output"
+              ]
+            },
+            "captions": [
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              },
+              {
+                "text": "123",
+                "line_ids": [
+                  "L0002"
+                ],
+                "quote": "123"
+              },
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              }
+            ]
+          },
+          {
+            "attempt": 3,
+            "errors": [
+              "Independent verifier rejected one or more captions"
+            ],
+            "verifier": {
+              "supported": [
+                true,
+                false,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote appear contiguously in L0001 output",
+                "Text '123' appears alone and does not contain the full structured data as claimed; no visible program output matches the full caption",
+                "Exact text and quote appear contiguously in L0001 output"
+              ]
+            },
+            "captions": [
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              },
+              {
+                "text": "123",
+                "line_ids": [
+                  "L0002"
+                ],
+                "quote": "123"
+              },
+              {
+                "text": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+              }
+            ]
+          }
+        ],
+        "proposed": 9,
+        "supported": 6,
+        "pass_rate": 0.6666666666666666,
+        "final_pass_rate": null
+      },
+      "artifacts": {},
+      "name": "pydantic",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "caption grounding rejected after 3 attempts",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source=\"from datetime import datetime\\nfrom typing import Optional\\nfrom pydantic import BaseModel\\n\\nclass User(BaseModel):\\n    id: int\\n    name: str = '\"'\"'John Doe'\"'\"'\\n    signup_ts: Optional[datetime] = None\\n    friends: list[int] = []\\n\\nexternal_data = {'\"'\"'id'\"'\"': '\"'\"'123'\"'\"', '\"'\"'signup_ts'\"'\"': '\"'\"'2017-06-01 12:22'\"'\"', '\"'\"'friends'\"'\"': [1, '\"'\"'2'\"'\"', b'\"'\"'3'\"'\"']}\\nuser = User(**external_data)\\nprint(user)\\nprint(user.id)\"; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+                "expected": "User id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]\n123",
+                "success_contains": [
+                  "User id=123 name='John Doe' signup_ts=datetime.datetime(2017, 6, 1, 12, 22) friends=[1, 2, 3]"
+                ]
+              }
+            ],
+            "story": "Demonstrate Pydantic's model validation and type inference with a User class that validates and converts input data to a structured object.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 250.5856218750123
+        }
+      ],
+      "fingerprint": "ec31e459ec11fc8f63f42ab2ec683eccdc820ddcfec5e4cb2da059140ed7bfdd",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "jmespath/jmespath.py",
+      "split": "tuning",
+      "sha": "2812594e69d43098ef60f81f4efc404c071b0418",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/5a4ecda3885cce37",
+      "source": "https://github.com/jmespath/jmespath.py",
+      "checked_out_sha": "2812594e69d43098ef60f81f4efc404c071b0418",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 84.382,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "The exact text 'baz' appears contiguously in the output evidence line with the quote 'baz'.",
+                "The exact text 'baz' appears contiguously in the output evidence line with the quote 'baz'.",
+                "The exact text 'baz' appears contiguously in the output evidence line with the quote 'baz'."
+              ]
+            },
+            "captions": [
+              {
+                "text": "baz",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "baz"
+              },
+              {
+                "text": "baz",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "baz"
+              },
+              {
+                "text": "baz",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "baz"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/jmespath__jmespath.py/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/jmespath__jmespath.py/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/jmespath__jmespath.py/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "jmespath.py",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "5f9df75fffce4304af48c3ab9e0a499ce275581de744ce3306e2e82bb61da217",
+      "expected_checks": {
+        "all_matched": true,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "baz"
+            ],
+            "missing": [],
+            "matched": true
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 2.3329630494117737e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.19557858299231157,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.2007772079668939,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source=\"import jmespath; result = jmespath.search('\"'\"'foo.bar'\"'\"', {'\"'\"'foo'\"'\"': {'\"'\"'bar'\"'\"': '\"'\"'baz'\"'\"'}}); print(result)\"; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+            "expected": "extracts a value from nested JSON using JMESPath expression",
+            "success_contains": [
+              "baz"
+            ]
+          }
+        ],
+        "story": "Demonstrate JMESPath expression evaluation on nested JSON data",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source=\"import jmespath; result = jmespath.search('\"'\"'foo.bar'\"'\"', {'\"'\"'foo'\"'\"': {'\"'\"'bar'\"'\"': '\"'\"'baz'\"'\"'}}); print(result)\"; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+                "expected": "extracts a value from nested JSON using JMESPath expression",
+                "success_contains": [
+                  "baz"
+                ]
+              }
+            ],
+            "story": "Demonstrate JMESPath expression evaluation on nested JSON data",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 48.33902595797554
+        }
+      ],
+      "fingerprint": "26d0f4249d50a64e6a93ee599176ee19601b064d670d24920645f341a7a84aa5",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/jmespath/jmespath.py",
+        "sha": "2812594e69d43098ef60f81f4efc404c071b0418",
+        "video_sha256": "5f9df75fffce4304af48c3ab9e0a499ce275581de744ce3306e2e82bb61da217",
+        "frames": [
+          3.4155669589992614,
+          6.21885654196376
+        ],
+        "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning",
+        "functional_success": true,
+        "judgment": "Accurate narrow nested-JSON search demonstration: foo.bar evaluates to baz from the installed pinned source. Both decoded frames show baz and matching captions. Repeated captions and the verbose expression wrapper limit presentation quality; this is one expression, not broad library coverage."
+      }
+    },
+    {
+      "repo": "pallets/flask",
+      "split": "tuning",
+      "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/4302666d79f193c3",
+      "source": "https://github.com/pallets/flask",
+      "checked_out_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "success": false,
+      "attempts": 2,
+      "failure_category": "functional review rejected",
+      "duration_seconds": 185.381,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote match in evidence line",
+                "Exact text and quote match in evidence line",
+                "Exact text and quote match in evidence line"
+              ]
+            },
+            "captions": [
+              {
+                "text": "Flask route configured",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Flask route configured"
+              },
+              {
+                "text": "Flask route configured",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Flask route configured"
+              },
+              {
+                "text": "Flask route configured",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Flask route configured"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/pallets__flask/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/pallets__flask/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/pallets__flask/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "flask",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "3da73c35109c0566f34fd1716b002276c7a0976116e92438883f05c93480a772",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "index.html"
+            ],
+            "missing": [
+              "index.html"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.7079873941838741e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.2702386250020936,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.2807644580025226,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c \"from flask import Flask, render_template; app = Flask(__name__);\n@app.route('/')\ndef index():\n    return render_template('index.html')\nprint('Flask route configured')\"",
+            "expected": "Flask route configured",
+            "success_contains": [
+              "index.html"
+            ]
+          }
+        ],
+        "story": "Show a basic Flask route that renders an HTML template when accessed at the root URL.",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from flask import Flask; app = Flask(__name__); @app.route('/') def hello(): return 'Hello, World!'; print('Flask app ready')\"",
+                "expected": "Flask app ready",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Flask route that returns 'Hello, World!' when accessed at the root URL.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 51.87575816700701
+        },
+        {
+          "attempt": 2,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from flask import Flask, render_template; app = Flask(__name__);\n@app.route('/')\ndef index():\n    return render_template('index.html')\nprint('Flask route configured')\"",
+                "expected": "Flask route configured",
+                "success_contains": [
+                  "index.html"
+                ]
+              }
+            ],
+            "story": "Show a basic Flask route that renders an HTML template when accessed at the root URL.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 93.89862583304057
+        }
+      ],
+      "fingerprint": "474a09adeda070338de93e78739dea6167a0e2bb1494acaa41beedb0b3d8b8ce",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/pallets/flask",
+        "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+        "video_sha256": "3da73c35109c0566f34fd1716b002276c7a0976116e92438883f05c93480a772",
+        "frames": [
+          4.6161997929913925,
+          7.439433833991643
+        ],
+        "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution tuning",
+        "functional_success": false,
+        "judgment": "Rejected as a functional demonstration. Both actual frames show only Flask route configured, a literal string printed after registering a route. No request is made, no template is rendered, and no server interaction is captured. The story claims rendered HTML but this execution never exercises it. Accurate recording and caption alone do not establish working functionality."
+      }
+    },
+    {
+      "repo": "bottlepy/bottle",
+      "split": "tuning",
+      "sha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/e455cf814609cce9",
+      "source": "https://github.com/bottlepy/bottle",
+      "checked_out_sha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 251.572,
+      "grounding": null,
+      "artifacts": {},
+      "name": "bottle",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from bottle import route, run; @route('/hello'); def hello(): return 'Hello, World!'; run(host='localhost', port=8080)\"",
+                "expected": "A running Bottle web server",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Bottle route that returns a greeting when accessed.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 84.63866541703464
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nfrom bottle import route, run\\n@route('/hello')\\ndef hello():\\n    return 'Hello, World!'\\nrun(host='localhost', port=8080)\"",
+                "expected": "A running Bottle web server",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Bottle route that returns a greeting when accessed.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 84.72289945802186
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nfrom bottle import route, run\\n@route('/hello')\\ndef hello():\\n    return 'Hello, World!'\\nrun(host='localhost', port=8080)\"",
+                "expected": "A running Bottle web server",
+                "success_contains": [
+                  "Hello, World!"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic Bottle route that returns a greeting when accessed.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 65.0157251249766
+        }
+      ],
+      "fingerprint": "ee1eff9e0d4f5286c8bd3b92311f1daa9255aa812004a83ce33e22c324f4222f",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "streamlit/streamlit",
+      "split": "tuning",
+      "sha": "3907004e8379d161d512ecd01837b21b2a5a3749",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/8066c8af126c9e7e",
+      "source": "https://github.com/streamlit/streamlit",
+      "checked_out_sha": null,
+      "success": false,
+      "attempts": 0,
+      "failure_category": "timeout",
+      "duration_seconds": 131.929,
+      "grounding": null,
+      "artifacts": {},
+      "error": "Command '['git', '-c', 'core.hooksPath=/dev/null', '-c', 'protocol.file.allow=never', '-c', 'http.version=HTTP/1.1', 'clone', '--depth=1', '--no-recurse-submodules', 'https://github.com/streamlit/streamlit', '/Volumes/Untitled/repo2demo/clones/4fadabbca6c350f7']' timed out after 120 seconds",
+      "attempt_log": [],
+      "fingerprint": "",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "Textualize/textual",
+      "split": "tuning",
+      "sha": "5e5b7ef58b8c5572c13a3ff9027d756623661495",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/2475cc3cb041b0d6",
+      "source": "https://github.com/Textualize/textual",
+      "checked_out_sha": "5e5b7ef58b8c5572c13a3ff9027d756623661495",
+      "success": false,
+      "attempts": 1,
+      "failure_category": "timeout",
+      "duration_seconds": 600.336,
+      "grounding": null,
+      "artifacts": {},
+      "name": "textual",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "hard wall-clock timeout",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "execute",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python examples/clock.py",
+                "expected": "displays current time updating every second",
+                "success_contains": [
+                  "12:34:56"
+                ]
+              }
+            ],
+            "story": "Demonstrates a live updating clock app using Textual's widget system",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "hard wall-clock timeout",
+          "failure_category": "timeout",
+          "duration_seconds": 527.304212499992
+        }
+      ],
+      "fingerprint": "2f0adb1972628bb0e9a27ef15b7a1ec0c805d65e075b5ca0fd329ef94d2b2d51",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "chmln/sd",
+      "split": "tuning",
+      "sha": "44febdf86343c653255ae4f20f5e1882dad6be17",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/04dffc57b34adbc9",
+      "source": "https://github.com/chmln/sd",
+      "checked_out_sha": "44febdf86343c653255ae4f20f5e1882dad6be17",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 197.408,
+      "grounding": null,
+      "artifacts": {},
+      "name": "sd",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "Repair repeated the failed plan. Fix the original failure with a different approach: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''",
+                "expected": "Output the string with the matched pattern replaced",
+                "success_contains": [
+                  "lots of special chars"
+                ]
+              }
+            ],
+            "story": "Demonstrate the CLI's string-literal mode by replacing a specific sequence of characters in a string input.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "install error",
+          "duration_seconds": 76.96195516700391
+        },
+        {
+          "attempt": 2,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''",
+                "expected": "Replace the literal substring '((([])))' with empty string",
+                "success_contains": [
+                  "lots of special chars"
+                ]
+              }
+            ],
+            "story": "Demonstrate the CLI's string-literal mode by replacing a specific sequence of characters in a string input.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "install error",
+          "duration_seconds": 68.46512258297298
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''",
+                "expected": "Replace the literal substring '((([])))' with empty string",
+                "success_contains": [
+                  "lots of special chars"
+                ]
+              }
+            ],
+            "story": "Demonstrate the CLI's string-literal mode by replacing a specific sequence of characters in a string input.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Repair repeated the failed plan. Fix the original failure with a different approach: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ python -m pip install -e .\r\nObtaining file:///output/repo\r\n\u001b[31mERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\u001b[0m\u001b[31m\r\n\u001b[0m",
+          "failure_category": "unclear",
+          "duration_seconds": 46.01573270797962
+        }
+      ],
+      "fingerprint": "26e65651544b5daf537ec335f6d089b04b9b920670182a44b13b2073a4ba813a",
+      "artifact_success": false,
+      "functional_review": null
+    }
+  ]
 }

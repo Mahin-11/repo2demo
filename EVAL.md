@@ -6,13 +6,28 @@ Artifact generation requires source installation, zero exit status, visible outp
 
 | Split | Completed / selected | Videos produced | Reviewed successes | Success rate (completed) | Failures |
 |---|---:|---:|---:|---:|---|
-| tuning | 0 / 15 | 0 | 0 | not measured | none observed |
+| tuning | 15 / 15 | 6 | 5 | 33.3% | {'unclear': 5, 'install error': 1, 'caption grounding rejected': 1, 'functional review rejected': 1, 'timeout': 2} |
 | held-out | 0 / 5 | 0 | 0 | not measured | none observed |
 
 A rate is final only when completed equals selected and awaiting_review is zero. Held-out prompts/code are frozen before that split. All produced benchmark videos must receive an explicit functional verdict; a rejected diagnostic never adds a success.
 
 | Repository | Split | Video produced | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---|---:|---:|---|---:|
+| psf/black | tuning | False | False | 3 | 154.8 | unclear | n/a |
+| Textualize/rich | tuning | True | True | 1 | 103.1 | — | 100.0% |
+| pallets/click | tuning | True | True | 1 | 74.9 | — | 100.0% |
+| fastapi/typer | tuning | False | False | 3 | 239.4 | unclear | n/a |
+| httpie/cli | tuning | True | True | 2 | 312.6 | — | 100.0% |
+| astral-sh/ruff | tuning | False | False | 3 | 113.5 | install error | n/a |
+| psf/requests | tuning | False | False | 3 | 186.2 | unclear | n/a |
+| more-itertools/more-itertools | tuning | True | True | 1 | 96.7 | — | 100.0% |
+| pydantic/pydantic | tuning | False | False | 1 | 365.6 | caption grounding rejected | 66.7% |
+| jmespath/jmespath.py | tuning | True | True | 1 | 84.4 | — | 100.0% |
+| pallets/flask | tuning | True | False | 2 | 185.4 | functional review rejected | 100.0% |
+| bottlepy/bottle | tuning | False | False | 3 | 251.6 | unclear | n/a |
+| streamlit/streamlit | tuning | False | False | 0 | 131.9 | timeout | n/a |
+| Textualize/textual | tuning | False | False | 1 | 600.3 | timeout | n/a |
+| chmln/sd | tuning | False | False | 3 | 197.4 | unclear | n/a |
 
 ## Accuracy review
 

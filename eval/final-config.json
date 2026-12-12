@@ -1,6 +1,6 @@
 {
   "protocol": "observed-execution-v1",
-  "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+  "implementation_commit": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f",
   "status_at_freeze": "clean",
   "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
   "model_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
@@ -9,8 +9,14 @@
   "full_run_deadline_seconds": 600,
   "local_request_deadline_seconds": 300,
   "mlx_free_cache_mib": 64,
-  "tests_passed": 71,
+  "tests_passed": 75,
   "artifact_criterion": "Cloned-source provenance where applicable, zero exit, visible terminal/browser output, verified extractive captions, decoded MP4. Predictions are advisory and mismatches labeled.",
   "benchmark_success": "Every produced benchmark video receives an explicit agent functional verdict bound to protocol, URL, source SHA, and MP4 hash. Missing/rejected reviews never count as success.",
-  "heldout": "No held-out source has been read or run for tuning. Freeze implementation before the first held-out run; no model/prompt changes after that."
+  "heldout": "No held-out source has been read or run for tuning. Freeze implementation before the first held-out run; no model/prompt changes after that.",
+  "base_tuning_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+  "tuning_replay": {
+    "repo": "httpie/cli",
+    "reason": "localhost fixture alias repair; no prompt/model changes",
+    "implementation_commit": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f"
+  }
 }

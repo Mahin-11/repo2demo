@@ -72,18 +72,6 @@
     "judgment": "Accurate but narrow: the actual Click echo/style API printed green Hello, World!. The frames preserve that color and text. Captions quote the one output line three times. This demonstrates styling, not a full command-line application."
   },
   {
-    "repo": "https://github.com/pallets/click",
-    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
-    "video_sha256": "ab98af409da9092cafe16f340ce35053872a5c856801c0ec8cc480be5093635a",
-    "frames": [
-      3.7364892919897104,
-      6.542208166967612
-    ],
-    "reviewer": "Codex agent; not independent human",
-    "cohort": "superseded strict-prediction exploratory tuning success",
-    "judgment": "Accurate but narrow. Actual Click echo/style output is red Hello, World! in both decoded frames and matches the captured line. Captions repeat that one line. This is a real styling API demonstration, not a complete CLI parser/application demo."
-  },
-  {
     "repo": "https://github.com/Textualize/rich",
     "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
     "video_sha256": "111e6b727d95aa667a77d798dbb353bb95477602ce8c436ff37da4c50a845925",
@@ -146,5 +134,95 @@
     "cohort": "offline browser infrastructure proof; excluded from benchmark counts",
     "functional_success": true,
     "judgment": "The actual input starts blank with Ready, then contains Codex and shows Hello, Codex after fill and click. The corrected final caption matches that current state. Source predictions remain explicitly labeled as mismatched. This tests capture/composition, not a public repository outcome."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/Textualize/rich",
+    "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "video_sha256": "1476e79ff83b0fa6de68c28d695b7891c6df5e19b924978ad123fa0c501eca71",
+    "frames": [
+      4.568453333969228,
+      7.375984626007266
+    ],
+    "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning",
+    "functional_success": true,
+    "judgment": "Accurate narrow styling demonstration. The actual Rich print API renders World in bold magenta, with the captured Hello, World! line and matching caption. The model expected literal markup; title/body disclose that prediction mismatch. Repeated one-line captions are uninformative beyond this feature."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "video_sha256": "ab98af409da9092cafe16f340ce35053872a5c856801c0ec8cc480be5093635a",
+    "frames": [
+      3.715339125005994,
+      6.521275583014358
+    ],
+    "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning",
+    "functional_success": true,
+    "judgment": "Accurate narrow API demonstration. Click echo/style renders red Hello, World! in both inspected frames, matching the captured output and caption. The clip shows styling rather than a full argument parser or application; captions repeat one line."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/jmespath/jmespath.py",
+    "sha": "2812594e69d43098ef60f81f4efc404c071b0418",
+    "video_sha256": "5f9df75fffce4304af48c3ab9e0a499ce275581de744ce3306e2e82bb61da217",
+    "frames": [
+      3.4155669589992614,
+      6.21885654196376
+    ],
+    "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning",
+    "functional_success": true,
+    "judgment": "Accurate narrow nested-JSON search demonstration: foo.bar evaluates to baz from the installed pinned source. Both decoded frames show baz and matching captions. Repeated captions and the verbose expression wrapper limit presentation quality; this is one expression, not broad library coverage."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/more-itertools/more-itertools",
+    "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+    "video_sha256": "47312271c25bd927624d6c1b83aff259be15bb023b10b9bfcec81de6bcdae378",
+    "frames": [
+      3.3546104999724777,
+      6.158589124970604
+    ],
+    "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning",
+    "functional_success": true,
+    "judgment": "Accurate narrow chunked API demonstration: six integers become three two-element lists. Both decoded frames show the real result; captions quote it exactly but repeat. The model predicted tuples, and the visible warning correctly labels that discrepancy. No claim about the whole library."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/pallets/flask",
+    "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+    "video_sha256": "3da73c35109c0566f34fd1716b002276c7a0976116e92438883f05c93480a772",
+    "frames": [
+      4.6161997929913925,
+      7.439433833991643
+    ],
+    "implementation_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning",
+    "functional_success": false,
+    "judgment": "Rejected as a functional demonstration. Both actual frames show only Flask route configured, a literal string printed after registering a route. No request is made, no template is rendered, and no server interaction is captured. The story claims rendered HTML but this execution never exercises it. Accurate recording and caption alone do not establish working functionality."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/httpie/cli",
+    "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+    "video_sha256": "69acddf33db3be5dde4a6dfb244cf62a285285d0a706c6a21ef26350ab40d8de",
+    "frames": [
+      3.3559367089648733,
+      9.98130229394883
+    ],
+    "implementation_commit": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution tuning; affected localhost replay",
+    "functional_success": true,
+    "judgment": "Accurate narrow HTTP-client demonstration. The first decoded frame precedes the response; the later frame shows the real HTTPie status, headers and color-formatted JSON with fixture=true, message=hello and path=/example. The input server is visibly labeled as a repo2demo localhost fixture. This proves an actual offline GET and response formatting, not internet access or a remote service. Exact captions include observed status/header/fixture quotes. Prediction spacing differed and is labeled."
   }
 ]
