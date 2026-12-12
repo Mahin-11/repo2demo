@@ -41,6 +41,20 @@ for index,cmd in enumerate(commands):
  if code:sys.exit(code)
 """
 
+# One credential pattern inventory for browser pixels and terminal text. No host
+# secret values are embedded or forwarded to the container.
+DOM_SANITIZER = r"""() => {
+ const patterns=__PATTERNS__.map(source=>new RegExp(source,'gi'));
+ const clean=s=>patterns.reduce((v,p)=>v.replace(p,'[REDACTED]'),s);
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=walk.nextNode())n.textContent=clean(n.textContent);
+ document.querySelectorAll('input,textarea').forEach(e=>{e.value=e.type==='password'?'[REDACTED]':clean(e.value)});
+ document.querySelectorAll('*').forEach(e=>{e.style.backgroundImage='none';if(['IMG','SVG','CANVAS','VIDEO','IFRAME','OBJECT','EMBED'].includes(e.tagName))e.style.visibility='hidden'});
+}""".replace(
+    "__PATTERNS__",
+    json.dumps([pattern.pattern.replace("(?i)", "") for pattern in PATTERNS]),
+)
+
 # DOM and media sanitization occurs before each frame is persisted. No raw browser
 # video is ever written. The capture is explicitly labeled as sampled (2 fps).
 WEB_RUNNER = r"""
@@ -48,7 +62,7 @@ import sys,json,time,subprocess,os,re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 cfg=json.loads(sys.argv[1]);start=time.monotonic();server=subprocess.Popen(['/bin/sh','-c',cfg['server']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
-sanitize='() => {\n const patterns=[/gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,}|(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[\\w-]{25,}|xox[baprs]-[\\w-]{12,}|hf_[A-Za-z0-9]{20,}/g,/(?:api[_-]?key|access[_-]?token|secret[_-]?key|password|authorization)\\s*[=:]\\s*["\']?(?:bearer\\s+)?[A-Za-z0-9_./+\\-=]{12,}/gi,/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\\s\\S]*/g];\n const clean=s=>patterns.reduce((v,p)=>v.replace(p,\'[REDACTED]\'),s);\n const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;\n while(n=walk.nextNode())n.textContent=clean(n.textContent);\n document.querySelectorAll(\'input,textarea\').forEach(e=>{e.value=e.type===\'password\'?\'[REDACTED]\':clean(e.value)});\n document.querySelectorAll(\'*\').forEach(e=>{e.style.backgroundImage=\'none\';if([\'IMG\',\'SVG\',\'CANVAS\',\'VIDEO\',\'IFRAME\',\'OBJECT\',\'EMBED\'].includes(e.tagName))e.style.visibility=\'hidden\'});\n}'
+sanitize=__DOM_SANITIZER_LITERAL__
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=browser.new_page(viewport={'width':1600,'height':900})
@@ -76,7 +90,7 @@ with sync_playwright() as pw:
   frames(item['action']+' '+item['selector'])
  browser.close()
 print(json.dumps({'kind':'exit','t':time.monotonic()-start,'index':0,'code':0,'data':''}),flush=True)
-"""
+""".replace("__DOM_SANITIZER_LITERAL__", repr(DOM_SANITIZER))
 
 
 def scrub_events(events: list[dict]) -> list[dict]:
