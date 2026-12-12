@@ -1,0 +1,14 @@
+{
+  "implementation_commit": "1f2955bd6dd43a8994dea53499d577ec1b7d99f7",
+  "status_at_freeze": "clean",
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "model_revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "model_path": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+  "runtime_lock_sha256": "3c47d81cf9aa728680ca2a7381caae07e6b43d551c1777395326a3ef7cc36b36",
+  "max_attempts": 3,
+  "full_run_deadline_seconds": 600,
+  "local_request_deadline_seconds": 300,
+  "mlx_free_cache_mib": 64,
+  "runtime": "isolated Python 3.11 venv",
+  "policy": "Run all 15 tuning cases and then all 5 held-out cases. No more model or prompt tuning after this freeze; held-out source remains uninspected."
+}
