@@ -54,3 +54,16 @@ def test_failed_new_fingerprint_never_revives_old_execution(monkeypatch, tmp_pat
     old = list((data / "history").glob("*/*/execution.json"))
     assert len(old) == 1 and json.loads(old[0].read_text()) == {"old_evidence": True}
     assert not (out / "demo.mp4").exists()
+
+
+def test_browser_image_change_invalidates_cached_execution(monkeypatch):
+    current = {"browser": "old-browser"}
+
+    def image_id(args):
+        return current["browser"] if pipeline.BROWSER_IMAGE in args else "cli-image"
+
+    monkeypatch.setattr(pipeline, "host", image_id)
+    context = {"source": "source", "source_digest": "contents", "sha": "a" * 40}
+    before = pipeline.fingerprint(context)
+    current["browser"] = "rebuilt-browser"
+    assert pipeline.fingerprint(context) != before

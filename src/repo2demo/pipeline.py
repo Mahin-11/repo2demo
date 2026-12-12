@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from .compose import compose
-from .execute import IMAGE, SandboxError, run_plan
+from .execute import BROWSER_IMAGE, IMAGE, SandboxError, run_plan
 from .ingest import ingest, snapshot
 from .llm import LLM
 from .models import Narration, Plan, classify
@@ -22,7 +22,14 @@ def fingerprint(context: dict, settings: dict | None = None) -> str:
     for path in sorted(Path(__file__).parent.rglob("*")):
         if path.suffix in {".py", ".txt"}:
             code.update(path.read_bytes())
+    try:
+        browser_image = host(
+            ["docker", "image", "inspect", BROWSER_IMAGE, "--format", "{{.Id}}"]
+        )
+    except RuntimeError:
+        browser_image = None
     raw = {
+        "browser_image": browser_image,
         "source": context["source"],
         "source_digest": context.get("source_digest"),
         "settings": settings,

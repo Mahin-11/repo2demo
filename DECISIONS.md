@@ -46,3 +46,5 @@ A visibly labeled localhost HTTP input fixture is available for HTTP-client demo
 - After recorder hardening, an actual isolated Chromium run filled the local fixture and clicked Greet; captured DOM output contained Hello, Codex and passed bounded PNG decoding. Fixtures remain excluded from benchmark metrics.
 
 - The complete tuning pass retains conservative failures: Black and Rich produced genuine functional output but failed literal assertions proposed by the local model, including strings absent from the visible output. Repair did not reliably fix these assertions. No hand-authored replacement plans or automatic acceptance of mismatches are used to inflate the benchmark.
+
+- Final cache audit includes the local browser image ID, so rebuilding tooling invalidates cached execution. The active benchmark is forced and never reuses stages; this cache-only fix cannot change its execution behavior. A regression test verifies invalidation.
