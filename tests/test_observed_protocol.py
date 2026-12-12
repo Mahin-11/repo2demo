@@ -258,3 +258,29 @@ def test_source_probe_rejects_sibling_or_published_metadata(
     monkeypatch.setattr(importlib.metadata, "distributions", lambda: [Distribution()])
     with pytest.raises(AssertionError, match="cloned source"):
         exec(execute.SOURCE_PROBE, {})
+
+
+@pytest.mark.parametrize(
+    "url,enabled",
+    [
+        ("http://localhost:8765/example", True),
+        ("http://127.0.0.1:8765/example", True),
+        ("http://evil-localhost:8765/example", False),
+        ("http://localhost:87650/example", False),
+    ],
+)
+def test_loopback_http_input_fixture_aliases(monkeypatch, tmp_path, url, enabled):
+    payloads = []
+
+    def captured(folder, script, payload, **kwargs):
+        if kwargs["stage"] == "install":
+            return []
+        payloads.append(payload)
+        return [
+            {"kind": "output", "index": 0, "t": 0.1, "data": "actual response\n"},
+            {"kind": "exit", "index": 0, "t": 0.2, "code": 0, "data": ""},
+        ]
+
+    monkeypatch.setattr(execute, "capture", captured)
+    execute.run_plan(plan("http GET " + url), tmp_path, time.monotonic() + 5)
+    assert payloads[0]["http_fixture"] is enabled

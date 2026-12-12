@@ -19,3 +19,7 @@ demos/*
 ._*
 
 .ruff_cache/
+
+demo/
+
+LINKEDIN_POST.md

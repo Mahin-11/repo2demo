@@ -294,7 +294,13 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         TERMINAL_RUNNER,
         {
             "commands": [d.command for d in plan.demos],
-            "http_fixture": any("127.0.0.1:8765" in d.command for d in plan.demos),
+            "http_fixture": any(
+                re.search(
+                    r"(?<![\w.-])(?:127\.0\.0\.1|localhost):8765(?=[/\s\'\"?#]|$)",
+                    d.command,
+                )
+                for d in plan.demos
+            ),
         },
         network=False,
         deadline=deadline,
