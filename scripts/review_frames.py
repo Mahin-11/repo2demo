@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import subprocess
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 from PIL import Image, ImageDraw
+
 from repo2demo.compose import font
 from repo2demo.security import DATA, dump
 
@@ -28,7 +30,12 @@ for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
     ]
     sheet = Image.new("RGB", (1920, 660), "#0b1220")
     draw = ImageDraw.Draw(sheet)
-    draw.text((20, 12), result["source"] + " @ " + result["sha"][:12], font=font(24), fill="white")
+    draw.text(
+        (20, 12),
+        result["source"] + " @ " + result["sha"][:12],
+        font=font(24),
+        fill="white",
+    )
     for index, t in enumerate(times):
         proc = subprocess.run(
             [
@@ -67,6 +74,10 @@ for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
         {
             "repo": result["source"],
             "sha": result["sha"],
+            "video_sha256": hashlib.sha256(
+                Path(result["artifacts"]["video"]).read_bytes()
+            ).hexdigest(),
+            "evidence": execution["evidence"],
             "frames": times,
             "sheet": str(target),
             "captions": narration["captions"],
@@ -75,4 +86,8 @@ for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
         }
     )
 dump(out / "inventory.json", items)
-print(json.dumps([{"repo": item["repo"], "sheet": item["sheet"]} for item in items], indent=2))
+print(
+    json.dumps(
+        [{"repo": item["repo"], "sheet": item["sheet"]} for item in items], indent=2
+    )
+)

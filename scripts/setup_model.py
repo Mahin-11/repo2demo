@@ -6,6 +6,7 @@ import os
 os.environ.setdefault("HF_HOME", "/Volumes/Untitled/repo2demo/hf")
 os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
 from huggingface_hub import snapshot_download
+
 from repo2demo.security import DATA, check_disk
 
 check_disk()
@@ -18,7 +19,14 @@ snapshot_download(
     local_dir=destination,
     token=False,
     max_workers=2,
-    allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt", "LICENSE*", "README.md"],
+    allow_patterns=[
+        "*.json",
+        "*.safetensors",
+        "*.jinja",
+        "*.txt",
+        "LICENSE*",
+        "README.md",
+    ],
 )
 (destination / "repo2demo-provenance.json").write_text(
     json.dumps({"model": name, "revision": revision, "license": "Apache-2.0"}, indent=2)

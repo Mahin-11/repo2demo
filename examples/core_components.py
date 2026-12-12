@@ -8,7 +8,13 @@ from repo2demo.security import scrub
 plan = Plan(
     project_type="CLI",
     install=[],
-    demos=[{"command": "python -c 'print(2 + 2)'", "expected": "4", "success_contains": ["4"]}],
+    demos=[
+        {
+            "command": "python -c 'print(2 + 2)'",
+            "expected": "4",
+            "success_contains": ["4"],
+        }
+    ],
     story="Validate a structured demo plan",
 )
 print(plan.project_type)

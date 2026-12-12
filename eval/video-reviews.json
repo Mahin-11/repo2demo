@@ -1,0 +1,14 @@
+[
+  {
+    "repo": "https://github.com/pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "video_sha256": "9bce4c6dda84b15638dc6097ead2465ca0aad494ce2fca394596fb3a678c7ffb",
+    "frames": [
+      3.83739337597508,
+      6.644028166949283
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "final tuning run",
+    "judgment": "Accurate but narrow. Real Click echo/style output is blue Hello, World! in both decoded frames. Captions repeat the exact one-line output three times. Demonstrates styling only, not a complete CLI."
+  }
+]
