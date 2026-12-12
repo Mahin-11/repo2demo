@@ -1,0 +1,40 @@
+"""Extractive captions plus a separate LLM verifier. Fail closed."""
+from __future__ import annotations
+from .llm import LLM
+from .models import Narration
+
+def verify_grounding(narration: Narration, lines: list[dict], name: str, source: str) -> list[str]:
+    errors=[];by_id={line['id']:line for line in lines}
+    if narration.title!=name:errors.append('Title must be the repository name')
+    if narration.outro!=source:errors.append('Outro must be the repository source')
+    for index,caption in enumerate(narration.captions):
+        if caption.text!=caption.quote:
+            errors.append(f'caption {index}: only exact extractive text allowed')
+        if not all(x in by_id for x in caption.line_ids):
+            errors.append(f'caption {index}: unknown evidence ID');continue
+        if not any(caption.quote in by_id[x]['text'] for x in caption.line_ids):
+            errors.append(f'caption {index}: quote not in cited output')
+    return errors
+
+def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration,dict]:
+    # Keep actual output, bounded context, and stable citations. No README claims.
+    candidates=[x for x in lines if 2<=len(x['text'])<=400][-100:]
+    payload={'name':context['name'],'source':context['source'],'evidence':candidates,'schema':Narration.model_json_schema()}
+    attempts=[];accepted=0;proposed=0
+    for attempt in range(3):
+        try:
+            narration=Narration.model_validate(llm.complete('narrate',payload,1200))
+            proposed+=len(narration.captions)
+            errors=verify_grounding(narration,lines,context['name'],context['source'])
+            result=llm.complete('verify',{'captions':[x.model_dump() for x in narration.captions],'evidence':candidates},500)
+            supported=result.get('supported',[])
+            good=[x is True for x in supported]
+            accepted+=sum(good)
+            if len(good)!=len(narration.captions) or not all(good):errors.append('Independent verifier rejected one or more captions')
+            attempts.append({'attempt':attempt+1,'errors':errors,'verifier':result})
+            if not errors:
+                return narration,{'attempts':attempts,'proposed':proposed,'supported':accepted,'pass_rate':accepted/proposed if proposed else None,'final_pass_rate':1.0}
+            payload['repair_errors']=errors
+        except (ValueError,TypeError) as exc:
+            attempts.append({'attempt':attempt+1,'errors':[str(exc)]});payload['repair_errors']=[str(exc)]
+    raise ValueError('caption grounding rejected after 3 attempts: '+str(attempts))

@@ -1,0 +1,6 @@
+FROM python:3.11.14-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends chromium nodejs npm ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN python -m pip install --no-cache-dir playwright==1.62.0
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium
+USER 1000:1000
+WORKDIR /output/repo

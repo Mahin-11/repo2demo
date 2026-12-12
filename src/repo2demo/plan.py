@@ -15,4 +15,7 @@ def make_plan(llm: LLM, context: dict, previous: dict | None = None, error: str 
         if budget <= 0:
             break
     compact["documents"] = docs
-    return Plan.model_validate(llm.complete("plan", {"repository":compact, "previous_plan":previous, "error":error[-5000:], "schema":Plan.model_json_schema()}))
+    result = Plan.model_validate(llm.complete("plan", {"repository":compact, "previous_plan":previous, "error":error[-5000:], "schema":Plan.model_json_schema()}))
+    if previous is not None and result.model_dump() == previous:
+        raise ValueError("Repair repeated the failed plan; use a different approach")
+    return result

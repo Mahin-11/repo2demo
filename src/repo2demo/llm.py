@@ -14,6 +14,14 @@ class LLM:
         self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA/"models/qwen3-4b"))
         self.loaded = None
 
+    def release(self) -> None:
+        if self.loaded is not None:
+            self.loaded = None
+            import gc
+            gc.collect()
+            import mlx.core as mx
+            mx.clear_cache()
+
     def complete(self, prompt_name: str, payload: dict, max_tokens: int = 1800) -> dict:
         system = (PROMPTS/(prompt_name+".txt")).read_text()
         user = scrub(json.dumps(payload, ensure_ascii=False))
@@ -25,7 +33,7 @@ class LLM:
             model, tokenizer = self.loaded
             prompt = tokenizer.apply_chat_template([{"role":"system", "content":system}, {"role":"user", "content":user}], tokenize=False, add_generation_prompt=True)
             raw = generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens,
-                           sampler=make_sampler(temp=0), max_kv_size=8192, prefill_step_size=256, verbose=False)
+                           sampler=make_sampler(temp=0), max_kv_size=4096, prefill_step_size=128, verbose=False)
         else:
             provider = self.backend
             key = os.environ.get("ANTHROPIC_API_KEY" if provider == "anthropic" else "OPENAI_API_KEY")
