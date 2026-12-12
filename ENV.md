@@ -28,7 +28,7 @@ Local model: mlx-community/Qwen3-4B-Instruct-2507-4bit, Apache-2.0, revision `50
 
 CLI runtime: Python 3.11.14 slim bookworm, pinned multi-architecture digest `sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d`.
 
-Optional browser image: project-owned Dockerfile, Playwright 1.62.0; archived at `/Volumes/Untitled/repo2demo/tooling-image.tar` after disk guard triggered. Browser image must be rebuilt or loaded before web capture.
+Optional browser image: project-owned digest-pinned base Dockerfile, Playwright 1.62.0; a backup is archived at `/Volumes/Untitled/repo2demo/tooling-image.tar` after disk guard triggered. The image was reloaded for verified browser checks. See the exact observed package inventory below.
 
 Host RAM: 8 GB. External drive: exFAT. Transformers scans Python source files eagerly; AppleDouble companions were removed from the external runtime backup. Active runtime libraries now use the internal SSD.
 

@@ -1,3 +1,5 @@
+# Observed development environment, including inherited host packages.
+# Install project extras from pyproject.toml for a clean environment.
 aiofiles==24.1.0
 aiohappyeyeballs==2.6.2
 aiohttp==3.14.1
