@@ -4,25 +4,73 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 import yaml
 
 from .llm import LLM
-from .pipeline import run
+from .pipeline import PROTOCOL, run
 from .security import DATA, check_disk, dump, host
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def functional_verdict(value: dict, reviews: list[dict]) -> dict:
+    """A generated MP4 is not, by itself, a successful functional demonstration."""
+    artifact = bool(value.get("success"))
+    identity = bool(
+        re.fullmatch(r"[a-f0-9]{64}", str(value.get("video_sha256", "")))
+        and re.fullmatch(r"[a-f0-9]{40}", str(value.get("sha", "")))
+    )
+    review = (
+        next(
+            (
+                row
+                for row in reviews
+                if row.get("protocol") == PROTOCOL
+                and row.get("repo") == value.get("source")
+                and row.get("sha") == value.get("sha")
+                and row.get("video_sha256") == value.get("video_sha256")
+                and type(row.get("functional_success")) is bool
+            ),
+            None,
+        )
+        if artifact and identity
+        else None
+    )
+    accepted = artifact and review is not None and review["functional_success"]
+    category = (
+        value.get("failure_category")
+        if not artifact
+        else (
+            None
+            if accepted
+            else "awaiting functional review"
+            if review is None
+            else "functional review rejected"
+        )
+    )
+    return value | {
+        "artifact_success": artifact,
+        "success": bool(accepted),
+        "failure_category": category,
+        "functional_review": review,
+    }
+
+
 def report(root: Path = ROOT) -> dict:
     manifest = yaml.safe_load((root / "eval/repos.yaml").read_text())
+    review_path = root / "eval/video-reviews.json"
+    reviews = json.loads(review_path.read_text()) if review_path.exists() else []
     records = []
     for repo in manifest["repos"]:
         path = DATA / "benchmark" / repo["name"].replace("/", "__") / "result.json"
         if path.exists():
             value = json.loads(path.read_text())
+            if value.get("protocol") != PROTOCOL:
+                continue
             if value.get("sha") != repo["sha"]:
                 if (
                     value.get("sha") is None
@@ -39,7 +87,7 @@ def report(root: Path = ROOT) -> dict:
                     "repo": repo["name"],
                     "split": repo["split"],
                     "sha": repo["sha"],
-                    **value,
+                    **functional_verdict(value, reviews),
                 }
             )
     summary = {}
@@ -48,14 +96,18 @@ def report(root: Path = ROOT) -> dict:
         "",
         "Generated from result.json files by `repo2demo-eval --report-only`. No missing run counts as a success.",
         "",
-        "Success requires execution with literal output assertions, verified extractive captions, and a fully decoded MP4. Frame review is reported separately.",
+        "Artifact generation requires source installation, zero exit status, visible output, verified extractive captions, and a fully decoded MP4. Benchmark success additionally requires an explicit agent frame review confirming actual project functionality, bound to the source SHA and MP4 hash. These judgments are not independent human annotations. Model-predicted literal strings are retained as advisory checks; mismatches are labeled on video. Legacy exploratory runs are excluded by protocol ID.",
         "",
-        "| Split | Completed / selected | Successes | Success rate (completed) | Failures |",
-        "|---|---:|---:|---:|---|",
+        "| Split | Completed / selected | Videos produced | Reviewed successes | Success rate (completed) | Failures |",
+        "|---|---:|---:|---:|---:|---|",
     ]
     for split in ["tuning", "held-out"]:
         selected = [x for x in manifest["repos"] if x["split"] == split]
         group = [x for x in records if x["split"] == split]
+        artifacts = sum(x["artifact_success"] for x in group)
+        pending = sum(
+            x.get("failure_category") == "awaiting functional review" for x in group
+        )
         successes = sum(x["success"] for x in group)
         failures = dict(
             Counter(x.get("failure_category") for x in group if not x["success"])
@@ -64,27 +116,29 @@ def report(root: Path = ROOT) -> dict:
         summary[split] = {
             "selected": len(selected),
             "completed": len(group),
+            "artifact_successes": artifacts,
+            "awaiting_review": pending,
             "successes": successes,
             "success_rate": rate,
             "failures": failures,
         }
         display = f"{rate:.1%}" if rate is not None else "not measured"
         rows.append(
-            f"| {split} | {len(group)} / {len(selected)} | {successes} | {display} | {failures or 'none observed'} |"
+            f"| {split} | {len(group)} / {len(selected)} | {artifacts} | {successes} | {display} | {failures or 'none observed'} |"
         )
     rows += [
         "",
-        "A rate is a full-set result only when completed equals selected. Held-out prompts/code must be frozen before running the held-out split.",
+        "A rate is final only when completed equals selected and awaiting_review is zero. Held-out prompts/code are frozen before that split. All produced benchmark videos must receive an explicit functional verdict; a rejected diagnostic never adds a success.",
         "",
-        "| Repository | Split | Success | Attempts | Seconds | Failure | Caption pass rate |",
-        "|---|---|---|---:|---:|---|---:|",
+        "| Repository | Split | Video produced | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |",
+        "|---|---|---|---|---:|---:|---|---:|",
     ]
     for x in records:
         g = x.get("grounding") or {}
         rate = g.get("pass_rate")
         display = f"{rate:.1%}" if rate is not None else "n/a"
         rows.append(
-            f"| {x['repo']} | {x['split']} | {x['success']} | {x['attempts']} | {x['duration_seconds']:.1f} | {x.get('failure_category') or '—'} | {display} |"
+            f"| {x['repo']} | {x['split']} | {x['artifact_success']} | {x['success']} | {x['attempts']} | {x['duration_seconds']:.1f} | {x.get('failure_category') or '—'} | {display} |"
         )
     rows += [
         "",
@@ -120,6 +174,7 @@ def main() -> None:
             freeze = {
                 "commit": host(["git", "rev-parse", "HEAD"], cwd=ROOT),
                 "status": host(["git", "status", "--porcelain"], cwd=ROOT),
+                "protocol": PROTOCOL,
             }
             if freeze["status"]:
                 raise ValueError("Commit all code before held-out evaluation")
@@ -128,7 +183,11 @@ def main() -> None:
             check_disk()
             out = DATA / "benchmark" / repo["name"].replace("/", "__")
             result_path = out / "result.json"
-            if result_path.exists() and not args.force:
+            if (
+                result_path.exists()
+                and not args.force
+                and json.loads(result_path.read_text()).get("protocol") == PROTOCOL
+            ):
                 print("SKIP existing " + repo["name"], flush=True)
                 continue
             print("BENCHMARK " + args.split + " " + repo["name"], flush=True)

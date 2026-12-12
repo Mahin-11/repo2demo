@@ -9,13 +9,14 @@ from pathlib import Path
 
 from repo2demo.compose import compose
 from repo2demo.models import Narration
+from repo2demo.pipeline import PROTOCOL
 from repo2demo.record import evidence
 from repo2demo.security import DATA, dump
 
 for name in sys.argv[1:]:
     result_path = DATA / "benchmark" / name / "result.json"
     result = json.loads(result_path.read_text())
-    if result["success"]:
+    if result["success"] or result.get("protocol") != PROTOCOL:
         continue
     work = (
         DATA

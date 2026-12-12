@@ -1,8 +1,10 @@
 # repo2demo
 
+[![Tests](https://github.com/Mahin-11/repo2demo/actions/workflows/ci.yml/badge.svg)](https://github.com/Mahin-11/repo2demo/actions/workflows/ci.yml)
+
 Turn a public GitHub URL into a video of the project actually running, with captions tied to captured output.
 
-**Status: experimental.** This agent runs real code in Docker, retains evidence and failures, and refuses unsupported caption claims. Benchmark results are generated in [EVAL.md](EVAL.md); unmeasured results are never advertised as successes. 
+**Status: experimental.** This agent runs real code in Docker, retains evidence and failures, and refuses unsupported caption claims. Benchmark results are generated in [EVAL.md](EVAL.md); unmeasured results are never advertised as successes.
 
 ![A real Click styling example recorded by repo2demo](assets/click-demo.gif)
 
@@ -14,7 +16,7 @@ A real Click API call, source-installed and recorded in the offline sandbox. The
 repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/example
 ```
 
-Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×1080), `social.mp4` (1080×1080), `demo.gif` (10 seconds), and `result.json`. Large intermediates, source snapshots, timing data, and evidence live under the external data root. `--force` reruns stages; otherwise matching successful stages can be reused. `--sha` pins a commit. The default hard deadline is ten minutes across the complete pipeline.
+Success is not guaranteed for arbitrary repositories. Output: `demo.mp4` (1920×1080), `social.mp4` (1080×1080), `demo.gif` (10-second excerpt near the end of the recording), and `result.json`. Large intermediates, source snapshots, timing data, and evidence live under the external data root. `--force` reruns stages; otherwise matching successful stages can be reused. `--sha` pins a commit. The default hard deadline is ten minutes across the complete pipeline.
 
 ## How it works
 
@@ -32,16 +34,20 @@ flowchart LR
     Verify --> Compose[FFmpeg MP4 + square MP4 + GIF]
 ```
 
-Each attempt and failure category is retained. Functional output checks must pass: `--help` or `--version` alone does not qualify. Local generation is constrained to the JSON schema. The planner receives actual README code examples and small source examples; rejected candidates and errors are retained for repair. Raw Python library examples run in CPython expression-display mode inside the container. Captions select actual output quotes and cite exact evidence lines. A separate call to the same local model verifies them alongside deterministic checks. Grounded means visible in the recording; it does not certify statements printed by a repository. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
+Each attempt and failure category is retained. Execution must exit successfully and produce visible captured output; `--help` or `--version` alone does not qualify. Model-predicted output strings are advisory checks retained in the result. A mismatch is labeled on the video. Benchmark success additionally requires an explicit functional frame review bound to the source SHA and MP4 hash. Local generation is constrained to the JSON schema. For installable root Python packages, the executor enforces a local source install and checks its recorded origin. The original model proposal and actual install commands are retained. The planner receives actual README code examples and small source examples; rejected candidates and errors are retained for repair. Raw Python library examples run in CPython expression-display mode inside the container. Captions select actual output quotes and cite exact evidence lines. A separate call to the same local model verifies them alongside deterministic checks. Grounded means visible in the recording; it does not certify statements printed by a repository. Static title/outro cards identify the source; they do not invent performance claims. Real-time terminal timing is preserved; final-frame holds and sampled browser capture are labeled.
 
 ## Setup
 
 Python 3.11, Docker engine/CLI, and an external data directory are required. On Apple Silicon, use the local MLX extra and an ungated Apache-2.0 Qwen3 instruct model. No login or paid API is needed. The setup helper downloads a SHA-pinned model directly to the external drive.
 
 ```sh
+git clone https://github.com/Mahin-11/repo2demo.git
+cd repo2demo
+export REPO2DEMO_DATA=/Volumes/Untitled/repo2demo
+export PIP_CACHE_DIR="$REPO2DEMO_DATA/cache/pip-host"
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[local,test]'
+python -m pip install -c env/runtime-constraints.txt -e '.[local,test]'
 python scripts/setup_model.py
 # Minimal CLI/library runtime (pinned by digest in execute.py):
 docker pull python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
@@ -53,7 +59,7 @@ repo2demo https://github.com/owner/repo --out /Volumes/Untitled/repo2demo/demos/
 
 `REPO2DEMO_DATA` changes the data root (default `/Volumes/Untitled/repo2demo`). `REPO2DEMO_MODEL` can point to a compatible local MLX model. On this development Mac, model weights and run data live on the external drive while runtime libraries use the internal SSD; see [ENV.md](ENV.md).
 
-Optional API backends are explicit: `--backend openai` uses an existing `OPENAI_API_KEY`, and `--backend anthropic` uses an existing `ANTHROPIC_API_KEY`. Base URLs and model names can be configured with the corresponding `*_BASE_URL` and `REPO2DEMO_API_MODEL`. Keys are read in memory and never sent into the sandbox.
+Optional API backends are explicit: `--backend openai` uses an existing `OPENAI_API_KEY`, and `--backend anthropic` uses an existing `ANTHROPIC_API_KEY`. Base URLs and model names can be configured with the corresponding `*_BASE_URL` and `REPO2DEMO_API_MODEL`. Keys are read in memory and never sent into the sandbox. These optional adapters are not exercised in the no-key local evaluation. Use `--force` after changing an API endpoint or API model.
 
 ## Safe core-library example
 
@@ -94,7 +100,7 @@ Containers are a practical isolation boundary, not a proof against kernel/engine
 
 ## Evaluation
 
-The 20-repository list, licenses, stars at selection, exact SHAs, and 15/5 split were frozen before implementation in [eval/repos.yaml](eval/repos.yaml). The five held-out repos must not guide prompt or code changes. Frame review judgments are by an agent and are labeled as such, not attributed to a human.
+The 20-repository list, licenses, stars at selection, exact SHAs, and 15/5 split were frozen before implementation in [eval/repos.yaml](eval/repos.yaml). The five held-out repos must not guide prompt or code changes. The final model, runtime, review protocol and code freeze are recorded in [eval/final-config.json](eval/final-config.json). Exploratory model trials are separate from the final cohort. Frame review judgments are by an agent and are labeled as such, not attributed to a human. Reviews identify each MP4 by hash and distinguish successful demos from rejected diagnostic recordings; diagnostics never add benchmark successes.
 
 ```sh
 repo2demo-eval --split tuning
@@ -105,7 +111,7 @@ repo2demo-eval --report-only
 
 <!-- measured-results -->
 
-See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure breakdown. Never quote a full-set rate unless every selected repository completed. Selected hard cases intentionally exercise Rust builds and large web stacks.
+The report separates generated videos from reviewed functional successes. Every produced benchmark video receives a functional verdict; an unreviewed or nonfunctional video cannot count as success. See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure breakdown. Never quote a full-set rate unless every selected repository completed. Selected hard cases intentionally exercise Rust builds and large web stacks.
 
 ## Limitations and roadmap
 

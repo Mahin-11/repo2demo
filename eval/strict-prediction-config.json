@@ -10,5 +10,7 @@
   "local_request_deadline_seconds": 300,
   "mlx_free_cache_mib": 64,
   "runtime": "isolated Python 3.11 venv",
-  "policy": "Run all 15 tuning cases and then all 5 held-out cases. No more model or prompt tuning after this freeze; held-out source remains uninspected."
+  "policy": "Run all 15 tuning cases and then all 5 held-out cases. No more model or prompt tuning after this freeze; held-out source remains uninspected.",
+  "status": "Superseded before any held-out testing",
+  "reason": "Unrequested literal prediction gate caused false negatives; replaced with observed execution plus separate hash-bound functional review. Partial attempts retained externally."
 }

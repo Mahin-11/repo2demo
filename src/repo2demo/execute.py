@@ -7,15 +7,17 @@ import math
 import os
 import re
 import selectors
+import shlex
 import shutil
 import subprocess
 import time
+import tomllib
 import uuid
 from pathlib import Path
 
 from .models import Plan
 from .record import TERMINAL_RUNNER, WEB_RUNNER, evidence, scrub_events
-from .security import check_disk, clean_env, host, scrub
+from .security import check_disk, clean_env, dump, host, scrub
 
 IMAGE = "python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d"
 BROWSER_IMAGE = "repo2demo-tools:0.1"
@@ -223,25 +225,61 @@ def capture(
             process.wait()
 
 
+SOURCE_PROBE = "from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('/output/repo')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('direct_url.json') or '{}').get('url', '')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != 'file' or parsed.netloc not in ('', 'localhost'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, 'No installed distribution originates from cloned source'\nprint('SOURCE_ORIGIN=' + ','.join(sorted(set(origins))))\n"
+
+
+def installable_python_source(repo: Path) -> bool:
+    if (repo / "setup.py").is_file():
+        return True
+    manifest = repo / "pyproject.toml"
+    if manifest.is_file():
+        try:
+            value = tomllib.loads(manifest.read_text())
+            if value.get("project", {}).get("name") or value.get("tool", {}).get(
+                "poetry", {}
+            ).get("name"):
+                return True
+        except (ValueError, OSError):
+            pass
+    config = repo / "setup.cfg"
+    return config.is_file() and "[metadata]" in config.read_text()
+
+
+def source_install_commands(plan: Plan, repo: Path) -> list[str]:
+    commands = list(plan.install)
+    local_install = False
+    for command in commands:
+        if not re.search(r"\bpip(?:3)?\s+install\b", command):
+            continue
+        try:
+            tokens = shlex.split(command)
+        except ValueError:
+            continue
+        local_install |= any(
+            token in {".", "/output/repo"}
+            or token.startswith((".[", "./", "/output/repo/"))
+            for token in tokens
+        )
+    if installable_python_source(repo) and not local_install:
+        commands.append("python -m pip install -e .")
+    return commands
+
+
 def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "home").mkdir(exist_ok=True)
     # exFAT does not implement POSIX permissions; Docker Desktop exposes this mount writable.
     setup = [
         "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
-        *plan.install,
+        *source_install_commands(plan, folder / "repo"),
     ]
     installed = capture(
         folder, TERMINAL_RUNNER, setup, network=True, deadline=deadline, stage="install"
     )
+    dump(folder.parent / "install-events.json", installed)
     provenance = []
-    if any(
-        "pip" in command and "install" in command for command in plan.install
-    ) and any(
-        (folder / "repo" / name).exists()
-        for name in ("pyproject.toml", "setup.py", "setup.cfg")
-    ):
-        probe = "python -c \"import importlib.metadata as m,json; origins=[json.loads(d.read_text('direct_url.json') or '{}').get('url','') for d in m.distributions()]; source=[x for x in origins if x.startswith('file:///output/repo')]; assert source, 'No installed distribution originates from cloned source'; print('SOURCE_ORIGIN='+','.join(source))\""
+    if installable_python_source(folder / "repo"):
+        probe = "python -I -c " + shlex.quote(SOURCE_PROBE)
         provenance = capture(
             folder,
             TERMINAL_RUNNER,
@@ -250,6 +288,7 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
             deadline=deadline,
             stage="install",
         )
+    dump(folder.parent / "source-provenance.json", provenance)
     ran = capture(
         folder,
         TERMINAL_RUNNER,
@@ -262,21 +301,24 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         stage="run",
     )
     lines = evidence(ran)
+    checks = []
     for index, demo in enumerate(plan.demos):
         output = "\n".join(row["text"] for row in lines if row["command"] == index)
-        if not all(marker in output for marker in demo.success_contains):
-            raise SandboxError(
-                "Command exited 0 but expected output assertion missing for demo "
-                + str(index)
-                + ". Required literal substrings: "
-                + repr(demo.success_contains)
-                + ". Actual visible output: "
-                + output[-2500:]
-                + "\nRepair the assertion using actual visible text (no markup) if the command worked. Do not fabricate output.",
-                "run",
-                ran,
-            )
-    if not lines:
+        missing = [marker for marker in demo.success_contains if marker not in output]
+        checks.append(
+            {
+                "command": index,
+                "predicted": demo.success_contains,
+                "missing": missing,
+                "matched": not missing,
+            }
+        )
+    expected_checks = {
+        "all_matched": all(row["matched"] for row in checks),
+        "checks": checks,
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review.",
+    }
+    if not lines and plan.project_type != "web app":
         raise SandboxError("No visible output", "run", ran)
     if plan.project_type == "web app":
         try:
@@ -313,6 +355,8 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         ran += web
         lines = evidence(ran)
     return {
+        "installed_commands": setup,
+        "expected_checks": expected_checks,
         "install_events": installed,
         "provenance_events": provenance,
         "events": ran,

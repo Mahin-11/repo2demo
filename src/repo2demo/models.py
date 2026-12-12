@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .commands import python_snippet_command
+from .commands import python_snippet_command, validate_inline_python
 
 
 class Strict(BaseModel):
@@ -70,6 +70,7 @@ class Plan(Strict):
             *(d.command for d in self.demos),
             self.server or "",
         ]:
+            validate_inline_python(command)
             if re.search(
                 r"(?i)\b(?:sudo|docker|podman|ssh|mount)\b|/var/run|/proc/|host\.docker\.internal",
                 command,

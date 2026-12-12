@@ -12,6 +12,7 @@ import imageio_ffmpeg
 from PIL import Image, ImageDraw
 
 from repo2demo.compose import font
+from repo2demo.pipeline import PROTOCOL
 from repo2demo.security import DATA, dump
 
 out = DATA / "reviews"
@@ -19,7 +20,7 @@ out.mkdir(exist_ok=True)
 items = []
 for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
     result = json.loads(result_path.read_text())
-    if not result.get("success"):
+    if not result.get("success") or result.get("protocol") != PROTOCOL:
         continue
     work = Path(result["evidence_dir"])
     execution = json.loads((work / "execution.json").read_text())
@@ -72,6 +73,7 @@ for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
     sheet.save(target)
     items.append(
         {
+            "protocol": result["protocol"],
             "repo": result["source"],
             "sha": result["sha"],
             "video_sha256": hashlib.sha256(

@@ -46,5 +46,105 @@
     "reviewer": "Codex agent; not independent human",
     "cohort": "4B exploratory tuning diagnostic; excluded from benchmark successes",
     "judgment": "Accurate failure evidence, not a functional Typer demonstration. Both frames show SyntaxError at the inline decorator. The long repeated command and caret caption are cluttered and unhelpful. The REJECTED ATTEMPT title prevents interpreting the video as success."
+  },
+  {
+    "repo": "https://github.com/more-itertools/more-itertools",
+    "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+    "video_sha256": "7e949f4daa552e05e03de73f31aff02050913fb381d43165fe5a18a0238384a3",
+    "frames": [
+      3.57,
+      6.37
+    ],
+    "reviewer": "Codex agent (not an independent human)",
+    "cohort": "4B pilot before frozen evaluation; excluded from final benchmark counts",
+    "judgment": "accurate, narrow scope The source library chunked range(10) into [0,1,2], [3,4,5], [6,7,8], [9]. All captions match the displayed output; they repeat the same single output line. One function only; execution wrapper is visually cluttered. This is a pilot review, to be rebound to the final artifact after evaluation."
+  },
+  {
+    "repo": "https://github.com/pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "video_sha256": "fc07416d19010f856043807d880ef5b1cff08fc1287b8497b5115d29bb8ab9ee",
+    "frames": [
+      3.752926041011233,
+      6.5588690000004135
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "4B pilot before frozen evaluation; excluded from final benchmark counts",
+    "judgment": "Accurate but narrow: the actual Click echo/style API printed green Hello, World!. The frames preserve that color and text. Captions quote the one output line three times. This demonstrates styling, not a full command-line application."
+  },
+  {
+    "repo": "https://github.com/pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "video_sha256": "ab98af409da9092cafe16f340ce35053872a5c856801c0ec8cc480be5093635a",
+    "frames": [
+      3.7364892919897104,
+      6.542208166967612
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "superseded strict-prediction exploratory tuning success",
+    "judgment": "Accurate but narrow. Actual Click echo/style output is red Hello, World! in both decoded frames and matches the captured line. Captions repeat that one line. This is a real styling API demonstration, not a complete CLI parser/application demo."
+  },
+  {
+    "repo": "https://github.com/Textualize/rich",
+    "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "video_sha256": "111e6b727d95aa667a77d798dbb353bb95477602ce8c436ff37da4c50a845925",
+    "frames": [
+      5.0136032090405935,
+      7.8216850840253755
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "superseded strict-prediction exploratory tuning rejected diagnostic; excluded from benchmark successes",
+    "judgment": "Faithful rejected diagnostic. World is visibly bold magenta, and the caption quotes Hello, World!. The actual styling worked, but the assertion expected markup syntax that was not printed. This is a conservative false negative and remains excluded from successes."
+  },
+  {
+    "repo": "https://github.com/fastapi/typer",
+    "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+    "video_sha256": "e126a44e0b5c1c160185a14d4c63ff0fe932fb595e1b365c1cc51fe1d1793b56",
+    "frames": [
+      3.2156583749921994,
+      6.017405291029718
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "superseded strict-prediction exploratory tuning rejected diagnostic; excluded from benchmark successes",
+    "judgment": "Accurate failure recording, not a working Typer demo. The frames show literal backslash-n sequences and the resulting SyntaxError. The caret caption is unhelpful. The prominent rejected-attempt label accurately signals failure."
+  },
+  {
+    "repo": "https://github.com/psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "video_sha256": "27319bf3c998a9a95d7943788e4416a8feba7a2b178f3248e802d4455b3cfd2b",
+    "frames": [
+      4.097992833051831,
+      6.91507804201683
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "superseded strict-prediction exploratory tuning rejected diagnostic; excluded from benchmark successes",
+    "judgment": "Accurate rejected network failure. The final traceback visibly reports DNS resolution failure for httpbin.org in the offline container. No successful HTTP request occurred. The caption quotes an earlier stack line and is less useful than the visible final exception."
+  },
+  {
+    "protocol": "protocol-proof",
+    "repo": "https://github.com/more-itertools/more-itertools",
+    "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+    "video_sha256": "878f055b8fbbedbbf0d4840b86c80e7ec3e66d4009b497b6998cad6810f7eb66",
+    "frames": [
+      1,
+      6.684313708043192
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution protocol proof; excluded from final benchmark counts",
+    "functional_success": true,
+    "judgment": "Accurate narrow transformation: actual chunked([1,2,3,4,5,6],2) returns three two-element lists. Title and body clearly label the retained tuple/list prediction mismatch. The caption quotes the actual lists, and the source-backed call is visible. The long execution wrapper is cluttered."
+  },
+  {
+    "protocol": "protocol-proof",
+    "repo": "infrastructure fixture",
+    "sha": null,
+    "video_sha256": "dd79a3dd4b7f0018f10f38c9a7eab3aa9779554256c36d4f5641f220ec74a260",
+    "frames": [
+      8.480128960008733,
+      16.843453506031075
+    ],
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "offline browser infrastructure proof; excluded from benchmark counts",
+    "functional_success": true,
+    "judgment": "The actual input starts blank with Ready, then contains Codex and shows Hello, Codex after fill and click. The corrected final caption matches that current state. Source predictions remain explicitly labeled as mismatched. This tests capture/composition, not a public repository outcome."
   }
 ]

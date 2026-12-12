@@ -2,25 +2,17 @@
 
 Generated from result.json files by `repo2demo-eval --report-only`. No missing run counts as a success.
 
-Success requires execution with literal output assertions, verified extractive captions, and a fully decoded MP4. Frame review is reported separately.
+Artifact generation requires source installation, zero exit status, visible output, verified extractive captions, and a fully decoded MP4. Benchmark success additionally requires an explicit agent frame review confirming actual project functionality, bound to the source SHA and MP4 hash. These judgments are not independent human annotations. Model-predicted literal strings are retained as advisory checks; mismatches are labeled on video. Legacy exploratory runs are excluded by protocol ID.
 
-| Split | Completed / selected | Successes | Success rate (completed) | Failures |
-|---|---:|---:|---:|---|
-| tuning | 8 / 15 | 2 | 25.0% | {'unclear': 6} |
-| held-out | 0 / 5 | 0 | not measured | none observed |
+| Split | Completed / selected | Videos produced | Reviewed successes | Success rate (completed) | Failures |
+|---|---:|---:|---:|---:|---|
+| tuning | 0 / 15 | 0 | 0 | not measured | none observed |
+| held-out | 0 / 5 | 0 | 0 | not measured | none observed |
 
-A rate is a full-set result only when completed equals selected. Held-out prompts/code must be frozen before running the held-out split.
+A rate is final only when completed equals selected and awaiting_review is zero. Held-out prompts/code are frozen before that split. All produced benchmark videos must receive an explicit functional verdict; a rejected diagnostic never adds a success.
 
-| Repository | Split | Success | Attempts | Seconds | Failure | Caption pass rate |
-|---|---|---|---:|---:|---|---:|
-| psf/black | tuning | False | 3 | 256.3 | unclear | n/a |
-| Textualize/rich | tuning | False | 3 | 384.8 | unclear | n/a |
-| pallets/click | tuning | True | 1 | 134.3 | — | 100.0% |
-| fastapi/typer | tuning | False | 3 | 359.3 | unclear | n/a |
-| httpie/cli | tuning | False | 3 | 196.0 | unclear | n/a |
-| astral-sh/ruff | tuning | False | 3 | 349.8 | unclear | n/a |
-| psf/requests | tuning | False | 3 | 315.6 | unclear | n/a |
-| more-itertools/more-itertools | tuning | True | 1 | 192.8 | — | 100.0% |
+| Repository | Split | Video produced | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
+|---|---|---|---|---:|---:|---|---:|
 
 ## Accuracy review
 

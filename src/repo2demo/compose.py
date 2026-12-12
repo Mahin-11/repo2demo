@@ -126,8 +126,30 @@ def browser_frame(directory: Path, name: str) -> Image.Image:
         return raw.convert("RGB")
 
 
+def caption_at(
+    t: float, duration: float, caps: list[tuple[float, str]], visible: str | None = None
+) -> str:
+    eligible = [
+        item
+        for item in caps
+        if item[0] <= t and (visible is None or item[1] in visible)
+    ]
+    if not eligible:
+        return (
+            "Waiting for recorded output…"
+            if visible is None
+            else "Recorded browser state; citations saved with the video"
+        )
+    index = min(len(caps) - 1, int(t / max(duration / len(caps), 0.1)))
+    return eligible[min(index, len(eligible) - 1)][1]
+
+
 def terminal_frames(
-    events: list[dict], narration: Narration, lines: list[dict], browser_dir: Path
+    events: list[dict],
+    narration: Narration,
+    lines: list[dict],
+    browser_dir: Path,
+    prediction_warning: bool = False,
 ):
     screen = pyte.Screen(100, 30)
     stream = pyte.Stream(screen)
@@ -142,6 +164,7 @@ def terminal_frames(
         ]
     )
     last_browser = None
+    last_browser_text = None
     canvas = None
     mono = font(23)
     width = mono.getlength("M")
@@ -155,12 +178,18 @@ def terminal_frames(
                 changed = True
             if event["kind"] == "frame":
                 last_browser = event["file"]
+                last_browser_text = event["data"]
                 changed = True
             position += 1
         if changed:
             canvas = base(
                 narration.title,
-                "Recorded execution • original timing • sanitized output",
+                "Recorded execution • original timing • sanitized output"
+                + (
+                    " • Plan prediction differed; actual output shown"
+                    if prediction_warning
+                    else ""
+                ),
             )
             draw = ImageDraw.Draw(canvas)
             if last_browser:
@@ -198,13 +227,7 @@ def terminal_frames(
                             )
         im = canvas.copy()
         d = ImageDraw.Draw(im)
-        index = min(len(caps) - 1, int(t / max(duration / len(caps), 0.1)))
-        eligible = [x for x in caps if x[0] <= t]
-        caption = (
-            eligible[min(index, len(eligible) - 1)][1]
-            if eligible
-            else "Waiting for recorded output…"
-        )
+        caption = caption_at(t, duration, caps, last_browser_text)
         for row, text in enumerate(textwrap.wrap(caption, 106)[:2]):
             d.text((80, 970 + row * 35), text, font=font(27), fill="#4bd9c5")
         if t > end:
@@ -222,11 +245,19 @@ def compose(
 ) -> dict:
     check_disk()
     out.mkdir(parents=True, exist_ok=True)
+    prediction_warning = not execution.get("expected_checks", {}).get(
+        "all_matched", True
+    )
     intro = card(
         narration.title,
         [
             "Real execution inside a restricted Docker container.",
             "Extractive captions cite captured output.",
+            *(
+                ["Plan prediction differed; this video shows observed output."]
+                if prediction_warning
+                else []
+            ),
         ],
     )
     outro = card(
@@ -241,7 +272,11 @@ def compose(
         for _ in range(FPS * 3):
             yield intro
         yield from terminal_frames(
-            execution["events"], narration, execution["evidence"], browser_dir
+            execution["events"],
+            narration,
+            execution["evidence"],
+            browser_dir,
+            prediction_warning=prediction_warning,
         )
         for _ in range(FPS * 3):
             yield outro
@@ -272,6 +307,9 @@ def compose(
         check=True,
         timeout=180,
     )
+    gif_start = 3 + max(
+        0, max((event["t"] for event in execution["events"]), default=0) - 7
+    )
     subprocess.run(
         [
             ffmpeg,
@@ -279,7 +317,7 @@ def compose(
             "error",
             "-y",
             "-ss",
-            "3",
+            str(gif_start),
             "-i",
             str(out / "demo.mp4"),
             "-t",
@@ -305,6 +343,8 @@ def compose(
         "video": str(out / "demo.mp4"),
         "social": str(out / "social.mp4"),
         "gif": str(out / "demo.gif"),
+        "gif_start_seconds": gif_start,
+        "gif_excerpt_seconds": 10,
         "fps": FPS,
         "resolution": [1920, 1080],
         "speed": 1.0,

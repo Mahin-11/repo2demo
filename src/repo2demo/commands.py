@@ -51,9 +51,11 @@ def validate_inline_python(command: str) -> None:
         return
     try:
         parts = shlex.split(command)
-    except ValueError:
-        return  # Complex shell syntax remains the container's responsibility.
-    if len(parts) != 3 or "$" in parts[2] or "`" in parts[2]:
+    except ValueError as exc:
+        raise ValueError(
+            "Unbalanced python -c shell quotes; use a raw multiline Python snippet"
+        ) from exc
+    if len(parts) < 3 or "$" in parts[2] or "`" in parts[2]:
         return
     try:
         ast.parse(parts[2])

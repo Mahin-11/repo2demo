@@ -16,6 +16,8 @@ from .plan import PlanError, make_plan
 from .record import save_cast
 from .security import DATA, check_disk, dump, host, scrub, wall_clock
 
+PROTOCOL = "observed-execution-v1"
+
 
 def fingerprint(context: dict, settings: dict | None = None) -> str:
     code = hashlib.sha256()
@@ -84,6 +86,8 @@ def _run(
     context = {}
     run_id = ""
     result = {
+        "protocol": PROTOCOL,
+        "evidence_dir": str(work),
         "source": source,
         "sha": sha,
         "checked_out_sha": None,
@@ -253,6 +257,12 @@ def _run(
         artifacts = compose(out, execution, narration, folder / "browser")
         result.update(
             success=True,
+            video_sha256=hashlib.sha256(
+                Path(artifacts["video"]).read_bytes()
+            ).hexdigest(),
+            expected_checks=execution.get("expected_checks"),
+            installed_commands=execution.get("installed_commands", []),
+            source_provenance=execution.get("provenance_events", []),
             grounding=grounding,
             artifacts=artifacts,
             plan=plan.model_dump(),
