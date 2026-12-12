@@ -224,5 +224,20 @@
     "cohort": "observed-execution tuning; affected localhost replay",
     "functional_success": true,
     "judgment": "Accurate narrow HTTP-client demonstration. The first decoded frame precedes the response; the later frame shows the real HTTPie status, headers and color-formatted JSON with fixture=true, message=hello and path=/example. The input server is visibly labeled as a repo2demo localhost fixture. This proves an actual offline GET and response formatting, not internet access or a remote service. Exact captions include observed status/header/fixture quotes. Prediction spacing differed and is labeled."
+  },
+  {
+    "protocol": "observed-execution-v1",
+    "repo": "https://github.com/python-humanize/humanize",
+    "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+    "video_sha256": "8a1a3ab7cf83efcd93016403fa443f09b72d664276738e5baefd4978c9844416",
+    "frames": [
+      3.379004666977562,
+      6.184274791972712
+    ],
+    "implementation_commit": "dfd92b83ef298daf5c8df3d5c098da5e7a109dc1",
+    "reviewer": "Codex agent; not independent human",
+    "cohort": "observed-execution held-out",
+    "functional_success": true,
+    "judgment": "Accurate narrow numeric-formatting API example: intcomma(12345) actually prints 12,345 from the pinned source. Both decoded frames show the value and exact matching captions. The planner predicted quoted repr while print omitted quotes; that discrepancy is visibly labeled. Repetitive captions and a single value do not demonstrate the full package."
   }
 ]

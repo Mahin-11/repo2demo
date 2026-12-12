@@ -39,3 +39,5 @@ Ruff: 0.17.7.
 Outlines 1.3.3 and outlines_core 0.2.14 constrain local JSON generation. See `env/browser-toolchain.json` for exact browser/Debian package versions and `env/macos-runtime.lock` for the Python runtime.
 
 MLX unused-buffer cache is limited to 64 MiB and cleared between responses. A 7B coding-model trial (revision `019cc73c45c770444708a6dd8690c66243cc5c80`) missed the 300-second inference deadline both before and after runtime isolation; it is retained externally but is not the default or final evaluation model. License: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE. The final configuration retains the ungated Qwen3 4B model above.
+
+Final pre-publication implementation validation: 75 pytest cases; explicit standard E/F Ruff rules and formatting checks. The held-out implementation is frozen in eval/heldout-freeze.json. Source/model/runtime provenance is in eval/final-config.json and eval/tuning-run.json.

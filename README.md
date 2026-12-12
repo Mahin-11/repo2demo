@@ -111,7 +111,14 @@ repo2demo-eval --report-only
 
 <!-- measured-results -->
 
-The report separates generated videos from reviewed functional successes. Every produced benchmark video receives a functional verdict; an unreviewed or nonfunctional video cannot count as success. See [EVAL.md](EVAL.md) for the generated tuning/held-out rates and failure breakdown. Never quote a full-set rate unless every selected repository completed. Selected hard cases intentionally exercise Rust builds and large web stacks.
+| Split | Repositories | Videos produced | Reviewed functional successes | Success rate | Failures |
+|---|---:|---:|---:|---:|---|
+| tuning | 15 | 6 | 5 | 33.3% | unclear: 5; install error: 1; caption grounding rejected: 1; functional review rejected: 1; timeout: 2 |
+| held-out | 5 | 1 | 1 | 20.0% | unclear: 3; timeout: 1 |
+
+The tuning cohort contains one affected HTTPie replay after a localhost-fixture repair; the other fourteen cases retain the preceding implementation. Model and prompts were unchanged. All five held-out cases use the same clean freeze. Exact case-to-commit provenance is in [eval/tuning-run.json](eval/tuning-run.json).
+
+Generated from all 20 selected cases, with failed clones counted as failures and every produced benchmark MP4 reviewed by the agent. These are narrow demonstrations, not whole-product certification; five held-out repos are too few for a general reliability claim. See [EVAL.md](EVAL.md) for attempts, time, failure categories and caption checks, [eval/REVIEWS.md](eval/REVIEWS.md) for judgments, and [eval/heldout-freeze.json](eval/heldout-freeze.json) for the pre-test commit.
 
 ## Limitations and roadmap
 

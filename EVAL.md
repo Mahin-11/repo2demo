@@ -7,7 +7,7 @@ Artifact generation requires source installation, zero exit status, visible outp
 | Split | Completed / selected | Videos produced | Reviewed successes | Success rate (completed) | Failures |
 |---|---:|---:|---:|---:|---|
 | tuning | 15 / 15 | 6 | 5 | 33.3% | {'unclear': 5, 'install error': 1, 'caption grounding rejected': 1, 'functional review rejected': 1, 'timeout': 2} |
-| held-out | 0 / 5 | 0 | 0 | not measured | none observed |
+| held-out | 5 / 5 | 1 | 1 | 20.0% | {'unclear': 3, 'timeout': 1} |
 
 A rate is final only when completed equals selected and awaiting_review is zero. Held-out prompts/code are frozen before that split. All produced benchmark videos must receive an explicit functional verdict; a rejected diagnostic never adds a success.
 
@@ -28,6 +28,11 @@ A rate is final only when completed equals selected and awaiting_review is zero.
 | streamlit/streamlit | tuning | False | False | 0 | 131.9 | timeout | n/a |
 | Textualize/textual | tuning | False | False | 1 | 600.3 | timeout | n/a |
 | chmln/sd | tuning | False | False | 3 | 197.4 | unclear | n/a |
+| python-humanize/humanize | held-out | True | True | 1 | 136.5 | — | 100.0% |
+| un33k/python-slugify | held-out | False | False | 3 | 136.4 | unclear | n/a |
+| lepture/mistune | held-out | False | False | 3 | 262.9 | unclear | n/a |
+| fastapi/fastapi | held-out | False | False | 3 | 444.7 | unclear | n/a |
+| gradio-app/gradio | held-out | False | False | 3 | 600.5 | timeout | n/a |
 
 ## Accuracy review
 

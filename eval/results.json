@@ -17,12 +17,15 @@
     },
     "held-out": {
       "selected": 5,
-      "completed": 0,
-      "artifact_successes": 0,
+      "completed": 5,
+      "artifact_successes": 1,
       "awaiting_review": 0,
-      "successes": 0,
-      "success_rate": null,
-      "failures": {}
+      "successes": 1,
+      "success_rate": 0.2,
+      "failures": {
+        "unclear": 3,
+        "timeout": 1
+      }
     }
   },
   "records": [
@@ -2263,6 +2266,691 @@
         }
       ],
       "fingerprint": "26e65651544b5daf537ec335f6d089b04b9b920670182a44b13b2073a4ba813a",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "python-humanize/humanize",
+      "split": "held-out",
+      "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/7e74340dbbe0f02d",
+      "source": "https://github.com/python-humanize/humanize",
+      "checked_out_sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 136.547,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote.",
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote.",
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote."
+              ]
+            },
+            "captions": [
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              },
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              },
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/benchmark/python-humanize__humanize/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/benchmark/python-humanize__humanize/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/benchmark/python-humanize__humanize/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "humanize",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "video_sha256": "8a1a3ab7cf83efcd93016403fa443f09b72d664276738e5baefd4978c9844416",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "'12,345'"
+            ],
+            "missing": [
+              "'12,345'"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "python -m pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.2500095181167126e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\nfrom urllib.parse import urlparse, unquote\nimport importlib.metadata as metadata\nimport json\nroot = Path('\"'\"'/output/repo'\"'\"')\norigins = []\nfor distribution in metadata.distributions():\n    try:\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\n        if direct:\n            parsed = urlparse(direct)\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\n                continue\n            location = Path(unquote(parsed.path)).resolve()\n        else:\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\n        if location.is_relative_to(root):\n            origins.append(location.as_uri())\n    except (ValueError, TypeError, OSError):\n        continue\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.20701162598561496,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.2118745010229759,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "python -m pip install -e ."
+        ],
+        "demos": [
+          {
+            "command": "python -c \"import humanize; print(humanize.intcomma(12345))\" ",
+            "expected": "demonstrates the intcomma function",
+            "success_contains": [
+              "'12,345'"
+            ]
+          }
+        ],
+        "story": "Show the intcomma function formatting a number with commas for readability",
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import humanize; print(humanize.intcomma(12345))\" ",
+                "expected": "demonstrates the intcomma function",
+                "success_contains": [
+                  "'12,345'"
+                ]
+              }
+            ],
+            "story": "Show the intcomma function formatting a number with commas for readability",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 106.52666995802429
+        }
+      ],
+      "fingerprint": "2f591cf0e9226a73c897198963cf3e0bddd885221b82448c2e54471d55064323",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "observed-execution-v1",
+        "repo": "https://github.com/python-humanize/humanize",
+        "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+        "video_sha256": "8a1a3ab7cf83efcd93016403fa443f09b72d664276738e5baefd4978c9844416",
+        "frames": [
+          3.379004666977562,
+          6.184274791972712
+        ],
+        "implementation_commit": "dfd92b83ef298daf5c8df3d5c098da5e7a109dc1",
+        "reviewer": "Codex agent; not independent human",
+        "cohort": "observed-execution held-out",
+        "functional_success": true,
+        "judgment": "Accurate narrow numeric-formatting API example: intcomma(12345) actually prints 12,345 from the pinned source. Both decoded frames show the value and exact matching captions. The planner predicted quoted repr while print omitted quotes; that discrepancy is visibly labeled. Repetitive captions and a single value do not demonstrate the full package."
+      }
+    },
+    {
+      "repo": "un33k/python-slugify",
+      "split": "held-out",
+      "sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/3f7333b4ef887f63",
+      "source": "https://github.com/un33k/python-slugify",
+      "checked_out_sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 136.357,
+      "grounding": null,
+      "artifacts": {},
+      "name": "python-slugify",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from slugify import slugify; print(slugify('C'est déjà l'été.', algorithm='modern'))\" ",
+                "expected": "demonstrates Unicode handling with modern algorithm",
+                "success_contains": [
+                  "c-est-deja-l-ete"
+                ]
+              }
+            ],
+            "story": "Show the modern algorithm handling French accented characters and Unicode correctly",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Perhaps you forgot a comma?. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 25.891241999983322
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nfrom slugify import slugify\\nprint(slugify('C'est déjà l'été.', algorithm='modern'))\" ",
+                "expected": "demonstrates Unicode handling with modern algorithm",
+                "success_contains": [
+                  "c-est-deja-l-ete"
+                ]
+              }
+            ],
+            "story": "Show the modern algorithm handling French accented characters and Unicode correctly",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 50.31847933301469
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nfrom slugify import slugify\\nprint(slugify('C'est déjà l'été.', algorithm='modern'))\" ",
+                "expected": "demonstrates Unicode handling with modern algorithm",
+                "success_contains": [
+                  "c-est-deja-l-ete"
+                ]
+              }
+            ],
+            "story": "Show the modern algorithm handling French accented characters and Unicode correctly",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 55.855795333045535
+        }
+      ],
+      "fingerprint": "0355821a2bee9deb855f6cb74bb9f2820ebc0b4524ace370204d9d91640e422b",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "lepture/mistune",
+      "split": "held-out",
+      "sha": "f7ec702edfc1ad5579a76f881238841af266d93c",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/a022e7164125f8e7",
+      "source": "https://github.com/lepture/mistune",
+      "checked_out_sha": "f7ec702edfc1ad5579a76f881238841af266d93c",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 262.926,
+      "grounding": null,
+      "artifacts": {},
+      "name": "mistune",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Invalid Python snippet; provide valid source or an explicit python command [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "import mistune\\nmarkdown = mistune.create_markdown()\\nprint(markdown('## Header\\n- Item 1\\n- Item 2'))",
+                "expected": "converts Markdown to HTML",
+                "success_contains": [
+                  "<h2>Header</h2>\\n<ul>\\n<li>Item 1</li>\\n<li>Item 2</li>\\n</ul>"
+                ]
+              }
+            ],
+            "story": "Demonstrates basic Markdown parsing and conversion to HTML using mistune's create_markdown() function.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid Python snippet; provide valid source or an explicit python command [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 76.74308649997693
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "import mistune\\nmarkdown = mistune.create_markdown()\\nprint(markdown('## Header\\n- Item 1\\n- Item 2'))",
+                "expected": "converts Markdown to HTML",
+                "success_contains": [
+                  "<h2>Header</h2>\\n<ul>\\n<li>Item 1</li>\\n<li>Item 2</li>\\n</ul>"
+                ]
+              }
+            ],
+            "story": "Demonstrates basic Markdown parsing and conversion to HTML using mistune's create_markdown() function.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid Python snippet; provide valid source or an explicit python command [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 80.95321991702076
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "import mistune\\nmarkdown = mistune.create_markdown()\\nprint(markdown('## Header\\n- Item 1\\n- Item 2'))",
+                "expected": "converts Markdown to HTML",
+                "success_contains": [
+                  "<h2>Header</h2>\\n<ul>\\n<li>Item 1</li>\\n<li>Item 2</li>\\n</ul>"
+                ]
+              }
+            ],
+            "story": "Demonstrates basic Markdown parsing and conversion to HTML using mistune's create_markdown() function.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid Python snippet; provide valid source or an explicit python command [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 96.70594104204793
+        }
+      ],
+      "fingerprint": "15a34cd3595603be0f92e23a91739e7603666fe84f42453b88a81f97b6521deb",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "fastapi/fastapi",
+      "split": "held-out",
+      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/4432cd816ac15bc6",
+      "source": "https://github.com/fastapi/fastapi",
+      "checked_out_sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 444.743,
+      "grounding": null,
+      "artifacts": {},
+      "name": "fastapi",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "No visible output",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"from fastapi import FastAPI; app = FastAPI(); @app.get('/') def read_root(): return {'Hello': 'World'}; print(app.get('/'))\"",
+                "expected": "demonstrates a basic FastAPI route definition and response",
+                "success_contains": [
+                  "Hello",
+                  "World"
+                ]
+              }
+            ],
+            "story": "Show a basic FastAPI route that returns a greeting when accessed",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 45.01272716699168
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"\\nfrom fastapi import FastAPI\\n\\napp = FastAPI()\\n\\n@app.get('/')\\ndef read_root():\\n    return {'Hello': 'World'}\\n\\nprint(app.get('/'))\"",
+                "expected": "demonstrates a basic FastAPI route definition and response",
+                "success_contains": [
+                  "Hello",
+                  "World"
+                ]
+              }
+            ],
+            "story": "Show a basic FastAPI route that returns a greeting when accessed",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: unexpected character after line continuation character. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 29.91985416598618
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -m fastapi.cli",
+                "expected": "demonstrates the FastAPI CLI usage",
+                "success_contains": [
+                  "FastAPI",
+                  "CLI"
+                ]
+              }
+            ],
+            "story": "Show the FastAPI CLI command to list available commands",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "No visible output",
+          "failure_category": "unclear",
+          "duration_seconds": 243.90006408299087
+        }
+      ],
+      "fingerprint": "8b3eeafcd3df612bc96399963e8386ac238c5ef0045909710c090fdb98efb871",
+      "artifact_success": false,
+      "functional_review": null
+    },
+    {
+      "repo": "gradio-app/gradio",
+      "split": "held-out",
+      "sha": "cd7056eac61b508e67ac59e434f41356388e8aa7",
+      "protocol": "observed-execution-v1",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/a1770f594665f76c",
+      "source": "https://github.com/gradio-app/gradio",
+      "checked_out_sha": "cd7056eac61b508e67ac59e434f41356388e8aa7",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "timeout",
+      "duration_seconds": 600.531,
+      "grounding": null,
+      "artifacts": {},
+      "name": "gradio",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "hard wall-clock timeout",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import gradio as gr; def greet(name, intensity): return \"Hello, \" + name + \"!\" * int(intensity); demo = gr.Interface(fn=greet, inputs=[\"text\", \"slider\"], outputs=[\"text\"], api_name=\"predict\"); print(\"Demo launched successfully.\")\"",
+                "expected": "Demo launched successfully.",
+                "success_contains": [
+                  "Demo launched successfully."
+                ]
+              }
+            ],
+            "story": "Launch a basic Gradio interface with text and slider inputs that concatenates a greeting with intensity scaling.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 57.42278945900034
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c \"import gradio as gr; def greet(name, intensity): return \"Hello, \" + name + \"!\" * int(intensity); demo = gr.Interface(fn=greet, inputs=[\"text\", \"slider\"], outputs=[\"text\"], api_name=\"predict\"); demo.launch()\"",
+                "expected": "Launching demo...",
+                "success_contains": [
+                  "Hello, "
+                ]
+              }
+            ],
+            "story": "Create a basic Gradio interface with text and slider inputs that scales a greeting message based on slider intensity.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Invalid python -c syntax at line 1: invalid syntax. Use a raw multiline Python snippet with real newlines and indentation; decorators and function definitions cannot follow a semicolon. [type=value_error, input_value={'project_type': 'Python ...lse, 'dockerfile': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 61.75693674996728
+        },
+        {
+          "attempt": 3,
+          "stage": "execute",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "python -m pip install -e ."
+            ],
+            "demos": [
+              {
+                "command": "python -c 'import ast; _r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"'}; _r2d_source='\"'\"'import gradio as gr\\n\\ndef greet(name, intensity):\\n    return \"Hello, \" + name + \"!\" * int(intensity)\\n\\ndemo = gr.Interface(\\n    fn=greet,\\n    inputs=[\"text\", \"slider\"],\\n    outputs=[\"text\"],\\n    api_name=\"predict\"\\n)\\ndemo.launch()'\"'\"'; [exec(compile(ast.Interactive(body=[node]),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'single'\"'\"'),_r2d_scope) for node in ast.parse(_r2d_source).body]'",
+                "expected": "Launching demo...",
+                "success_contains": [
+                  "Hello, "
+                ]
+              }
+            ],
+            "story": "Create a basic Gradio interface with text and slider inputs that scales a greeting message based on slider intensity.",
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "hard wall-clock timeout",
+          "failure_category": "timeout",
+          "duration_seconds": 338.54305112501606
+        }
+      ],
+      "fingerprint": "8c95c923dafc5387955682365ffc660c82ce8e31342458a65582e7b7d29068b3",
       "artifact_success": false,
       "functional_review": null
     }
