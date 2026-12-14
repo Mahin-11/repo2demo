@@ -130,7 +130,7 @@ Methodology and outcomes: [EVAL.md](EVAL.md). The [original v0.1 baseline](eval/
 <details>
 <summary><strong>Local model, API backends, storage, and caching</strong></summary>
 
-Setup uses pinned Apache-2.0 **Qwen3 4B** MLX weights without gated access or paid APIs. `REPO2DEMO_MODEL` selects an installed compatible model. `setup --cli-only` and `doctor --cli-only` omit browser tooling.
+Setup uses pinned Apache-2.0 **Qwen3.5 4B** MLX weights without gated access or paid APIs. `REPO2DEMO_MODEL` selects an installed compatible model. `setup --cli-only` and `doctor --cli-only` omit browser tooling.
 
 Optional providers require an existing `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in the environment:
 

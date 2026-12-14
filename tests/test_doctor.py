@@ -16,7 +16,7 @@ from repo2demo import cli, doctor, execute
 def host_ready(monkeypatch, tmp_path):
     data = tmp_path / "external-data"
     data.mkdir()
-    model = data / "models/qwen3-4b"
+    model = data / "models/qwen3.5-4b"
     model.mkdir(parents=True)
     (model / "config.json").write_text('{"model_type":"qwen3"}')
     (model / "tokenizer.json").write_text("{}")
@@ -157,7 +157,7 @@ def test_missing_data_directory_uses_writable_parent_without_creating_it(
 
 def test_incomplete_model_is_rejected_and_setup_is_actionable(host_ready):
     data, _ = host_ready
-    (data / "models/qwen3-4b/config.json").write_text("malformed")
+    (data / "models/qwen3.5-4b/config.json").write_text("malformed")
     report = doctor.inspect_environment()
     assert report["ready"] is False
     assert by_name(report, "local_model")["status"] == "fail"
@@ -326,8 +326,8 @@ def test_model_download_is_pinned_ungated_and_safetensors_only(
     destination = tmp_path / "downloaded-model"
     doctor.download_default_model(destination)
     args, kwargs = calls[0]
-    assert args == (doctor.MODEL_NAME,)
-    assert kwargs["revision"] == doctor.MODEL_REVISION
+    assert args == ("mlx-community/Qwen3.5-4B-MLX-4bit",)
+    assert kwargs["revision"] == "32f3e8ecf65426fc3306969496342d504bfa13f3"
     assert kwargs["token"] is False
     assert kwargs["local_dir"] == destination
     assert "*.safetensors" in kwargs["allow_patterns"]
@@ -340,7 +340,7 @@ def test_model_download_is_pinned_ungated_and_safetensors_only(
 
 def test_explicit_setup_downloads_only_a_missing_default_model(host_ready, monkeypatch):
     data, _ = host_ready
-    weights = data / "models/qwen3-4b/model.safetensors"
+    weights = data / "models/qwen3.5-4b/model.safetensors"
     weights.unlink()
     monkeypatch.setattr(doctor, "check_disk", lambda: None)
     calls = []
@@ -353,7 +353,7 @@ def test_explicit_setup_downloads_only_a_missing_default_model(host_ready, monke
 
     def download(path):
         calls.append("pinned model")
-        assert path == data / "models/qwen3-4b"
+        assert path == data / "models/qwen3.5-4b"
         weights.write_bytes(b"test metadata only; never loaded")
 
     monkeypatch.setattr(doctor, "download_default_model", download)

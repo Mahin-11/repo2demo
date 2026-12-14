@@ -216,7 +216,7 @@ def inspect_environment(backend: Backend = "local", browser: bool = True) -> dic
             else "",
         )
         model = Path(
-            os.environ.get("REPO2DEMO_MODEL", str(data / "models/qwen3-4b"))
+            os.environ.get("REPO2DEMO_MODEL", str(data / "models/qwen3.5-4b"))
         ).expanduser()
         model_ok = model_files_ready(model)
         add(
@@ -264,8 +264,8 @@ def format_report(report: dict) -> str:
     return "\n".join(lines)
 
 
-MODEL_NAME = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
-MODEL_REVISION = "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b"
+MODEL_NAME = "mlx-community/Qwen3.5-4B-MLX-4bit"
+MODEL_REVISION = "32f3e8ecf65426fc3306969496342d504bfa13f3"
 
 
 def installed_package(name: str) -> bool:
@@ -330,7 +330,7 @@ def setup_environment(
     check_disk()
     data.mkdir(parents=True, exist_ok=True)
     model = Path(
-        os.environ.get("REPO2DEMO_MODEL", str(data / "models/qwen3-4b"))
+        os.environ.get("REPO2DEMO_MODEL", str(data / "models/qwen3.5-4b"))
     ).expanduser()
     if backend == "local":
         if platform.system() != "Darwin" or platform.machine().lower() not in {
@@ -340,7 +340,7 @@ def setup_environment(
             raise RuntimeError(
                 "The local MLX backend requires Apple Silicon macOS. Select an optional API backend to prepare this host instead."
             )
-        if model != data / "models/qwen3-4b" and not model_files_ready(model):
+        if model != data / "models/qwen3.5-4b" and not model_files_ready(model):
             raise RuntimeError(
                 "Custom REPO2DEMO_MODEL is incomplete. Install that model, or unset the variable to use the pinned default."
             )

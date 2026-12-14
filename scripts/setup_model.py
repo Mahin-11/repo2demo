@@ -14,9 +14,9 @@ from huggingface_hub import snapshot_download
 from repo2demo.security import DATA, check_disk
 
 check_disk()
-name = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
-revision = "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b"
-destination = DATA / "models/qwen3-4b"
+name = "mlx-community/Qwen3.5-4B-MLX-4bit"
+revision = "32f3e8ecf65426fc3306969496342d504bfa13f3"
+destination = DATA / "models/qwen3.5-4b"
 snapshot_download(
     name,
     revision=revision,

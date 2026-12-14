@@ -21,7 +21,7 @@ PROMPTS = Path(__file__).parent / "prompts"
 class LLM:
     def __init__(self, backend: str = "local") -> None:
         self.backend = backend
-        self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA / "models/qwen3-4b"))
+        self.model = os.environ.get("REPO2DEMO_MODEL", str(DATA / "models/qwen3.5-4b"))
         if backend != "local":
             self.model = os.environ.get(
                 "REPO2DEMO_API_MODEL",

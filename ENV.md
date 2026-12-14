@@ -24,7 +24,7 @@ Runtime libraries: isolated /Users/m.mahin/Developer/repo2demo/.venv (no inherit
 | gh | gh version 2.101.0 (2026-09-15) |
 | FFmpeg | ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers |
 
-Local model: mlx-community/Qwen3-4B-Instruct-2507-4bit, Apache-2.0, revision `50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b`, weights on external drive. No remote code trusted.
+Local default: mlx-community/Qwen3.5-4B-MLX-4bit, Apache-2.0, revision `32f3e8ecf65426fc3306969496342d504bfa13f3`, weights in external `models/qwen3.5-4b`. Installed MLX loads its text model with remote code disabled; chat thinking is disabled for constrained JSON. Observed active model memory: 2257 MiB. The preceding Qwen3-4B-Instruct-2507-4bit revision `50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b` and its weights/results remain preserved separately.
 
 CLI runtime: Python 3.11.14 slim bookworm, pinned multi-architecture digest `sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d`.
 
@@ -38,7 +38,7 @@ Ruff: 0.17.7.
 
 Outlines 1.3.3 and outlines_core 0.2.14 constrain local JSON generation. See `env/browser-toolchain.json` for exact browser/Debian package versions and `env/macos-runtime.lock` for the Python runtime.
 
-MLX unused-buffer cache is limited to 64 MiB and cleared between responses. A 7B coding-model trial (revision `019cc73c45c770444708a6dd8690c66243cc5c80`) missed the 300-second inference deadline both before and after runtime isolation; it is retained externally but is not the default or final evaluation model. License: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE. The final configuration retains the ungated Qwen3 4B model above.
+MLX unused-buffer cache is limited to 64 MiB and cleared between responses. A 7B coding-model trial (revision `019cc73c45c770444708a6dd8690c66243cc5c80`) missed the 300-second inference deadline both before and after runtime isolation; it is retained externally but is not the default or final evaluation model. License: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE. The accepted default is the ungated Qwen3.5 4B model above; earlier regression rows retain their actual model identities.
 
 Historical v0.1 validation and freeze records are preserved in `eval/baseline-v0.1`. Current product validation uses `functional-execution-v2`, separate regression and fresh held-out manifests, and a new implementation/model/runtime freeze before the first fresh run.
 
