@@ -6,6 +6,7 @@ import json
 import subprocess
 from types import SimpleNamespace
 
+import imageio_ffmpeg
 import pytest
 
 from repo2demo import cli, doctor, execute
@@ -32,6 +33,9 @@ def host_ready(monkeypatch, tmp_path):
         doctor.shutil, "disk_usage", lambda path: SimpleNamespace(free=20_000_000_000)
     )
     monkeypatch.setattr(doctor, "installed_package", lambda name: True)
+    # Platform is synthetic here; real bundled FFmpeg discovery would select a
+    # Mac binary on a Linux runner. All host tool execution is mocked below.
+    monkeypatch.setattr(imageio_ffmpeg, "get_ffmpeg_exe", lambda: "/fixture/ffmpeg")
     calls = []
 
     def read_tool(args, **kwargs):
