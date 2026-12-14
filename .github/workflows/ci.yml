@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      REPO2DEMO_DATA: ${{ runner.temp }}/repo2demo
+      REPO2DEMO_DATA: /tmp/repo2demo-ci
       REPO2DEMO_DISK_GUARD: data
       REPO2DEMO_TEST_DOCKER: "1"
     steps:
