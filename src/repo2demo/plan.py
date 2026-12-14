@@ -223,6 +223,7 @@ def make_plan(
         "stdin": "closed (DEVNULL); no interactive prompts",
         "http_input_fixture": "http://127.0.0.1:8765/example",
         "helper_directory": "/output/demo",
+        "in_process_http_tests": "For an existing app, choose its documented WSGI/ASGI protocol. Install only missing compatible test dependencies.\nWSGI (werkzeug):\nfrom werkzeug.test import Client\nfrom werkzeug.wrappers import Response\nr = Client(app, Response).get('/')\nprint(r.status_code, r.get_data(as_text=True))\nASGI (starlette plus compatible httpx/httpx2):\nfrom starlette.testclient import TestClient\nwith TestClient(app) as client:\n    r = client.get('/')\n    print(r.status_code, r.text)\nThese are in-process requests; no server/socket is needed. Print the actual response, never a guessed body or a direct route-handler return.",
     }
     repair_plan = previous
     if previous is not None:
@@ -245,7 +246,7 @@ def make_plan(
             "Return ONLY the JSON demo plan now. Execution is NON-INTERACTIVE with stdin closed; supply all inputs as arguments, files or documented testing API input. Demos are OFFLINE: never request external domains. HTTP client library/CLI examples must use the provided http://127.0.0.1:8765/example input fixture; web apps use their own localhost server. Adapt README inputs to these limits. Use small explicit inputs, never locals/globals/environment dumps. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders. Long-running web servers belong ONLY in server with project_type='web app' and 2-3 actual DOM interactions. Never start servers or TUI event loops in demos. Library/framework tests must call an actual request or operation and print its returned value or response; never print literal startup messages or simulated results."
             + (
                 " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax or quoting failed, replace command with python source using real newlines; omit command entirely. If installation failed, correct the dependency or local path rather than repeating it."
-                if previous is not None
+                if previous is not None or error
                 else ""
             )
         ),

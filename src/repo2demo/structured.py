@@ -28,6 +28,8 @@ def generation_schema(kind: str, payload: dict) -> dict:
             for key, value in demo["properties"].items()
             if key not in {"python", "command"}
         }
+        common["expected"]["maxLength"] = 100
+        common["success_contains"]["items"]["maxLength"] = 100
         required = demo.get("required", [])
         demo.clear()
         demo["oneOf"] = [

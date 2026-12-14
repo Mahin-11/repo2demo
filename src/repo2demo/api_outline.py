@@ -86,19 +86,27 @@ def api_outline(root: Path, files: list[str], entry_points=()) -> str:
             if (
                 PurePosixPath(name).name == "__init__.py"
                 and isinstance(node, ast.ImportFrom)
-                and node.level
                 and node.module
                 and any(
                     not (alias.asname or alias.name).startswith("_")
                     for alias in node.names
                 )
             ):
-                base = PurePosixPath(name).parent
-                for _ in range(node.level - 1):
-                    base = base.parent
-                target = str(base / node.module.replace(".", "/"))
+                if node.level:
+                    base = PurePosixPath(name).parent
+                    for _ in range(node.level - 1):
+                        base = base.parent
+                    targets = [str(base / node.module.replace(".", "/"))]
+                else:
+                    parts = PurePosixPath(name).parts
+                    package = parts[1] if parts[0] == "src" else parts[0]
+                    if node.module.split(".")[0] != package:
+                        continue
+                    module = node.module.replace(".", "/")
+                    targets = [module, "src/" + module]
                 exports.extend(
                     value
+                    for target in targets
                     for value in (target + ".py", target + "/__init__.py")
                     if value in available
                 )
@@ -148,7 +156,9 @@ def api_outline(root: Path, files: list[str], entry_points=()) -> str:
                 )
                 names = list(
                     dict.fromkeys(
-                        item.name for item in methods if not item.name.startswith("_")
+                        item.name
+                        for item in methods
+                        if not item.name.startswith("_") or item.name == "__call__"
                     )
                 )
                 essentials.append(
@@ -162,6 +172,11 @@ def api_outline(root: Path, files: list[str], entry_points=()) -> str:
                     )
                     + "; methods: "
                     + ",".join(names)
+                )
+                essentials.extend(
+                    node.name + "." + signature(item, compact=True).removeprefix("def ")
+                    for item in methods
+                    if item.name == "__call__"
                 )
                 details.extend(
                     node.name + "." + signature(item, compact=True).removeprefix("def ")

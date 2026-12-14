@@ -8,14 +8,14 @@ Regression rows retain the latest reviewed outcomes across recorded tuning revis
 
 | Cohort | Completed / selected | Videos produced | Reviewed successes | Rate (completed) | Awaiting review | Final |
 |---|---:|---:|---:|---:|---:|---|
-| Regression (previously observed) | 14 / 20 | 4 | 2 | 14.3% | 2 | False |
+| Regression (previously observed) | 20 / 20 | 6 | 6 | 30.0% | 0 | True |
 | Fresh held-out | 0 / 5 | 0 | 0 | not measured | 0 | False |
 
 ### Failure breakdown
 
 | Cohort | Failures |
 |---|---|
-| Regression (previously observed) | unclear: 6; awaiting functional review: 2; no functional demonstration: 1; timeout: 3 |
+| Regression (previously observed) | unclear: 9; no functional demonstration: 1; timeout: 4 |
 | Fresh held-out | not measured |
 
 ### Per-repository outcomes
@@ -29,13 +29,19 @@ Regression rows retain the latest reviewed outcomes across recorded tuning revis
 | httpie/cli | Regression (previously observed) | False | not reached / missing | False | 3 | 351.4 | unclear | not measured |
 | astral-sh/ruff | Regression (previously observed) | False | not reached / missing | False | 3 | 129.2 | unclear | not measured |
 | psf/requests | Regression (previously observed) | False | not reached / missing | False | 3 | 212.4 | unclear | not measured |
-| more-itertools/more-itertools | Regression (previously observed) | True | pass | False | 1 | 196.5 | awaiting functional review | 100.0% |
-| pydantic/pydantic | Regression (previously observed) | True | pass | False | 1 | 252.4 | awaiting functional review | 100.0% |
+| more-itertools/more-itertools | Regression (previously observed) | True | pass | True | 1 | 196.5 | — | 100.0% |
+| pydantic/pydantic | Regression (previously observed) | True | pass | True | 1 | 252.4 | — | 100.0% |
 | jmespath/jmespath.py | Regression (previously observed) | False | not reached / missing | False | 3 | 217.3 | unclear | not measured |
 | pallets/flask | Regression (previously observed) | False | rejected | False | 3 | 319.3 | no functional demonstration | not measured |
 | bottlepy/bottle | Regression (previously observed) | False | not reached / missing | False | 2 | 600.2 | timeout | not measured |
 | streamlit/streamlit | Regression (previously observed) | False | not reached / missing | False | 0 | 132.5 | timeout | not measured |
 | Textualize/textual | Regression (previously observed) | False | not reached / missing | False | 1 | 600.1 | timeout | not measured |
+| chmln/sd | Regression (previously observed) | False | not reached / missing | False | 3 | 261.0 | unclear | not measured |
+| python-humanize/humanize | Regression (previously observed) | True | pass | True | 1 | 131.5 | — | 100.0% |
+| un33k/python-slugify | Regression (previously observed) | True | pass | True | 1 | 123.1 | — | 100.0% |
+| lepture/mistune | Regression (previously observed) | False | not reached / missing | False | 3 | 600.1 | timeout | not measured |
+| fastapi/fastapi | Regression (previously observed) | False | rejected | False | 3 | 567.2 | unclear | not measured |
+| gradio-app/gradio | Regression (previously observed) | False | not reached / missing | False | 3 | 582.7 | unclear | not measured |
 
 ## Protocol and provenance
 

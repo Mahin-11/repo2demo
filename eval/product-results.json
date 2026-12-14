@@ -5,24 +5,23 @@
     "tuning": {
       "label": "Regression (previously observed)",
       "selected": 20,
-      "completed": 14,
-      "artifact_successes": 4,
-      "awaiting_review": 2,
-      "successes": 2,
-      "success_rate": 0.14285714285714285,
-      "final": false,
+      "completed": 20,
+      "artifact_successes": 6,
+      "awaiting_review": 0,
+      "successes": 6,
+      "success_rate": 0.3,
+      "final": true,
       "failures": {
-        "unclear": 6,
-        "awaiting functional review": 2,
+        "unclear": 9,
         "no functional demonstration": 1,
-        "timeout": 3
+        "timeout": 4
       },
       "caption_grounding": {
-        "proposed": 12,
-        "supported": 12,
+        "proposed": 18,
+        "supported": 18,
         "pass_rate": 1.0
       },
-      "pipeline_functional_successes": 4
+      "pipeline_functional_successes": 6
     },
     "held-out": {
       "label": "Fresh held-out",
@@ -1991,9 +1990,9 @@
       "source": "https://github.com/more-itertools/more-itertools",
       "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
       "checked_out_sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
-      "success": false,
+      "success": true,
       "attempts": 1,
-      "failure_category": "awaiting functional review",
+      "failure_category": null,
       "duration_seconds": 196.468,
       "grounding": {
         "attempts": [
@@ -2297,9 +2296,31 @@
       ],
       "fingerprint": "07dd7f915652e3f637a86e3e348e3d1af3426b0c7ca4f54bf389b9996d4ea314",
       "artifact_success": true,
-      "functional_review": null,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/more-itertools/more-itertools",
+        "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+        "video_sha256": "3cfd926b36812ed120ae62858c838c6cda46e11fe28d1a4d24126952f49df7b0",
+        "frames": [
+          3.4170781249997164,
+          6.220860166999955
+        ],
+        "sheet": "/private/tmp/repo2demo-review-more-itertools__more-itertools-3cfd926b3681.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "fixture": false,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "functional_success": true,
+        "reason": "Decoded frames visibly show more_itertools.chunked processing five input letters with size 2, then the actual materialized result [['a', 'b'], ['c', 'd'], ['e']]. Source and computed output remain readable together. Recorder exits 0 and source provenance is file:///output/repo. Captions exactly cite L0001. This verifies one chunking operation only, not the wider library.",
+        "quality_observations": [
+          "Clear source and computed result, including the shorter final chunk.",
+          "All three captions repeat the same result line."
+        ]
+      },
       "pipeline_functional_success": true,
-      "manual_review_pending": true
+      "manual_review_pending": false
     },
     {
       "repo": "pydantic/pydantic",
@@ -2310,9 +2331,9 @@
       "source": "https://github.com/pydantic/pydantic",
       "sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
       "checked_out_sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
-      "success": false,
+      "success": true,
       "attempts": 1,
-      "failure_category": "awaiting functional review",
+      "failure_category": null,
       "duration_seconds": 252.427,
       "grounding": {
         "attempts": [
@@ -2613,9 +2634,32 @@
       ],
       "fingerprint": "ee8a4d9f97d500738f42052ffeeba92b33d77c3787334c239c7d1ccf4b10b8a9",
       "artifact_success": true,
-      "functional_review": null,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/pydantic/pydantic",
+        "sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
+        "video_sha256": "af31c6be838e3982c8238b82fc70a5680ccd6ff6a73adf2546f4f0396ebf1f3b",
+        "frames": [
+          5.396986001000369,
+          8.208359959000518
+        ],
+        "sheet": "/private/tmp/repo2demo-review-pydantic__pydantic-af31c6be838e.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "fixture": false,
+        "evidence_ids": [
+          "L0001",
+          "L0002"
+        ],
+        "functional_success": true,
+        "reason": "Actual decoded frames show a Pydantic User model receiving id='123', a timestamp string, and mixed integer/string/bytes friends, then producing id=123, a datetime value, default name John Doe, and friends=[1, 2, 3]. Input source and computed model output are visible together. Execution exits 0 and the installed distribution originates at file:///output/repo. Captions exactly cite L0001/L0002. This verifies this model-construction/type-conversion example only.",
+        "quality_observations": [
+          "Concrete input-to-output transformation is visible and readable.",
+          "The long model representation is repeated in two captions; the prediction-difference notice is present."
+        ]
+      },
       "pipeline_functional_success": true,
-      "manual_review_pending": true
+      "manual_review_pending": false
     },
     {
       "repo": "jmespath/jmespath.py",
@@ -3559,6 +3603,1635 @@
         }
       ],
       "fingerprint": "d88ff8df874d489d997b0d78861aacf64928fd2ae305a6903fdef00f05e81fdd",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "chmln/sd",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/24228c85926c86ef",
+      "source": "https://github.com/chmln/sd",
+      "sha": "44febdf86343c653255ae4f20f5e1882dad6be17",
+      "checked_out_sha": "44febdf86343c653255ae4f20f5e1882dad6be17",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 260.987,
+      "grounding": null,
+      "artifacts": {},
+      "name": "sd",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Latest observed failure:\nRoot-cause evidence from captured output:\n/bin/sh: 1: cargo: not found\nFinal error:\n$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import os\r\nfrom pathlib import Path\r\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\r\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\r\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\r\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\r\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\r\n        output.write(script)\r\n'\r\n$ cargo install sd\r\n/bin/sh: 1: cargo: not found\r\n\n\nEarlier observed failures:\nAttempt 1: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''",
+                "expected": "lots of special chars",
+                "success_contains": [
+                  "lots of special chars"
+                ]
+              }
+            ],
+            "story": "Demonstrate the string-literal mode of the sd CLI by replacing a specific sequence of special characters in a string input.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\n$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import os\r\nfrom pathlib import Path\r\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\r\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\r\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\r\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\r\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\r\n        output.write(script)\r\n'\r\n$ pip install -e .\r\nObtaining file:///output/repo\r\nERROR: file:///output/repo does not appear to be a Python project: neither 'setup.py' nor 'pyproject.toml' found.\r\n",
+          "failure_category": "install error",
+          "duration_seconds": 116.42811399999846
+        },
+        {
+          "attempt": 2,
+          "stage": "install",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "cargo install sd"
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''",
+                "expected": "lots of special chars",
+                "success_contains": [
+                  "lots of special chars"
+                ]
+              }
+            ],
+            "story": "Demonstrate the string-literal mode of the sd CLI by replacing a specific sequence of special characters in a string input.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRoot-cause evidence from captured output:\n/bin/sh: 1: cargo: not found\nFinal error:\n$ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import os\r\nfrom pathlib import Path\r\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\r\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\r\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\r\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\r\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\r\n        output.write(script)\r\n'\r\n$ cargo install sd\r\n/bin/sh: 1: cargo: not found\r\n\n\nEarlier observed failures:\nAttempt 1: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import",
+          "failure_category": "install error",
+          "duration_seconds": 65.62323570800072
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "cargo install sd"
+            ],
+            "demos": [
+              {
+                "expected": "lots of special chars",
+                "success_contains": [
+                  "lots of special chars"
+                ],
+                "command": "echo 'lots((([]))) of special chars' | sd -F '((([])))' ''"
+              }
+            ],
+            "story": "Demonstrate the string-literal mode of the sd CLI by replacing a specific sequence of special characters in a string input.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRoot-cause evidence from captured output:\nRoot-cause evidence from captured output:\n/bin/sh: 1: cargo: not found\nFinal error:\n$ cargo install sd\nEarlier observed failures:\nFinal error:\nort os\r\nfrom pathlib import Path\r\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\r\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\r\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\r\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\r\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\r\n        output.write(script)\r\n'\r\n$ cargo install sd\r\n/bin/sh: 1: cargo: not found\r\n\n\nEarlier observed failures:\nAttempt 1: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import\n\nEarlier observed failures:\nAttempt 1: $ /usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv\r\n$ /usr/local/bin/python -I -c 'import\nAttempt 2: Root-cause evidence from captured output:\n/bin/sh: 1: car",
+          "failure_category": "unclear",
+          "duration_seconds": 77.95446554200316
+        }
+      ],
+      "fingerprint": "e8ffeb394c4eb27ebb649a2f2cc8d72aee8104395009ae40bced9ffbcf31d018",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "python-humanize/humanize",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/9ea053110c6182dc",
+      "source": "https://github.com/python-humanize/humanize",
+      "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+      "checked_out_sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 131.518,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote.",
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote.",
+                "The exact text '12,345' appears contiguously in the output evidence line with matching quote."
+              ]
+            },
+            "captions": [
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              },
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              },
+              {
+                "text": "12,345",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "12,345"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/product/benchmark/python-humanize__humanize/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/product/benchmark/python-humanize__humanize/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/product/benchmark/python-humanize__humanize/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "humanize",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "functional_check": {
+        "functional": true,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "reason": "The output '12,345' directly results from the execution of humanize.intcomma(12345), demonstrating the actual transformation of an integer into a comma-separated string, which is a core functionality of the humanize library as implemented in the project.",
+        "deterministic_errors": [],
+        "reviewer": "separate local-model skeptic; not an independent human"
+      },
+      "video_sha256": "fc531094886a1e43793cd34da5bf070db3559d39d3201adc001a8e59dd37b2e0",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "12345"
+            ],
+            "missing": [
+              "12345"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "/usr/local/bin/python -I -c 'import os\nfrom pathlib import Path\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\n        output.write(script)\n'",
+        "pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 1.0124999789695721e-05,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\r\nfrom urllib.parse import urlparse, unquote\r\nimport importlib.metadata as metadata\r\nimport json\r\nroot = Path('\"'\"'/output/repo'\"'\"')\r\norigins = []\r\nfor distribution in metadata.distributions():\r\n    try:\r\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\r\n        if direct:\r\n            parsed = urlparse(direct)\r\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\r\n                continue\r\n            location = Path(unquote(parsed.path)).resolve()\r\n        else:\r\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\r\n        if location.is_relative_to(root):\r\n            origins.append(location.as_uri())\r\n    except (ValueError, TypeError, OSError):\r\n        continue\r\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\r\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\r\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.7030379590005396,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.711124708999705,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "pip install -e ."
+        ],
+        "demos": [
+          {
+            "python": null,
+            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import humanize\\nprint(humanize.intcomma(12345))'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+            "expected": "12345",
+            "success_contains": [
+              "12345"
+            ]
+          }
+        ],
+        "story": "Demonstrate the intcomma function converting a number to a human-readable comma-separated format.",
+        "files": {},
+        "server": null,
+        "port": 0,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "requires_input_data": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import humanize\\nprint(humanize.intcomma(12345))'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "12345",
+                "success_contains": [
+                  "12345"
+                ]
+              }
+            ],
+            "story": "Demonstrate the intcomma function converting a number to a human-readable comma-separated format.",
+            "files": {},
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 104.51835108399973
+        }
+      ],
+      "fingerprint": "35ede359f7f553204d2dd4b58eb45393f9b7584d2d5f376b879a221576288373",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/python-humanize/humanize",
+        "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+        "video_sha256": "fc531094886a1e43793cd34da5bf070db3559d39d3201adc001a8e59dd37b2e0",
+        "frames": [
+          3.4149306659994183,
+          6.221028540999214
+        ],
+        "sheet": "/private/tmp/repo2demo-review-python-humanize__humanize-fc531094886a.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "fixture": false,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "functional_success": true,
+        "reason": "Decoded frames visibly show humanize.intcomma(12345) computing and printing 12,345, with the source and transformed output readable together. Execution exits 0; installation is editable from the cloned source and SOURCE_ORIGIN=file:///output/repo is recorded. Captions exactly cite L0001. This verifies one comma-formatting operation only.",
+        "quality_observations": [
+          "Concise input and computed output remain visible together.",
+          "All three captions repeat the same single result; a prediction-difference notice is shown."
+        ]
+      },
+      "pipeline_functional_success": true,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "un33k/python-slugify",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/4f5ce1b35e376f3f",
+      "source": "https://github.com/un33k/python-slugify",
+      "sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+      "checked_out_sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 123.078,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "The exact text 'c-est-deja-l-ete' appears contiguously in the output evidence line L0001.",
+                "The exact text 'c-est-deja-l-ete' appears contiguously in the output evidence line L0001.",
+                "The exact text 'c-est-deja-l-ete' appears contiguously in the output evidence line L0001."
+              ]
+            },
+            "captions": [
+              {
+                "text": "c-est-deja-l-ete",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "c-est-deja-l-ete"
+              },
+              {
+                "text": "c-est-deja-l-ete",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "c-est-deja-l-ete"
+              },
+              {
+                "text": "c-est-deja-l-ete",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "c-est-deja-l-ete"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/product/benchmark/un33k__python-slugify/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/product/benchmark/un33k__python-slugify/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/product/benchmark/un33k__python-slugify/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "python-slugify",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "functional_check": {
+        "functional": true,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "reason": "The command executes the slugify function on the input string 'C'est déjà l'été.' and outputs 'c-est-deja-l-ete', demonstrating the actual transformation behavior of the slugify library as expected.",
+        "deterministic_errors": [],
+        "reviewer": "separate local-model skeptic; not an independent human"
+      },
+      "video_sha256": "94589e4be641fef9ef98cde46c429fcb4439bc5bcc3c7cf375adf14f16ea47ac",
+      "expected_checks": {
+        "all_matched": true,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "c-est-deja-l-ete"
+            ],
+            "missing": [],
+            "matched": true
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "/usr/local/bin/python -I -c 'import os\nfrom pathlib import Path\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\n        output.write(script)\n'",
+        "pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 6.8329991336213425e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\r\nfrom urllib.parse import urlparse, unquote\r\nimport importlib.metadata as metadata\r\nimport json\r\nroot = Path('\"'\"'/output/repo'\"'\"')\r\norigins = []\r\nfor distribution in metadata.distributions():\r\n    try:\r\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\r\n        if direct:\r\n            parsed = urlparse(direct)\r\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\r\n                continue\r\n            location = Path(unquote(parsed.path)).resolve()\r\n        else:\r\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\r\n        if location.is_relative_to(root):\r\n            origins.append(location.as_uri())\r\n    except (ValueError, TypeError, OSError):\r\n        continue\r\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\r\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\r\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.25109020799936843,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.25909149999824876,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "pip install -e ."
+        ],
+        "demos": [
+          {
+            "python": null,
+            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from slugify import slugify\\n\\nprint(slugify(\"C\\'\"'\"'est déjà l\\'\"'\"'été.\"))'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+            "expected": "c-est-deja-l-ete",
+            "success_contains": [
+              "c-est-deja-l-ete"
+            ]
+          }
+        ],
+        "story": "Demonstrate the legacy slugify behavior on a French Unicode string.",
+        "files": {},
+        "server": null,
+        "port": 8000,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "requires_input_data": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from slugify import slugify\\n\\nprint(slugify(\"C\\'\"'\"'est déjà l\\'\"'\"'été.\"))'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "c-est-deja-l-ete",
+                "success_contains": [
+                  "c-est-deja-l-ete"
+                ]
+              }
+            ],
+            "story": "Demonstrate the legacy slugify behavior on a French Unicode string.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 95.61494429099912
+        }
+      ],
+      "fingerprint": "830313adf40443de91acddfc516180a7669af93adef23e89aadf11023a1434b5",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/un33k/python-slugify",
+        "sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+        "video_sha256": "94589e4be641fef9ef98cde46c429fcb4439bc5bcc3c7cf375adf14f16ea47ac",
+        "frames": [
+          3.4837377920004657,
+          6.291669167001601
+        ],
+        "sheet": "/private/tmp/repo2demo-review-un33k__python-slugify-94589e4be641.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "fixture": false,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "functional_success": true,
+        "reason": "Decoded frames visibly show slugify transforming the accented French input C'est déjà l'été. into c-est-deja-l-ete. Source and computed result remain readable together, execution exits 0, and editable installation plus SOURCE_ORIGIN=file:///output/repo establish the cloned source. Captions exactly cite L0001. This verifies this single transliteration and slug-generation operation only.",
+        "quality_observations": [
+          "Accented input and normalized computed slug are visible together.",
+          "All three captions repeat the same result line."
+        ]
+      },
+      "pipeline_functional_success": true,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "lepture/mistune",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/a916ddc63868aace",
+      "source": "https://github.com/lepture/mistune",
+      "sha": "f7ec702edfc1ad5579a76f881238841af266d93c",
+      "checked_out_sha": "f7ec702edfc1ad5579a76f881238841af266d93c",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "timeout",
+      "duration_seconds": 600.123,
+      "grounding": null,
+      "artifacts": {},
+      "name": "mistune",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "hard wall-clock timeout",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "success": false,
+          "error": "Latest observed failure:\nLLM response is not valid JSON: {\"project_type\": \"Python library\", \"install\": [\"pip install -e .\"], \"demos\": [{\"expected\": \"u'\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\",
+          "failure_category": "unclear",
+          "duration_seconds": 214.07640808400174
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "success": false,
+          "error": "Latest observed failure:\nLLM response is not valid JSON: {\"project_type\": \"Python library\", \"install\": [\"pip install -e .\"], \"demos\": [{\"expected\": \"u'\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\n\\\\\n\nEarlier observed failures:\nAttempt 1: LLM response is not valid JSON: {\"project_type\": \"Python library\", \"install\": [\"pip install -e .\"], \"demos\": [{\"expected",
+          "failure_category": "unclear",
+          "duration_seconds": 232.94151825000154
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "success": false,
+          "error": "Latest observed failure:\nhard wall-clock timeout\n\nEarlier observed failures:\nAttempt 1: LLM response is not valid JSON: {\"project_type\": \"Python library\", \"install\": [\"pip install -e .\"], \"demos\": [{\"expected\nAttempt 2: LLM response is not valid JSON: {\"project_type\": \"Python ",
+          "failure_category": "timeout",
+          "duration_seconds": 147.55101616700267
+        }
+      ],
+      "fingerprint": "4d00b3fe120568f8dc7ad6e59ec325daf7bdc6ec28bff131c3dc64110359b419",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "fastapi/fastapi",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/04da242717c134ff",
+      "source": "https://github.com/fastapi/fastapi",
+      "sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "checked_out_sha": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 567.154,
+      "grounding": null,
+      "artifacts": {},
+      "name": "fastapi",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "functional_check": {
+        "functional": false,
+        "deterministic_errors": [
+          "The code only prints literal or precomputed text after imports, construction or registration. Run a project operation and display its actual result."
+        ],
+        "evidence_ids": [],
+        "reason": "No supported functional behavior."
+      },
+      "error": "No visible output",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "functional",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from fastapi import FastAPI\\n\\napp = FastAPI()\\n\\n@app.get(\"/\")\\ndef read_root():\\n    return {\"Hello\": \"World\"}\\n\\nprint(\"Hello World\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "{'Hello': 'World'}",
+                "success_contains": [
+                  "Hello",
+                  "World"
+                ]
+              },
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from fastapi import FastAPI\\n\\napp = FastAPI()\\n\\n@app.get(\"/items/{item_id}\")\\ndef read_item(item_id: int, q: str | None = None):\\n    return {\"item_id\": item_id, \"q\": q}\\n\\nprint(\"item_id=123, q=test\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "{'item_id': 123, 'q': 'test'}",
+                "success_contains": [
+                  "item_id",
+                  "q"
+                ]
+              }
+            ],
+            "story": "Demonstrate FastAPI route handling with a GET request to root and a path parameter with query string.",
+            "files": {},
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nFunctional demonstration rejected: The code only prints literal or precomputed text after imports, construction or registration. Run a project operation and display its actual result.\nActual observed output:\nHello World\nitem_id=123, q=test",
+          "failure_category": "no functional demonstration",
+          "duration_seconds": 260.4118214579976,
+          "functional_check": {
+            "functional": false,
+            "deterministic_errors": [
+              "The code only prints literal or precomputed text after imports, construction or registration. Run a project operation and display its actual result."
+            ],
+            "evidence_ids": [],
+            "reason": "No supported functional behavior."
+          }
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "{'Hello': 'World'}",
+                "success_contains": [
+                  "Hello",
+                  "World"
+                ],
+                "python": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef read_root():\n    return {\"Hello\": \"World\"}\n\nprint(\"Hello World\")"
+              },
+              {
+                "expected": "{'item_id': 123, 'q': 'test'}",
+                "success_contains": [
+                  "item_id",
+                  "q"
+                ],
+                "python": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: int, q: str | None = None):\n    return {\"item_id\": item_id, \"q\": q}\n\nprint(\"item_id=123, q=test\")"
+              }
+            ],
+            "story": "Demonstrate FastAPI route handling with a GET request to root and a path parameter with query string.",
+            "files": {},
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRepair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Latest observed failure:\nFunctional demonstration rejected: The code only prints literal or precomputed text after imports, construction or registration. Run a project operation and display its actual result.\nActual observed output:\nHello World\nitem_id=123, q=test\n\nEarlier observed failures:\nAttempt 1: Functional demonstration rejected: The code only prints literal or precomputed text after imports, construction or regis",
+          "failure_category": "no functional demonstration",
+          "duration_seconds": 84.37349616699794
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from fastapi import FastAPI\\n\\napp = FastAPI()\\n\\n@app.get(\"/\")\\nasync def read_root():\\n    return {\"Hello\": \"World\"}'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "{'Hello': 'World'}",
+                "success_contains": [
+                  "Hello",
+                  "World"
+                ]
+              }
+            ],
+            "story": "Demonstrate FastAPI route handling by defining a GET route at root that returns a JSON response with 'Hello' and 'World'.",
+            "files": {},
+            "server": null,
+            "port": 0,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nNo visible output\n\nEarlier observed failures:\nAttempt 1: Functional demonstration rejected: The code only prints literal or precomputed text after imports, construction or regis\nAttempt 2: Repair repeated the failed execution; comments, story and",
+          "failure_category": "unclear",
+          "duration_seconds": 206.55003337499875
+        }
+      ],
+      "fingerprint": "2940584974c4c50bbf38122b55dba93f073c66767f5b3eb6692f5e11ef077ed3",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "gradio-app/gradio",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/10efda98f49ab833",
+      "source": "https://github.com/gradio-app/gradio",
+      "sha": "cd7056eac61b508e67ac59e434f41356388e8aa7",
+      "checked_out_sha": "cd7056eac61b508e67ac59e434f41356388e8aa7",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 582.71,
+      "grounding": null,
+      "artifacts": {},
+      "name": "gradio",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nFinal error:\ntput do not repair code. Use the actual source reference and fix the original failure: Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nPython snippet (expressions displayed):\r\nimport gradio as gr\r\n\r\ndef greet(name):\r\n    return \"Hello, \" + name + \"!\"\r\n\r\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\r\nprint(demo.predict(\"world\"))\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 7, in <module>\r\nTypeError: 'NoneType' object is not callable\r\n\n\nEarlier observed failures:\nAttempt 1: Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object i",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import gradio as gr\\n\\ndef greet(name):\\n    return \"Hello, \" + name + \"!\"\\n\\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\\nprint(demo.predict(\"world\"))'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "Hello, world!",
+                "success_contains": [
+                  "Hello",
+                  "world"
+                ]
+              }
+            ],
+            "story": "Demonstrates a basic Gradio interface with a textbox input and text output, showing the prediction result when 'world' is entered.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nPython snippet (expressions displayed):\r\nimport gradio as gr\r\n\r\ndef greet(name):\r\n    return \"Hello, \" + name + \"!\"\r\n\r\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\r\nprint(demo.predict(\"world\"))\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 7, in <module>\r\nTypeError: 'NoneType' object is not callable\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 410.7832425000015
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "Hello, world!",
+                "success_contains": [
+                  "Hello",
+                  "world"
+                ],
+                "python": "import gradio as gr\n\ndef greet(name):\n    return \"Hello, \" + name + \"!\"\n\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\nprint(demo.predict(\"world\"))"
+              }
+            ],
+            "story": "Demonstrates a basic Gradio interface with a textbox input and text output, showing the prediction result when 'world' is entered.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nFinal error:\ntput do not repair code. Use the actual source reference and fix the original failure: Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nPython snippet (expressions displayed):\r\nimport gradio as gr\r\n\r\ndef greet(name):\r\n    return \"Hello, \" + name + \"!\"\r\n\r\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\r\nprint(demo.predict(\"world\"))\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 7, in <module>\r\nTypeError: 'NoneType' object is not callable\r\n\n\nEarlier observed failures:\nAttempt 1: Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object i",
+          "failure_category": "unclear",
+          "duration_seconds": 72.6697184170007
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "Hello, world!",
+                "success_contains": [
+                  "Hello",
+                  "world"
+                ],
+                "python": "import gradio as gr\n\ndef greet(name):\n    return \"Hello, \" + name + \"!\"\n\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\nprint(demo.predict(\"world\"))"
+              }
+            ],
+            "story": "Demonstrates a basic Gradio interface with a textbox input and text output, showing the prediction result when 'world' is entered.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Latest observed failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nEarlier observed failures:\nTypeError: 'NoneType' object i\nFinal error:\n<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object is not callable\nFinal error:\nPython snippet (expressions displayed):\r\nimport gradio as gr\r\n\r\ndef greet(name):\r\n    return \"Hello, \" + name + \"!\"\r\n\r\ndemo = gr.Interface(fn=greet, inputs=\"textbox\", outputs=\"textbox\")\r\nprint(demo.predict(\"world\"))\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 7, in <module>\r\nTypeError: 'NoneType' object is not callable\r\n\n\nEarlier observed failures:\nAttempt 1: Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object i\n\nEarlier observed failures:\nAttempt 1: Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 7, in <module>\nTypeError: 'NoneType' object i\nAttempt 2: Root-cause evidence from captured output:\nFile \"<repo2dem",
+          "failure_category": "unclear",
+          "duration_seconds": 74.8516277910021
+        }
+      ],
+      "fingerprint": "f0829f5f2b916f83f765f6f5b70980ca6db705879fdb44e959dc5b2566b7c030",
       "artifact_success": false,
       "functional_review": null,
       "pipeline_functional_success": false,

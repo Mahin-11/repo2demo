@@ -21,7 +21,7 @@
       14,
       16
     ],
-    "sheet": "/Volumes/Untitled/repo2demo/product/reviews/Textualize__rich.png",
+    "sheet": null,
     "reviewer": "agent review_execution",
     "human_review": false,
     "quality_observations": [
@@ -33,7 +33,9 @@
       "L0001"
     ],
     "has_audio": false,
-    "fixture": false
+    "fixture": false,
+    "historical_review": true,
+    "sheet_retention_note": "Original sheet filename was reused when the new Rich video was decoded. The original verdict and frame times remain bound to the original video hash; no current sheet is represented as the historical image."
   },
   {
     "protocol": "functional-execution-v2",
@@ -85,5 +87,98 @@
       "The basic greeting demonstrates command dispatch only, and all three captions repeat the same line."
     ],
     "fixture": false
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/more-itertools/more-itertools",
+    "sha": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+    "video_sha256": "3cfd926b36812ed120ae62858c838c6cda46e11fe28d1a4d24126952f49df7b0",
+    "frames": [
+      3.4170781249997164,
+      6.220860166999955
+    ],
+    "sheet": "/private/tmp/repo2demo-review-more-itertools__more-itertools-3cfd926b3681.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "fixture": false,
+    "evidence_ids": [
+      "L0001"
+    ],
+    "functional_success": true,
+    "reason": "Decoded frames visibly show more_itertools.chunked processing five input letters with size 2, then the actual materialized result [['a', 'b'], ['c', 'd'], ['e']]. Source and computed output remain readable together. Recorder exits 0 and source provenance is file:///output/repo. Captions exactly cite L0001. This verifies one chunking operation only, not the wider library.",
+    "quality_observations": [
+      "Clear source and computed result, including the shorter final chunk.",
+      "All three captions repeat the same result line."
+    ]
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/pydantic/pydantic",
+    "sha": "fbe42e12864312cf95ffb1592f943d1778306e4d",
+    "video_sha256": "af31c6be838e3982c8238b82fc70a5680ccd6ff6a73adf2546f4f0396ebf1f3b",
+    "frames": [
+      5.396986001000369,
+      8.208359959000518
+    ],
+    "sheet": "/private/tmp/repo2demo-review-pydantic__pydantic-af31c6be838e.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "fixture": false,
+    "evidence_ids": [
+      "L0001",
+      "L0002"
+    ],
+    "functional_success": true,
+    "reason": "Actual decoded frames show a Pydantic User model receiving id='123', a timestamp string, and mixed integer/string/bytes friends, then producing id=123, a datetime value, default name John Doe, and friends=[1, 2, 3]. Input source and computed model output are visible together. Execution exits 0 and the installed distribution originates at file:///output/repo. Captions exactly cite L0001/L0002. This verifies this model-construction/type-conversion example only.",
+    "quality_observations": [
+      "Concrete input-to-output transformation is visible and readable.",
+      "The long model representation is repeated in two captions; the prediction-difference notice is present."
+    ]
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/python-humanize/humanize",
+    "sha": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+    "video_sha256": "fc531094886a1e43793cd34da5bf070db3559d39d3201adc001a8e59dd37b2e0",
+    "frames": [
+      3.4149306659994183,
+      6.221028540999214
+    ],
+    "sheet": "/private/tmp/repo2demo-review-python-humanize__humanize-fc531094886a.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "fixture": false,
+    "evidence_ids": [
+      "L0001"
+    ],
+    "functional_success": true,
+    "reason": "Decoded frames visibly show humanize.intcomma(12345) computing and printing 12,345, with the source and transformed output readable together. Execution exits 0; installation is editable from the cloned source and SOURCE_ORIGIN=file:///output/repo is recorded. Captions exactly cite L0001. This verifies one comma-formatting operation only.",
+    "quality_observations": [
+      "Concise input and computed output remain visible together.",
+      "All three captions repeat the same single result; a prediction-difference notice is shown."
+    ]
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/un33k/python-slugify",
+    "sha": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+    "video_sha256": "94589e4be641fef9ef98cde46c429fcb4439bc5bcc3c7cf375adf14f16ea47ac",
+    "frames": [
+      3.4837377920004657,
+      6.291669167001601
+    ],
+    "sheet": "/private/tmp/repo2demo-review-un33k__python-slugify-94589e4be641.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "fixture": false,
+    "evidence_ids": [
+      "L0001"
+    ],
+    "functional_success": true,
+    "reason": "Decoded frames visibly show slugify transforming the accented French input C'est d\u00e9j\u00e0 l'\u00e9t\u00e9. into c-est-deja-l-ete. Source and computed result remain readable together, execution exits 0, and editable installation plus SOURCE_ORIGIN=file:///output/repo establish the cloned source. Captions exactly cite L0001. This verifies this single transliteration and slug-generation operation only.",
+    "quality_observations": [
+      "Accented input and normalized computed slug are visible together.",
+      "All three captions repeat the same result line."
+    ]
   }
 ]
