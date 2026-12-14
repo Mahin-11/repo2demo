@@ -14,11 +14,12 @@ import sys
 import tarfile
 import tempfile
 import time
-import uuid
 import tomllib
+import uuid
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .api_outline import api_outline
 from .security import DATA, check_disk, host, scrub
 
 MANIFESTS = {
@@ -161,12 +162,17 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         "documents": docs,
         "entry_points": find_entry_points(root, files),
     }
-    context["entry_code"] = {
-        name: scrub((root / name).read_text(errors="replace")[:2200])
-        for name in [name for name in context["entry_points"] if name.endswith(".py")][
-            :2
-        ]
-    }
+    context["api_outline"] = api_outline(root, files, context["entry_points"])
+    context["entry_code"] = (
+        {
+            name: scrub((root / name).read_text(errors="replace")[:2200])
+            for name in [
+                name for name in context["entry_points"] if name.endswith(".py")
+            ][:2]
+        }
+        if not context["api_outline"]
+        else {}
+    )
     examples = [
         path
         for path in paths

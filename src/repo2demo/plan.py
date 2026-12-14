@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import doctest
 import re
+import textwrap
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -40,19 +42,115 @@ class PlanError(ValueError):
 
 
 def readme_evidence(text: str) -> str:
-    fences = re.findall(r"```([^\n]*)\n(.*?)```", text, re.DOTALL)
-    fences.sort(
-        key=lambda item: (
-            item[0].strip().lower() not in {"python", "py", "pycon"},
-            item[0].strip().lower() in {"mermaid", "json", "yaml", "toml"},
+    blocks, spans = [], []
+    parser = doctest.DocTestParser()
+
+    def add(language, body, position):
+        language = language.strip().lower()
+        prompts = re.search(r"(?m)^\s*>>>", body)
+        if prompts and language not in {"bash", "sh", "shell", "zsh"}:
+            try:
+                body = "\n".join(
+                    example.source.rstrip()
+                    for example in parser.get_examples(textwrap.dedent(body))
+                )
+            except ValueError:
+                return  # Malformed doctests must not expose their expected output.
+        if not body.strip():
+            return
+        python = (
+            language in {"python", "python3", "py", "pycon"}
+            or prompts
+            or re.match(r"\s*(?:import |from |def |class |@)", body)
         )
-    )
-    blocks = [body for _, body in fences]
-    head = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", text)[:450]
+        rank = (
+            0
+            if python
+            else 2
+            if language in {"bash", "sh", "shell", "zsh", "console"}
+            else 3
+            if language in {"mermaid", "json", "yaml", "toml"}
+            else 1
+        )
+        blocks.append((rank, position, body))
+
+    for match in re.finditer(r"```([^\n]*)\n(.*?)```", text, re.DOTALL):
+        add(match.group(1), match.group(2), match.start())
+        spans.append((match.start(), match.end()))
+
+    lines = text.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+    index = 0
+    while index < len(lines):
+        directive = re.match(
+            r"^(\s*)\.\.\s+code(?:-block)?::\s*([^\n]*)\n?$", lines[index]
+        )
+        if not directive:
+            index += 1
+            continue
+        indentation = len(directive.group(1).expandtabs())
+        start, cursor = index, index + 1
+        while cursor < len(lines) and (
+            not lines[cursor].strip()
+            or (
+                len(lines[cursor]) - len(lines[cursor].lstrip()) > indentation
+                and lines[cursor].lstrip().startswith(":")
+            )
+        ):
+            cursor += 1
+        beginning = cursor
+        while cursor < len(lines):
+            if (
+                lines[cursor].strip()
+                and len(lines[cursor].expandtabs())
+                - len(lines[cursor].expandtabs().lstrip())
+                <= indentation
+            ):
+                break
+            cursor += 1
+        add(
+            directive.group(2),
+            textwrap.dedent("".join(lines[beginning:cursor])),
+            offsets[start],
+        )
+        spans.append((offsets[start], offsets[cursor]))
+        index = max(index + 1, cursor)
+
+    # Blank structured code regions before parsing bare doctests, avoiding
+    # duplicate examples and Markdown fence markers becoming expected output.
+    masked = list(text)
+    for start, end in spans:
+        masked[start:end] = ["\n" if char == "\n" else " " for char in text[start:end]]
+    prose = "".join(masked)
+    try:
+        loose = parser.get_examples(prose)
+    except ValueError:
+        loose = []
+        prompt = re.search(r"(?m)^\s*>>>", prose)
+        if prompt:
+            prose = prose[: prompt.start()]
+    if loose:
+        add(
+            "python",
+            "\n".join(example.source.rstrip() for example in loose),
+            offsets[loose[0].lineno],
+        )
+        kept = prose.splitlines(keepends=True)
+        for example in loose:
+            count = len(example.source.splitlines()) + len(example.want.splitlines())
+            for row in range(example.lineno, min(example.lineno + count, len(kept))):
+                kept[row] = "\n"
+        prose = "".join(kept)
+    head = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", prose)
+    head = re.sub(r"(?m)^[ \t]+$", "", head)
+    head = re.sub(r"\n{3,}", "\n\n", head)[:450]
+    blocks.sort(key=lambda item: (item[0], item[1]))
     return (
         head
         + "\nRepository code examples:\n"
-        + "\n\n".join(block[:1000] for block in blocks[:3])
+        + "\n\n".join(body[:1000] for _, _, body in blocks[:3])
     )
 
 
@@ -83,11 +181,14 @@ def make_plan(
             len(key),
         ),
     )
+    outline = context.get("api_outline", "")[:1800]
+    if outline:
+        compact["api_outline"] = outline
     entry_code = context.get("entry_code", {})
-    if context.get("test_examples") or context.get("source_examples"):
+    if outline or context.get("test_examples") or context.get("source_examples"):
         entry_code = {}
     test_examples = context.get("test_examples", {})
-    budget = 2600 if test_examples else 3600 if entry_code else 5200
+    budget = 2600 if outline or test_examples else 3600 if entry_code else 5200
     docs = {}
     for key in keys:
         limit = 2800 if Path(key).name.lower().startswith("readme") else 1800
@@ -141,7 +242,7 @@ def make_plan(
         "format": FORMAT,
         "project_types": ["CLI", "Python library", "web app", "notebook-ish", "other"],
         "task": (
-            "Return ONLY the JSON demo plan now. Execution is NON-INTERACTIVE with stdin closed; supply all inputs as arguments, files or documented testing API input. Demos are OFFLINE: never request external domains. HTTP client library/CLI examples must use the provided http://127.0.0.1:8765/example input fixture; web apps use their own localhost server. Adapt README inputs to these limits. Use small explicit inputs, never locals/globals/environment dumps. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders."
+            "Return ONLY the JSON demo plan now. Execution is NON-INTERACTIVE with stdin closed; supply all inputs as arguments, files or documented testing API input. Demos are OFFLINE: never request external domains. HTTP client library/CLI examples must use the provided http://127.0.0.1:8765/example input fixture; web apps use their own localhost server. Adapt README inputs to these limits. Use small explicit inputs, never locals/globals/environment dumps. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders. Long-running web servers belong ONLY in server with project_type='web app' and 2-3 actual DOM interactions. Never start servers or TUI event loops in demos. Library/framework tests must call an actual request or operation and print its returned value or response; never print literal startup messages or simulated results."
             + (
                 " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax or quoting failed, replace command with python source using real newlines; omit command entirely. If installation failed, correct the dependency or local path rather than repeating it."
                 if previous is not None
