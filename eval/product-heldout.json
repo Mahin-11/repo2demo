@@ -1,0 +1,55 @@
+{
+  "cohort": "product-hardening-v2",
+  "selected_date": "2026-12-13",
+  "scope": "Python CLI, library and small web repositories. Previous20 are now regression inputs; original heldout performance remains historical.",
+  "policy": "Fresh five source snapshots must not be read or run for tuning. Freeze implementation before first execution. Do not replace failed cases or tune after results.",
+  "repos": [
+    {
+      "name": "pallets/itsdangerous",
+      "url": "https://github.com/pallets/itsdangerous",
+      "sha": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "license": "BSD-3-Clause",
+      "stars_at_selection": 3148,
+      "split": "held-out",
+      "source_read_for_tuning": false
+    },
+    {
+      "name": "mahmoud/boltons",
+      "url": "https://github.com/mahmoud/boltons",
+      "sha": "d31d821d56c8f7756af9c30a864077f2e5855321",
+      "license": "BSD-3-Clause",
+      "stars_at_selection": 6957,
+      "split": "held-out",
+      "source_read_for_tuning": false,
+      "license_verification": "Pinned LICENSE text, not source, inspected before evaluation"
+    },
+    {
+      "name": "pygments/pygments",
+      "url": "https://github.com/pygments/pygments",
+      "sha": "156d85fdd18d34427fe893527e71da91dcfb0eb5",
+      "license": "BSD-2-Clause",
+      "stars_at_selection": 2229,
+      "split": "held-out",
+      "source_read_for_tuning": false
+    },
+    {
+      "name": "miguelgrinberg/microdot",
+      "url": "https://github.com/miguelgrinberg/microdot",
+      "sha": "1a8130b8808f13d6f3e10fed1ad7bbed0ce237f1",
+      "license": "MIT",
+      "stars_at_selection": 2161,
+      "split": "held-out",
+      "source_read_for_tuning": false
+    },
+    {
+      "name": "google/python-fire",
+      "url": "https://github.com/google/python-fire",
+      "sha": "716bbc23d7eca949fdb682172283c8d18f742cb6",
+      "license": "Apache-2.0",
+      "stars_at_selection": 28241,
+      "split": "held-out",
+      "source_read_for_tuning": false,
+      "license_verification": "Pinned LICENSE text, not source, inspected before evaluation"
+    }
+  ]
+}
