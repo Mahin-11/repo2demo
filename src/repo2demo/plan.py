@@ -59,10 +59,20 @@ def make_plan(
     llm: LLM, context: dict, previous: dict | None = None, error: str = ""
 ) -> Plan:
     compact = {key: context[key] for key in ("source", "sha", "name", "entry_points")}
-    useful = [
-        f for f in context["files"] if not f.startswith((".github/", "docs/", "tests/"))
+    entries = [
+        name
+        for name in context["entry_points"]
+        if not any(part in {"test", "tests", "profiling"} for part in Path(name).parts)
     ]
-    compact["files"] = useful[:35]
+    if any(name.endswith(".py") for name in entries):
+        entries = [name for name in entries if not name.endswith(".ipynb")]
+    compact["entry_points"] = entries[:6]
+    useful = [
+        f
+        for f in context["files"]
+        if not f.startswith((".", "docs/", "tests/", "test/", "profiling/"))
+    ]
+    compact["files"] = useful[:25]
     documents = context["documents"]
     keys = sorted(
         documents,
@@ -73,6 +83,8 @@ def make_plan(
         ),
     )
     entry_code = context.get("entry_code", {})
+    if context.get("test_examples") or context.get("source_examples"):
+        entry_code = {}
     test_examples = context.get("test_examples", {})
     budget = 2600 if test_examples else 3600 if entry_code else 5200
     docs = {}

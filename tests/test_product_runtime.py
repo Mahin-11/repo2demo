@@ -45,12 +45,7 @@ def test_caption_repair_removes_rejected_candidates_and_keeps_real_pass_rate():
             if kind == "narrate":
                 self.payloads.append([row["id"] for row in payload["evidence"]])
                 line = payload["evidence"][-1]
-                cap = {
-                    "text": line["text"],
-                    "quote": line["text"],
-                    "line_ids": [line["id"]],
-                }
-                return {"title": "example", "outro": "source", "captions": [cap] * 3}
+                return {"line_ids": [line["id"]] * 3}
             valid = payload["captions"][0]["line_ids"] == ["L1"]
             return {
                 "supported": [valid] * 3,

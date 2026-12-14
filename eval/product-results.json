@@ -5,19 +5,21 @@
     "tuning": {
       "label": "Regression (previously observed)",
       "selected": 20,
-      "completed": 0,
+      "completed": 2,
       "artifact_successes": 0,
       "awaiting_review": 0,
       "successes": 0,
-      "success_rate": null,
+      "success_rate": 0.0,
       "final": false,
-      "failures": {},
+      "failures": {
+        "timeout": 2
+      },
       "caption_grounding": {
         "proposed": 0,
         "supported": 0,
         "pass_rate": null
       },
-      "pipeline_functional_successes": 0
+      "pipeline_functional_successes": 1
     },
     "held-out": {
       "label": "Fresh held-out",
@@ -37,7 +39,394 @@
       "pipeline_functional_successes": 0
     }
   },
-  "records": [],
+  "records": [
+    {
+      "repo": "psf/black",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/1649b49ab133c34a",
+      "source": "https://github.com/psf/black",
+      "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+      "checked_out_sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+      "success": false,
+      "attempts": 2,
+      "failure_category": "timeout",
+      "duration_seconds": 676.675,
+      "grounding": null,
+      "artifacts": {},
+      "name": "black",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "local inference hard wall-clock timeout",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "functional",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -m black --line-length 88 tests/data/jupyter/non_python_notebook.ipynb",
+                "expected": "Formatted Python code output",
+                "success_contains": [
+                  "\\n\\n    def example():",
+                  "line-length = 88"
+                ]
+              }
+            ],
+            "story": "Demonstrate Black's ability to format a Python notebook with a specified line length.",
+            "files": {
+              "tests/data/jupyter/non_python_notebook.ipynb": "# This is a non-Python notebook for testing Black's handling of non-Python files."
+            },
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "hard wall-clock timeout\nActual observed output:\nSkipping .ipynb files as Jupyter dependencies are not installed.\nYou can fix this by running ``pip install \"black[jupyter]\"``\nNo Python files are present to be formatted. Nothing to do 😴",
+          "failure_category": "no functional demonstration",
+          "duration_seconds": 631.5289677920009
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "success": false,
+          "error": "local inference hard wall-clock timeout",
+          "failure_category": "timeout",
+          "duration_seconds": 0.2020468749997235
+        }
+      ],
+      "fingerprint": "e1cdd704543a00ec2025ea44043560c379ebd5a7fa7ac7594e94b183f5b5880f",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "Textualize/rich",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/e88a4a39c794221d",
+      "source": "https://github.com/Textualize/rich",
+      "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "checked_out_sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "success": false,
+      "attempts": 1,
+      "failure_category": "timeout",
+      "duration_seconds": 600.551,
+      "grounding": null,
+      "artifacts": {},
+      "name": "rich",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "functional_check": {
+        "functional": true,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "reason": "The output directly shows the Rich library rendering formatted text with bold and magenta styling, demonstrating the actual execution of a Rich print statement and its styled output, which is a core functionality of the project.",
+        "deterministic_errors": [],
+        "reviewer": "separate local-model skeptic; not an independent human"
+      },
+      "error": "hard wall-clock timeout",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "Hello, [bold magenta]World[/bold magenta]!",
+                "success_contains": [
+                  "Hello",
+                  "bold",
+                  "magenta"
+                ]
+              }
+            ],
+            "story": "Demonstrate rich text formatting with bold and magenta color in the terminal using the rich library's print function.",
+            "files": {
+              "padding.py": "from rich import print\nfrom rich.padding import Padding\n\ntest = Padding(\"Hello\", (2, 4), style=\"on blue\", expand=False)\nprint(test)"
+            },
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 487.7204886669988
+        }
+      ],
+      "fingerprint": "0a9e48324080a2f64af7e6b9f9f5bd6b4b4aa0df4ae972cca5f8f8f83e698f1f",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": true,
+      "manual_review_pending": false
+    }
+  ],
   "excluded_records": [],
   "heldout_freeze": null
 }

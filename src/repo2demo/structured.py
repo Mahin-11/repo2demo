@@ -93,38 +93,24 @@ def generation_schema(kind: str, payload: dict) -> dict:
             "additionalProperties": False,
         }
     if kind == "narrate":
-        choices = []
-        for line in payload["evidence"]:
-            quote = line["text"][:180]
-            if not any(char.isalnum() for char in quote):
-                continue
-            choices.append(
-                {
-                    "type": "object",
-                    "properties": {
-                        "text": {"const": quote},
-                        "line_ids": {"const": [line["id"]]},
-                        "quote": {"const": quote},
-                    },
-                    "required": ["text", "line_ids", "quote"],
-                    "additionalProperties": False,
-                }
-            )
+        choices = [
+            line["id"]
+            for line in payload["evidence"]
+            if any(char.isalnum() for char in line["text"][:180])
+        ]
         if not choices:
             raise ValueError("caption grounding rejected: no informative output")
         return {
             "type": "object",
             "properties": {
-                "title": {"const": payload["name"]},
-                "captions": {
+                "line_ids": {
                     "type": "array",
                     "minItems": 3,
                     "maxItems": 6,
-                    "items": {"anyOf": choices},
+                    "items": {"type": "string", "enum": choices},
                 },
-                "outro": {"const": payload["source"]},
             },
-            "required": ["title", "captions", "outro"],
+            "required": ["line_ids"],
             "additionalProperties": False,
         }
     raise ValueError("Unknown generation stage")

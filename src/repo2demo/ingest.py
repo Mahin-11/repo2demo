@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
+import math
 import os
 import re
 import shutil
 import stat
 import sys
+import tarfile
+import tempfile
+import time
+import uuid
 import tomllib
 from pathlib import Path
 from urllib.parse import urlparse
@@ -479,11 +485,13 @@ def find_test_examples(root: Path, files: list[str]) -> dict[str, str]:
     return {name: excerpt for _, _, name, excerpt in selected[:2]}
 
 
-def source_files(root: Path):
+def source_files(root: Path, *, deadline: float | None = None):
     """Use tracked source for git projects; ignore local datasets and run caches."""
     if (root / ".git").exists():
         names = host(
-            ["git", "-c", "core.fsmonitor=false", "ls-files", "-z"], cwd=root
+            ["git", "-c", "core.fsmonitor=false", "ls-files", "-z"],
+            cwd=root,
+            timeout=_snapshot_remaining(deadline, 60) if deadline is not None else 60,
         ).split("\0")
         paths = (root / name for name in sorted(names) if name)
     else:
@@ -503,6 +511,8 @@ def source_files(root: Path):
         paths = walk()
     checked_directories: dict[Path, bool] = {}
     for path in paths:
+        if deadline is not None:
+            _snapshot_remaining(deadline)
         rel = path.relative_to(root)
         if any(
             part in EXCLUDED
@@ -561,8 +571,21 @@ def remove_snapshot(path: Path) -> None:
     shutil.rmtree(path, onerror=disappeared)
 
 
-def snapshot(root: Path, destination: Path) -> None:
-    """No symlinks, special files, .env, or git config/credentials enter the mount."""
+def snapshot(
+    root: Path,
+    destination: Path,
+    *,
+    use_container: bool = False,
+    deadline: float | None = None,
+) -> None:
+    """Copy filtered source; optional trusted container extraction avoids slow host metadata."""
+    if use_container:
+        if deadline is None:
+            raise ValueError(
+                "Container snapshots require an absolute execution deadline"
+            )
+        _snapshot_via_container(root, destination, deadline)
+        return
     destination.mkdir(parents=True, exist_ok=True)
     created_directories = {destination}
     for path in source_files(root):
@@ -591,3 +614,156 @@ def snapshot(root: Path, destination: Path) -> None:
         for name in names:
             if name.startswith("._"):
                 (Path(directory) / name).unlink()
+
+
+def _snapshot_remaining(deadline: float, cap: float | None = None) -> float:
+    remaining = deadline - time.monotonic()
+    if not math.isfinite(remaining) or remaining <= 0:
+        raise TimeoutError("hard wall-clock timeout during source snapshot")
+    return min(remaining, cap) if cap is not None else remaining
+
+
+SNAPSHOT_EXTRACTOR = r"""
+import json,os,tarfile,sys
+from pathlib import Path,PurePosixPath
+cfg=json.loads(sys.argv[1]);sandbox=Path(cfg['sandbox']);base=sandbox/'repo'
+assert sandbox.is_dir() and not sandbox.is_symlink()
+assert base.is_dir() and not base.is_symlink() and not any(base.iterdir())
+archive_name=cfg['archive_name']
+assert archive_name.startswith('.snapshot-') and '/' not in archive_name and '\\' not in archive_name
+forbidden=set(cfg['excluded'])|{'.aws','.ssh','.npmrc','.pypirc','.DS_Store'}
+seen=set();total=0
+with tarfile.open(sandbox/archive_name,'r:') as archive:
+ for member in archive:
+  relative=PurePosixPath(member.name);parts=relative.parts
+  assert member.isfile() and not relative.is_absolute() and parts and '..' not in parts and member.name==relative.as_posix() and '\\' not in member.name and member.name not in seen
+  assert not any(part in forbidden or part.startswith(('._','.env')) for part in parts)
+  assert member.size<=5_000_000
+  total+=member.size;assert total<=150_000_000;seen.add(member.name)
+  parent=base
+  for part in parts[:-1]:
+   parent=parent/part;assert not parent.is_symlink();parent.mkdir(exist_ok=True)
+  descriptor=os.open(parent/parts[-1],os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0),0o644)
+  copied=0
+  with archive.extractfile(member) as src,os.fdopen(descriptor,'wb') as dst:
+   while True:
+    block=src.read(1024*1024)
+    if not block:break
+    dst.write(block);copied+=len(block)
+  assert copied==member.size
+print(json.dumps({'files':len(seen),'bytes':total}))
+"""
+
+
+def _snapshot_via_container(root: Path, destination: Path, deadline: float) -> None:
+    # Local import prevents an ingest/execute import cycle. Only our fixed image
+    # and stdlib extractor execute here; repository programs are never invoked.
+    from .execute import IMAGE, docker_args, prepare_sandbox_access
+
+    _snapshot_remaining(deadline)
+    check_disk()
+    folder = destination.parent
+    if destination.name != "repo" or folder.is_symlink() or destination.is_symlink():
+        raise ValueError("Container snapshots require a fresh sandbox/repo directory")
+    destination.mkdir(parents=True, exist_ok=True)
+    if any(destination.iterdir()):
+        raise ValueError("Container snapshots cannot overwrite an existing repository")
+    if any(
+        path.name != "repo"
+        and not path.name.startswith("._")
+        and path.name != ".DS_Store"
+        for path in folder.iterdir()
+    ):
+        raise ValueError(
+            "Container snapshot output must be a fresh per-attempt sandbox"
+        )
+    try:
+        image = host(
+            ["docker", "image", "inspect", "--format", "{{.Id}}", IMAGE],
+            timeout=_snapshot_remaining(deadline, 15),
+        )
+    except RuntimeError as exc:
+        raise RuntimeError(
+            "infrastructure: snapshot runtime is missing; run repo2demo setup"
+        ) from exc
+    descriptor, name = tempfile.mkstemp(prefix=".snapshot-", suffix=".tar", dir=folder)
+    archive = Path(name)
+    count = total = 0
+    try:
+        with (
+            os.fdopen(descriptor, "wb") as sink,
+            tarfile.open(fileobj=sink, mode="w", format=tarfile.PAX_FORMAT) as packed,
+        ):
+            for path in source_files(root, deadline=deadline):
+                rel = path.relative_to(root)
+                if any(
+                    part in EXCLUDED
+                    or part.startswith(".env")
+                    or part in {".aws", ".ssh", ".npmrc", ".pypirc"}
+                    for part in rel.parts
+                ):
+                    continue
+                handle = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+                with os.fdopen(handle, "rb") as stream:
+                    metadata = os.fstat(stream.fileno())
+                    if (
+                        not stat.S_ISREG(metadata.st_mode)
+                        or metadata.st_size > 5_000_000
+                    ):
+                        raise ValueError("Source changed while creating its snapshot")
+                    total += metadata.st_size
+                    if total > 150_000_000:
+                        raise ValueError(
+                            "Repository snapshot exceeds 150 MB source limit"
+                        )
+                    member = tarfile.TarInfo(rel.as_posix())
+                    member.size = metadata.st_size
+                    member.mode = 0o644
+                    member.mtime = 0
+                    packed.addfile(member, stream)
+                    count += 1
+                if count % 64 == 0:
+                    check_disk()
+        _snapshot_remaining(deadline)
+        prepare_sandbox_access(folder)
+        container = "repo2demo-snapshot-" + uuid.uuid4().hex[:12]
+        args = docker_args(container, folder, False, image=image)
+        args.insert(2, "--pull=never")
+        payload = json.dumps(
+            {
+                "sandbox": "/output",
+                "archive_name": archive.name,
+                "excluded": sorted(EXCLUDED),
+            }
+        )
+        try:
+            raw = host(
+                args + ["-I", "-c", SNAPSHOT_EXTRACTOR, payload],
+                timeout=_snapshot_remaining(deadline),
+            )
+            extracted = json.loads(raw)
+            if extracted != {"files": count, "bytes": total}:
+                raise ValueError(
+                    "Source archive extraction did not preserve its complete contents"
+                )
+        finally:
+            try:
+                host(
+                    ["docker", "rm", "-f", container],
+                    timeout=min(15, max(1, deadline - time.monotonic())),
+                )
+            except (RuntimeError, OSError):
+                pass
+    finally:
+        archive.unlink(missing_ok=True)
+    if sys.platform == "darwin" and Path("/usr/sbin/dot_clean").exists():
+        host(
+            ["/usr/sbin/dot_clean", "-m", str(destination)],
+            timeout=_snapshot_remaining(deadline, 60),
+        )
+    for directory, _, names in os.walk(destination, followlinks=False):
+        _snapshot_remaining(deadline)
+        for name in names:
+            if name.startswith("._"):
+                (Path(directory) / name).unlink(missing_ok=True)
+    check_disk()

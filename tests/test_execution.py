@@ -66,25 +66,26 @@ def test_llm_verifier_cannot_override_false_citations():
     from repo2demo.narrate import GroundingError, narrate
 
     class Backend:
+        def __init__(self):
+            self.verifier_calls = 0
+
         def complete(self, name, payload, max_tokens):
             if name == "verify":
+                self.verifier_calls += 1
                 return {"supported": [True] * 3, "reasons": ["claimed supported"] * 3}
-            return {
-                "title": "repo",
-                "outro": "source",
-                "captions": [
-                    {"text": "invented", "quote": "invented", "line_ids": ["L0001"]}
-                ]
-                * 3,
-            }
+            return {"line_ids": ["L9999"] * 3}
+
+    backend = Backend()
 
     with pytest.raises(GroundingError) as failure:
         narrate(
-            Backend(),
+            backend,
             {"name": "repo", "source": "source"},
             [{"id": "L0001", "text": "actual output", "t": 1, "kind": "output"}],
         )
-    assert failure.value.report["pass_rate"] == 0
+    assert failure.value.report["proposed"] == 0
+    assert failure.value.report["supported"] == 0
+    assert backend.verifier_calls == 0
     assert len(failure.value.report["attempts"]) == 3
 
 

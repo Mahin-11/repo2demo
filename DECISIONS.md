@@ -112,3 +112,13 @@ Large binary wheels exceeded the old 512 MiB installation temporary filesystem. 
 Planning can read at most two small, mock-free, no-argument test excerpts as text evidence of real APIs, without importing or running target code on the host. The planner must demonstrate a real call and observable result; it cannot count pytest assertions, pass-only Python, help/version or fake binary input as a demonstration. Missing mandatory assets receive a separate input-data failure. Causal error excerpts preserve build root causes for the bounded repair loop.
 
 Independent acceptance covers a normal wheel installed outside the checkout, actual Docker pipeline wiring, source provenance, helper staging, sandbox resources, and offline behavior. Fixture tests are excluded from public repository success metrics. Fresh repositories remain untouched until the implementation is frozen.
+
+## Acceptance performance: evidence IDs and source snapshots
+
+The first product regression pass retained two failures: Black selected an unsuitable test notebook and exhausted its budget; Rich executed a real styling call and passed the functional skeptic, then hit the 600-second deadline during caption generation. These failed outcomes remain preserved and do not count as successes.
+
+Planner context now omits test/profiling notebooks as entry points, avoids redundant import-heavy launch-module prefixes when concrete examples are available, and warns against inventing behavior from filenames. Caption inference now selects 3–6 actual evidence IDs; trusted code assembles the same exact quoted captions and source identity before the unchanged separate verifier. This removes redundant autoregressive copying of known JSON strings, without removing functionality or grounding checks.
+
+A controlled comparison on the observed Black clone selected 598 files / 6.53 MB. Host copying took 174.10 seconds on this exFAT drive. A filtered source archive plus trusted non-root Docker extraction took 77.34 seconds, with identical paths and per-file hashes. The optimization changes copying only: no target program runs on the host, and only the per-run output folder enters the container. Fixture/profiling results are excluded from evaluation metrics.
+
+Linux CI initially exposed an invalid job-level runner-context expression, then a simulated-Mac diagnostics test accidentally probing the Linux FFmpeg wheel. Both were corrected. Commit 11cffcf passed both portable and actual Docker integration jobs on GitHub; later implementation changes require a new validation run.

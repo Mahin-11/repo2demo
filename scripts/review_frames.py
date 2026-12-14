@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
@@ -15,12 +16,19 @@ from repo2demo.compose import font
 from repo2demo.pipeline import PROTOCOL
 from repo2demo.security import DATA, dump
 
-out = DATA / "reviews"
-out.mkdir(exist_ok=True)
+parser = argparse.ArgumentParser(
+    description="Decode real benchmark video frames for manual review."
+)
+parser.add_argument("--suite", choices=["product", "baseline"], default="product")
+args = parser.parse_args()
+root = DATA / "product" if args.suite == "product" else DATA
+protocol = PROTOCOL if args.suite == "product" else "observed-execution-v1"
+out = root / "reviews"
+out.mkdir(parents=True, exist_ok=True)
 items = []
-for result_path in sorted((DATA / "benchmark").glob("*/result.json")):
+for result_path in sorted((root / "benchmark").glob("*/result.json")):
     result = json.loads(result_path.read_text())
-    if not result.get("success") or result.get("protocol") != PROTOCOL:
+    if not result.get("success") or result.get("protocol") != protocol:
         continue
     work = Path(result["evidence_dir"])
     execution = json.loads((work / "execution.json").read_text())

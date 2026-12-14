@@ -920,18 +920,7 @@ def test_real_orchestrator_builds_three_decodable_artifacts_and_reuses_cache(
                 }
             if name == "narrate":
                 assert [row["text"] for row in payload["evidence"]] == expected
-                return {
-                    "title": payload["name"],
-                    "outro": payload["source"],
-                    "captions": [
-                        {
-                            "text": row["text"],
-                            "quote": row["text"],
-                            "line_ids": [row["id"]],
-                        }
-                        for row in payload["evidence"]
-                    ],
-                }
+                return {"line_ids": [row["id"] for row in payload["evidence"]]}
             if name == "verify":
                 observed = {row["id"]: row["text"] for row in payload["evidence"]}
                 supported = [

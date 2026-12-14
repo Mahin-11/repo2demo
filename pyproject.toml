@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repo2demo"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evidence-grounded repository demo videos in a restricted Docker sandbox"
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7", "Pillow>=11,<13", "imageio-ffmpeg>=0.6,<0.7", "pyte>=0.8,<0.9"]

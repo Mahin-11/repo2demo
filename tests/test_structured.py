@@ -13,9 +13,11 @@ def test_narration_constraints_use_only_observed_evidence():
             "evidence": [{"id": "L0001", "text": "actual output"}],
         },
     )
-    item = schema["properties"]["captions"]["items"]["anyOf"][0]
-    assert item["properties"]["text"] == {"const": "actual output"}
-    assert item["properties"]["line_ids"] == {"const": ["L0001"]}
+    assert set(schema["properties"]) == {"line_ids"}
+    selection = schema["properties"]["line_ids"]
+    assert selection["items"] == {"type": "string", "enum": ["L0001"]}
+    assert selection["minItems"] == 3 and selection["maxItems"] == 6
+    assert schema["additionalProperties"] is False
 
 
 def test_rejected_candidate_is_available_for_repair():

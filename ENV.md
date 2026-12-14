@@ -40,4 +40,8 @@ Outlines 1.3.3 and outlines_core 0.2.14 constrain local JSON generation. See `en
 
 MLX unused-buffer cache is limited to 64 MiB and cleared between responses. A 7B coding-model trial (revision `019cc73c45c770444708a6dd8690c66243cc5c80`) missed the 300-second inference deadline both before and after runtime isolation; it is retained externally but is not the default or final evaluation model. License: https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/main/LICENSE. The final configuration retains the ungated Qwen3 4B model above.
 
-Final pre-publication implementation validation: 75 pytest cases; explicit standard E/F Ruff rules and formatting checks. The held-out implementation is frozen in eval/heldout-freeze.json. Source/model/runtime provenance is in eval/final-config.json and eval/tuning-run.json.
+Historical v0.1 validation and freeze records are preserved in `eval/baseline-v0.1`. Current product validation uses `functional-execution-v2`, separate regression and fresh held-out manifests, and a new implementation/model/runtime freeze before the first fresh run.
+
+Product sandbox images: `repo2demo-python:0.2` and `repo2demo-tools:0.2`. Installation: 2 CPUs, 3072 MiB memory (no swap expansion), 2 GiB executable Linux tmpfs at `/tmp`. Offline execution: 2 CPUs, 1536 MiB memory, 128 MiB noexec tmpfs at `/tmp`. Host UID/GID mapping remains non-root. Source virtualenv pip shims and editable local installation preserve the pinned source origin. Actual package inventory: `env/product-runtime-versions.json`.
+
+Current portable unit validation: 223 passed; Docker integration is run separately, including real wheel installation outside the checkout and actual sandbox/composition fixtures. Public repository acceptance and dogfood outcomes are recorded separately from test fixtures.

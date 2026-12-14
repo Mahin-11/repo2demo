@@ -39,14 +39,38 @@ def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration, dict
         "name": context["name"],
         "source": context["source"],
         "evidence": candidates,
-        "schema": Narration.model_json_schema(),
+        "task": "Select 3–6 informative evidence line IDs. Quotes are assembled exactly from those lines; return only line_ids.",
     }
     attempts = []
     accepted = 0
     proposed = 0
     for attempt in range(3):
         try:
-            narration = Narration.model_validate(llm.complete("narrate", payload, 1200))
+            selection = llm.complete("narrate", payload, 180)
+            ids = selection.get("line_ids") if isinstance(selection, dict) else None
+            by_id = {line["id"]: line for line in payload["evidence"]}
+            if (
+                not isinstance(selection, dict)
+                or set(selection) != {"line_ids"}
+                or not isinstance(ids, list)
+                or not 3 <= len(ids) <= 6
+                or not all(isinstance(value, str) and value in by_id for value in ids)
+            ):
+                raise ValueError("Caption selection needs 3–6 known evidence line IDs")
+            narration = Narration.model_validate(
+                {
+                    "title": context["name"],
+                    "outro": context["source"],
+                    "captions": [
+                        {
+                            "text": by_id[value]["text"][:180],
+                            "quote": by_id[value]["text"][:180],
+                            "line_ids": [value],
+                        }
+                        for value in ids
+                    ],
+                }
+            )
             proposed += len(narration.captions)
             errors = verify_grounding(
                 narration, lines, context["name"], context["source"]

@@ -188,7 +188,9 @@ def _run(
                     # Replacing only project-owned snapshot; never reuse a failed mutable dependency tree.
                     if folder.exists():
                         remove_snapshot(folder)
-                    snapshot(root, folder / "repo")
+                    snapshot(
+                        root, folder / "repo", use_container=True, deadline=deadline
+                    )
                     stage = "execute"
                     print(
                         f"SANDBOX attempt {attempt}: non-root / 2 CPUs / 1536 MB / offline run",
