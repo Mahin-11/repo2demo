@@ -208,7 +208,7 @@ def _render(
         "",
         "## Current product cohort",
         "",
-        "The original twenty observed repositories are regression inputs. The five fresh held-out repositories were selected separately before this round of tuning; the original held-out cases are no longer fresh tests. Product results require the functional-execution-v2 protocol, a passing in-pipeline functionality check, and a separate manual frame review bound to the source URL, full SHA and MP4 hash. Reviews are by the agent unless explicitly attributed otherwise; they are not independent human annotations.",
+        "Regression rows retain the latest reviewed outcomes across recorded tuning revisions; they are not a frozen single-revision estimate. The original twenty observed repositories are regression inputs. The five fresh held-out repositories were selected separately before this round of tuning; the original held-out cases are no longer fresh tests. Product results require the functional-execution-v2 protocol, a passing in-pipeline functionality check, and a separate manual frame review bound to the source URL, full SHA and MP4 hash. Reviews are by the agent unless explicitly attributed otherwise; they are not independent human annotations.",
         "",
         "| Cohort | Completed / selected | Videos produced | Reviewed successes | Rate (completed) | Awaiting review | Final |",
         "|---|---:|---:|---:|---:|---:|---|",

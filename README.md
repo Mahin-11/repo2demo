@@ -150,6 +150,12 @@ Matching stages are cached; `--force` reruns them. Prior attempts remain retaine
 
 </details>
 
+## Roadmap
+
+- Add Rust and Node runtimes with pinned source installation.
+- Expand fresh tests and independent human video reviews.
+- Improve capture for dynamic browser interfaces.
+
 ## Documentation
 
 | Resource | Details |

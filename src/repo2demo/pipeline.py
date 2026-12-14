@@ -154,6 +154,7 @@ def _run(
         dump(state_path, {"fingerprint": run_id})
         previous_plan = None
         error = ""
+        repair_references, repair_failures = [], []
         execution = None
         plan = None
         deadline = time.monotonic() + timeout
@@ -230,10 +231,29 @@ def _run(
                         str(exc), exc.events if isinstance(exc, SandboxError) else None
                     )
                     category = str(classify(error, stage))
+                    current_error = error
                     if context:
-                        reference = source_api_reference(root, context, error)
-                        if reference:
-                            error = scrub(reference + "\n\nObserved failure:\n" + error)
+                        reference = scrub(
+                            source_api_reference(root, context, current_error)
+                        )[:900]
+                        if reference and reference not in repair_references:
+                            repair_references = (repair_references + [reference])[-2:]
+                    trail = "\n".join(repair_failures[-2:])[:200]
+                    repair_failures.append(f"Attempt {attempt}: {current_error[:120]}")
+                    history = (
+                        "\n\nEarlier observed failures:\n" + trail if trail else ""
+                    ) + (
+                        "\n\nKnown source API references:\n"
+                        + "\n\n".join(repair_references)
+                        if repair_references
+                        else ""
+                    )
+                    label = "Latest observed failure:\n"
+                    error = scrub(
+                        label
+                        + current_error[: 2600 - len(label) - len(history)]
+                        + history
+                    )
                     entry.update(
                         stage=stage,
                         success=False,

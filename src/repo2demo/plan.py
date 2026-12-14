@@ -119,6 +119,8 @@ def make_plan(
         "web": "Chromium and Node18",
         "install_network": True,
         "demo_network": False,
+        "stdin": "closed (DEVNULL); no interactive prompts",
+        "http_input_fixture": "http://127.0.0.1:8765/example",
         "helper_directory": "/output/demo",
     }
     repair_plan = previous
@@ -139,7 +141,7 @@ def make_plan(
         "format": FORMAT,
         "project_types": ["CLI", "Python library", "web app", "notebook-ish", "other"],
         "task": (
-            "Return ONLY the JSON demo plan now. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders."
+            "Return ONLY the JSON demo plan now. Execution is NON-INTERACTIVE with stdin closed; supply all inputs as arguments, files or documented testing API input. Demos are OFFLINE: never request external domains. HTTP client library/CLI examples must use the provided http://127.0.0.1:8765/example input fixture; web apps use their own localhost server. Adapt README inputs to these limits. Use small explicit inputs, never locals/globals/environment dumps. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders."
             + (
                 " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax or quoting failed, replace command with python source using real newlines; omit command entirely. If installation failed, correct the dependency or local path rather than repeating it."
                 if previous is not None

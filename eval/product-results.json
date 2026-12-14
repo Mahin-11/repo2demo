@@ -5,21 +5,21 @@
     "tuning": {
       "label": "Regression (previously observed)",
       "selected": 20,
-      "completed": 2,
-      "artifact_successes": 1,
+      "completed": 7,
+      "artifact_successes": 2,
       "awaiting_review": 0,
-      "successes": 1,
-      "success_rate": 0.5,
+      "successes": 2,
+      "success_rate": 0.2857142857142857,
       "final": false,
       "failures": {
-        "unclear": 1
+        "unclear": 5
       },
       "caption_grounding": {
-        "proposed": 3,
-        "supported": 3,
+        "proposed": 6,
+        "supported": 6,
         "pass_rate": 1.0
       },
-      "pipeline_functional_successes": 1
+      "pipeline_functional_successes": 2
     },
     "held-out": {
       "label": "Fresh held-out",
@@ -52,7 +52,7 @@
       "success": false,
       "attempts": 3,
       "failure_category": "unclear",
-      "duration_seconds": 330.089,
+      "duration_seconds": 369.578,
       "grounding": null,
       "artifacts": {},
       "name": "black",
@@ -179,7 +179,7 @@
         "keep_model_warm": true,
         "local_decoding": "Outlines JSON schema"
       },
-      "error": "$ python -c 'import ast,sys\r\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\r\n_r2d_source='\"'\"'from black import format_str\\n\\n# Correctly format a simple Python string with line_length=88\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\r\n_r2d_tree=ast.parse(_r2d_source)\r\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+      "error": "Python snippet (expressions displayed):\r\nfrom black import format_str\r\n\r\n# Example: Format a simple Python string using the correct parameter name\r\nformatted = format_str('print(\"Hello, World!\")', line_length=88)\r\nprint(formatted)\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
       "attempt_log": [
         {
           "attempt": 1,
@@ -199,7 +199,7 @@
                 ]
               }
             ],
-            "story": "Demonstrate the core formatting functionality of Black by formatting a simple Python string with configurable line length.",
+            "story": "Demonstrate the core formatting functionality of Black by formatting a simple Python string with specified line length.",
             "files": {},
             "server": null,
             "port": 8000,
@@ -211,9 +211,9 @@
             "dockerfile": null
           },
           "success": false,
-          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "error": "Actual source definitions for the observed format_str argument error (read as data, never executed):\n\nsrc/black/__init__.py:1420\nfrom collections.abc import Collection\nfrom black.mode import Mode as Mode\ndef format_str(src_contents: str, *, mode: Mode, lines: Collection[tuple[int, int]]=()) -> str:\nDocstring: Reformat a string and return new contents. `mode` determines formatting options, such as how many characters per line are allowed. Example: >>> import black >>> print(black.format_str(\"def f(arg:str='')->None:...\", mode=black.Mode())) def f\n\nObserved failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\nPython snippet (expressions displayed):\r\nfrom black import format_str\r\n\r\n# Example: Format a simple Python string\r\nformatted = format_str('print(\\\"Hello, World!\\\")', line_length=88)\r\nprint(formatted)\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
           "failure_category": "unclear",
-          "duration_seconds": 158.52112137499898
+          "duration_seconds": 129.36919529099941
         },
         {
           "attempt": 2,
@@ -226,14 +226,14 @@
             "demos": [
               {
                 "python": null,
-                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Corrected example: Format a simple Python string with valid line_length\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Example: Format a simple Python string using the correct parameter name\\nformatted = format_str(\\'\"'\"'print(\"Hello, World!\")\\'\"'\"', mode=black.Mode(line_length=88))\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
                 "expected": "observable behavior",
                 "success_contains": [
-                  "print('print(\\\"Hello, World!\\\")')'"
+                  "formatted code"
                 ]
               }
             ],
-            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `format_str` function with a specified line length.",
+            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `mode` parameter with specified line length.",
             "files": {},
             "server": null,
             "port": 8000,
@@ -245,9 +245,9 @@
             "dockerfile": null
           },
           "success": false,
-          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nNameError: name 'black' is not defined\nFinal error:\nPython snippet (expressions displayed):\r\nfrom black import format_str\r\n\r\n# Example: Format a simple Python string using the correct parameter name\r\nformatted = format_str('print(\"Hello, World!\")', mode=black.Mode(line_length=88))\r\nprint(formatted)\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nNameError: name 'black' is not defined\r\n",
           "failure_category": "unclear",
-          "duration_seconds": 83.68136187500022
+          "duration_seconds": 93.90449520899892
         },
         {
           "attempt": 3,
@@ -260,14 +260,32 @@
             "demos": [
               {
                 "python": null,
-                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Correctly format a simple Python string with line_length=88\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Example: Format a simple Python string using the correct parameter name\\nformatted = format_str(\\'\"'\"'print(\"Hello, World!\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
                 "expected": "observable behavior",
                 "success_contains": [
-                  "print('print(\\\"Hello, World!\\\")')'"
+                  "print('print(\"Hello, World!\")')'",
+                  "story”: ",
+                  "files”: {}, "
+                ]
+              },
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Example: Format a simple Python string using the correct parameter name\\nformatted = format_str(\\'\"'\"'print(\"Hello, World!\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "print('print(\"Hello, World!\")')"
+                ]
+              },
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Example: Format a simple Python string using the correct parameter name\\nformatted = format_str(\\'\"'\"'print(\"Hello, World!\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "print('print(\"Hello, World!\")')"
                 ]
               }
             ],
-            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `format_str` function with a specified line length.",
+            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `line_length` parameter.",
             "files": {},
             "server": null,
             "port": 8000,
@@ -279,12 +297,12 @@
             "dockerfile": null
           },
           "success": false,
-          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "error": "Actual source definitions for the observed format_str argument error (read as data, never executed):\n\nsrc/black/__init__.py:1420\nfrom collections.abc import Collection\nfrom black.mode import Mode as Mode\ndef format_str(src_contents: str, *, mode: Mode, lines: Collection[tuple[int, int]]=()) -> str:\nDocstring: Reformat a string and return new contents. `mode` determines formatting options, such as how many characters per line are allowed. Example: >>> import black >>> print(black.format_str(\"def f(arg:str='')->None:...\", mode=black.Mode())) def f\n\nObserved failure:\nRoot-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\nPython snippet (expressions displayed):\r\nfrom black import format_str\r\n\r\n# Example: Format a simple Python string using the correct parameter name\r\nformatted = format_str('print(\"Hello, World!\")', line_length=88)\r\nprint(formatted)\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
           "failure_category": "unclear",
-          "duration_seconds": 82.18342658300026
+          "duration_seconds": 143.63358841599984
         }
       ],
-      "fingerprint": "3d1480b3d9e6d42a61737bf38e72a39d484b985024bd0c08364353c0e4e5e671",
+      "fingerprint": "51ecb6dde03859d565d9f0e55027e3aef3d87e67fb152a25df2d9427f4011b0a",
       "artifact_success": false,
       "functional_review": null,
       "pipeline_functional_success": false,
@@ -302,7 +320,7 @@
       "success": true,
       "attempts": 1,
       "failure_category": null,
-      "duration_seconds": 147.274,
+      "duration_seconds": 231.05,
       "grounding": {
         "attempts": [
           {
@@ -315,32 +333,32 @@
                 true
               ],
               "reasons": [
-                "Exact text and quote match the output line",
-                "Exact text and quote match the output line",
-                "Exact text and quote match the output line"
+                "Exact text and quote appear contiguously in L0149 output.",
+                "Exact text and quote appear contiguously in L0155 output.",
+                "Exact text and quote appear contiguously in L0158 output."
               ]
             },
             "captions": [
               {
-                "text": "Hello, World!",
+                "text": "        'UnicodeError': <class 'UnicodeError'>,",
                 "line_ids": [
-                  "L0001"
+                  "L0149"
                 ],
-                "quote": "Hello, World!"
+                "quote": "        'UnicodeError': <class 'UnicodeError'>,"
               },
               {
-                "text": "Hello, World!",
+                "text": "        'UnicodeDecodeError': <class 'UnicodeDecodeError'>,",
                 "line_ids": [
-                  "L0001"
+                  "L0155"
                 ],
-                "quote": "Hello, World!"
+                "quote": "        'UnicodeDecodeError': <class 'UnicodeDecodeError'>,"
               },
               {
-                "text": "Hello, World!",
+                "text": "        'ExceptionGroup': <class 'ExceptionGroup'>,",
                 "line_ids": [
-                  "L0001"
+                  "L0158"
                 ],
-                "quote": "Hello, World!"
+                "quote": "        'ExceptionGroup': <class 'ExceptionGroup'>,"
               }
             ]
           }
@@ -490,13 +508,15 @@
       "functional_check": {
         "functional": true,
         "evidence_ids": [
-          "L0001"
+          "L0001",
+          "L0003",
+          "L0004"
         ],
-        "reason": "The output 'Hello, World!' includes rich text formatting (bold magenta) as rendered by the Rich library, demonstrating actual project functionality through styled printing.",
+        "reason": "The output shows a formatted string with rich text styling (bold magenta) and a vampire emoji, demonstrating the actual execution of Rich's formatting and rendering capabilities, which is a core project functionality beyond simple print.",
         "deterministic_errors": [],
         "reviewer": "separate local-model skeptic; not an independent human"
       },
-      "video_sha256": "4a43c6eb651d68880a69f322ab6d5ce4f4aea73d30835acf57b89404f046d4f7",
+      "video_sha256": "338e7a31a8e79ba4ae552e04a61a365c14214a933c2743066155095e3e359d8c",
       "expected_checks": {
         "all_matched": false,
         "checks": [
@@ -505,7 +525,8 @@
             "predicted": [
               "Hello",
               "bold",
-              "magenta"
+              "magenta",
+              "World"
             ],
             "missing": [
               "bold",
@@ -524,19 +545,19 @@
       "source_provenance": [
         {
           "kind": "command",
-          "t": 5.707999662263319e-06,
+          "t": 5.249999958323315e-06,
           "index": 0,
           "data": "$ python -I -c 'from pathlib import Path\r\nfrom urllib.parse import urlparse, unquote\r\nimport importlib.metadata as metadata\r\nimport json\r\nroot = Path('\"'\"'/output/repo'\"'\"')\r\norigins = []\r\nfor distribution in metadata.distributions():\r\n    try:\r\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\r\n        if direct:\r\n            parsed = urlparse(direct)\r\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\r\n                continue\r\n            location = Path(unquote(parsed.path)).resolve()\r\n        else:\r\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\r\n        if location.is_relative_to(root):\r\n            origins.append(location.as_uri())\r\n    except (ValueError, TypeError, OSError):\r\n        continue\r\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\r\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\r\n'\r\n"
         },
         {
           "kind": "output",
-          "t": 0.26912224999978207,
+          "t": 0.17263287500009028,
           "index": 0,
           "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
         },
         {
           "kind": "exit",
-          "t": 0.2760444999998981,
+          "t": 0.178551250000055,
           "index": 0,
           "code": 0,
           "data": ""
@@ -550,16 +571,17 @@
         "demos": [
           {
             "python": null,
-            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
-            "expected": "Hello, [bold magenta]World[/bold magenta]!",
+            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\n\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\", \":vampire:\", locals())'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+            "expected": "Hello, [bold magenta]World[/bold magenta]! :vampire: {'a': 1, 'b': 2}",
             "success_contains": [
               "Hello",
               "bold",
-              "magenta"
+              "magenta",
+              "World"
             ]
           }
         ],
-        "story": "Demonstrate rich text formatting with bold and magenta color in terminal output.",
+        "story": "Demonstrate rich text formatting with bold and magenta styling in terminal output.",
         "files": {},
         "server": null,
         "port": 8000,
@@ -582,16 +604,17 @@
             "demos": [
               {
                 "python": null,
-                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
-                "expected": "Hello, [bold magenta]World[/bold magenta]!",
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\n\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\", \":vampire:\", locals())'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "Hello, [bold magenta]World[/bold magenta]! :vampire: {'a': 1, 'b': 2}",
                 "success_contains": [
                   "Hello",
                   "bold",
-                  "magenta"
+                  "magenta",
+                  "World"
                 ]
               }
             ],
-            "story": "Demonstrate rich text formatting with bold and magenta color in terminal output.",
+            "story": "Demonstrate rich text formatting with bold and magenta styling in terminal output.",
             "files": {},
             "server": null,
             "port": 8000,
@@ -603,48 +626,1357 @@
             "dockerfile": null
           },
           "success": true,
-          "duration_seconds": 128.98954995799977
+          "duration_seconds": 153.43272616600007
         }
       ],
-      "fingerprint": "5081c9c6a429981db4bb934a38ccc65a373b6bcc8f56f8e31883809c65d5095c",
+      "fingerprint": "ced506f23b6f9240569955b2679692f3cce0d6e69446ebc2a3dedac01b0048fd",
       "artifact_success": true,
       "functional_review": {
         "protocol": "functional-execution-v2",
         "repo": "https://github.com/Textualize/rich",
         "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
-        "video_sha256": "4a43c6eb651d68880a69f322ab6d5ce4f4aea73d30835acf57b89404f046d4f7",
+        "video_sha256": "338e7a31a8e79ba4ae552e04a61a365c14214a933c2743066155095e3e359d8c",
         "functional_success": true,
-        "reason": "Observed Rich styled printing from the installed cloned source: the recorded command calls rich.print with bold magenta markup; decoded frames show World in bold magenta in Hello, World!; actual output carries ANSI 1;35m and exits 0. SOURCE_ORIGIN=file:///output/repo is recorded. All captions exactly quote captured evidence L0001. This verdict covers this single styled-print operation only; it does not certify the whole project or product readiness.",
+        "reason": "The exact executed snippet imports rich.print and formats a live nested Python mapping returned by locals(). The decoded output frames visibly show Rich colorizing mapping keys, numeric values, and object representations, and recording exits 0 with source origin file:///output/repo. This passes only that pretty-print/rendering operation. The greeting is captured in L0001 but has already scrolled off in sampled output frames; I do not claim the planned bold-magenta greeting is visible. Captions exactly cite captured lines L0149/L0155/L0158. No whole-project or product-readiness certification.",
         "frames": [
-          4.647101750000002,
-          7.456514459000118
+          3.5,
+          4.758844708999914,
+          7.566548292999869
         ],
-        "overview_frames": [
-          0,
-          2,
-          4,
-          6,
-          8,
-          10,
-          12,
-          14,
-          16
-        ],
-        "sheet": "/Volumes/Untitled/repo2demo/product/reviews/Textualize__rich.png",
+        "sheet": "/private/tmp/repo2demo-review-rich-338e7a31a8e7.png",
+        "source_frame": "/private/tmp/repo2demo-review-rich-338e7a31a8e7-source.png",
         "reviewer": "agent review_execution",
         "human_review": false,
-        "quality_observations": [
-          "The actual AST/shell command wrapper dominates the terminal and distracts from a two-line source example.",
-          "One line of useful output is held for most of the 18-second video.",
-          "The three grounded caption proposals all repeat Hello, World!; no additional functionality is shown."
-        ],
         "evidence_ids": [
-          "L0001"
+          "L0149",
+          "L0155",
+          "L0158"
         ],
-        "has_audio": false,
+        "quality_observations": [
+          "Readable labeled source presentation works at 3.5s.",
+          "Printing locals() floods the screen with 178 lines; greeting and source scroll off before sampled output frames.",
+          "Captions select Python exception-class entries instead of explaining or highlighting a useful Rich operation."
+        ],
         "fixture": false
       },
       "pipeline_functional_success": true,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "pallets/click",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/82a0328f9b531dea",
+      "source": "https://github.com/pallets/click",
+      "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "checked_out_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 253.498,
+      "grounding": null,
+      "artifacts": {},
+      "name": "click",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Python snippet (expressions displayed):\r\nimport click\r\n\r\n@click.command()\r\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\r\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\r\ndef hello(count, name):\r\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\r\n    for _ in range(count):\r\n        click.echo(f\"Hello, {name}!\")\r\n\r\nif __name__ == '__main__':\r\n    hello()\r\nYour name: Aborted!\r\n",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import click\\n\\n@click.command()\\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\\ndef hello(count, name):\\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\\n    for _ in range(count):\\n        click.echo(f\"Hello, {name}!\")\\n\\nif __name__ == \\'\"'\"'__main__\\'\"'\"':\\n    hello()'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "Hello, Click!",
+                "success_contains": [
+                  "Hello, Click!"
+                ]
+              }
+            ],
+            "story": "Demonstrates a basic Click CLI with user input and echo output.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Python snippet (expressions displayed):\r\nimport click\r\n\r\n@click.command()\r\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\r\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\r\ndef hello(count, name):\r\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\r\n    for _ in range(count):\r\n        click.echo(f\"Hello, {name}!\")\r\n\r\nif __name__ == '__main__':\r\n    hello()\r\nYour name: Aborted!\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 78.45784741700118
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "Hello, Click!",
+                "success_contains": [
+                  "Hello, Click!"
+                ],
+                "python": "import click\n\n@click.command()\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\ndef hello(count, name):\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\n    for _ in range(count):\n        click.echo(f\"Hello, {name}!\")\n\nif __name__ == '__main__':\n    hello()"
+              }
+            ],
+            "story": "Demonstrates a basic Click CLI with user input and echo output.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Python snippet (expressions displayed):\r\nimport click\r\n\r\n@click.command()\r\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\r\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\r\ndef hello(count, name):\r\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\r\n    for _ in range(count):\r\n        click.echo(f\"Hello, {name}!\")\r\n\r\nif __name__ == '__main__':\r\n    hello()\r\nYour name: Aborted!\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 81.80103762500039
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "Hello, Click!",
+                "success_contains": [
+                  "Hello, Click!"
+                ],
+                "python": "import click\n\n@click.command()\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\ndef hello(count, name):\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\n    for _ in range(count):\n        click.echo(f\"Hello, {name}!\")\n\nif __name__ == '__main__':\n    hello()"
+              }
+            ],
+            "story": "Demonstrates a basic Click CLI with user input and echo output.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Python snippet (expressions displayed):\r\nimport click\r\n\r\n@click.command()\r\n@click.option(\"--count\", default=1, help=\"Number of greetings.\")\r\n@click.option(\"--name\", prompt=\"Your name\", help=\"The person to greet.\")\r\ndef hello(count, name):\r\n    \"\"\"Simple program that greets NAME for a total of COUNT times.\"\"\"\r\n    for _ in range(count):\r\n        click.echo(f\"Hello, {name}!\")\r\n\r\nif __name__ == '__main__':\r\n    hello()\r\nYour name: Aborted!\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 91.04104704099882
+        }
+      ],
+      "fingerprint": "d7af283cde6d603b890b98c57f7d3caf122a673b652c823016d4fbeee67f23d0",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "fastapi/typer",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/d62f52f1631bb8b2",
+      "source": "https://github.com/fastapi/typer",
+      "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+      "checked_out_sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+      "success": true,
+      "attempts": 1,
+      "failure_category": null,
+      "duration_seconds": 203.841,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "The exact text 'Hello World' appears contiguously in the output evidence line with matching quote.",
+                "The exact text 'Hello World' appears contiguously in the output evidence line with matching quote.",
+                "The exact text 'Hello World' appears contiguously in the output evidence line with matching quote."
+              ]
+            },
+            "captions": [
+              {
+                "text": "Hello World",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello World"
+              },
+              {
+                "text": "Hello World",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello World"
+              },
+              {
+                "text": "Hello World",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello World"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/product/benchmark/fastapi__typer/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/product/benchmark/fastapi__typer/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/product/benchmark/fastapi__typer/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
+      "name": "typer",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "functional_check": {
+        "functional": true,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "reason": "The output 'Hello World' is directly produced by the execution of the typer command, demonstrating the actual runtime behavior of the library in executing a registered command and printing a formatted message, which constitutes a real project operation.",
+        "deterministic_errors": [],
+        "reviewer": "separate local-model skeptic; not an independent human"
+      },
+      "video_sha256": "5421875775680d4d5e9a0db95e7eb6a3b42688368ec0b893a4373973f69169c6",
+      "expected_checks": {
+        "all_matched": true,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "Hello World"
+            ],
+            "missing": [],
+            "matched": true
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "/usr/local/bin/python -I -c 'import os\nfrom pathlib import Path\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\n        output.write(script)\n'",
+        "pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 4.37500057159923e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\r\nfrom urllib.parse import urlparse, unquote\r\nimport importlib.metadata as metadata\r\nimport json\r\nroot = Path('\"'\"'/output/repo'\"'\"')\r\norigins = []\r\nfor distribution in metadata.distributions():\r\n    try:\r\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\r\n        if direct:\r\n            parsed = urlparse(direct)\r\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\r\n                continue\r\n            location = Path(unquote(parsed.path)).resolve()\r\n        else:\r\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\r\n        if location.is_relative_to(root):\r\n            origins.append(location.as_uri())\r\n    except (ValueError, TypeError, OSError):\r\n        continue\r\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\r\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\r\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.17862916700050846,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.18491583300055936,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "pip install -e ."
+        ],
+        "demos": [
+          {
+            "python": null,
+            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import typer\\n\\ndef main():\\n    print(\"Hello World\")\\n\\nif __name__ == \"__main__\":\\n    typer.run(main)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+            "expected": "Hello World",
+            "success_contains": [
+              "Hello World"
+            ]
+          }
+        ],
+        "story": "Demonstrate a basic CLI application using Typer with a simple print statement.",
+        "files": {},
+        "server": null,
+        "port": 8000,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "requires_input_data": false,
+        "dockerfile": null
+      },
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'import typer\\n\\ndef main():\\n    print(\"Hello World\")\\n\\nif __name__ == \"__main__\":\\n    typer.run(main)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "Hello World",
+                "success_contains": [
+                  "Hello World"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic CLI application using Typer with a simple print statement.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": true,
+          "duration_seconds": 172.3312969999988
+        }
+      ],
+      "fingerprint": "4e1f80c9013edcd2fc03e252fb915c12aa6e2a3c9c3a97b1bd3c6d11a0c5ec4d",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/fastapi/typer",
+        "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+        "video_sha256": "5421875775680d4d5e9a0db95e7eb6a3b42688368ec0b893a4373973f69169c6",
+        "functional_success": true,
+        "reason": "Decoded frames visibly show a Python program calling typer.run(main), followed by Hello World. The recorder captures that output at 2.266s and an exit 0; cloned-source provenance is file:///output/repo. This demonstrates Typer dispatching one no-argument command. It does not demonstrate option parsing, multiple commands, or broader project behavior. All three captions exactly cite L0001.",
+        "frames": [
+          5.4662848760001,
+          8.283906918000866
+        ],
+        "sheet": "/private/tmp/repo2demo-review-typer-542187577568.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "evidence_ids": [
+          "L0001"
+        ],
+        "quality_observations": [
+          "Source and resulting output remain readable together.",
+          "The basic greeting demonstrates command dispatch only, and all three captions repeat the same line."
+        ],
+        "fixture": false
+      },
+      "pipeline_functional_success": true,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "httpie/cli",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/b16f5a7ed414b6f5",
+      "source": "https://github.com/httpie/cli",
+      "sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "checked_out_sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 351.381,
+      "grounding": null,
+      "artifacts": {},
+      "name": "cli",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "$ http version\r\n\r\n\u001b[31mhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\u001b[0m\r\n\u001b[31mCouldn’t connect to a DNS server. Please check your connection and try again.\u001b[0m\r\n\r\n\r\n",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "http GET https://httpie.io/hello",
+                "expected": "http GET https://httpie.io/hello",
+                "success_contains": [
+                  "HTTP/2.0",
+                  "200 OK"
+                ]
+              }
+            ],
+            "story": "Demonstrate a basic HTTP GET request using the httpie CLI with a public endpoint.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\nCouldn’t connect to a DNS server. Please check your connection and try again.\nFinal error:\n$ http GET https://httpie.io/hello\r\n\r\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\r\nCouldn’t connect to a DNS server. Please check your connection and try again.\r\n\r\n\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 133.9644019999996
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "http GET https://httpie.io/hello",
+                "success_contains": [
+                  "HTTP/2.0",
+                  "200 OK"
+                ],
+                "command": "http GET https://httpie.io/hello"
+              }
+            ],
+            "story": "Demonstrate a basic HTTP GET request using the httpie CLI with a public endpoint.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\nRepair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Root-cause evidence from captured output:\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\nCouldn’t connect to a DNS server. Please check your connection and try again.\n$ http GET https://httpie.io/hello\nFinal error:\nRepair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Root-cause evidence from captured output:\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\nCouldn’t connect to a DNS server. Please check your connection and try again.\nFinal error:\n$ http GET https://httpie.io/hello\r\n\r\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\r\nCouldn’t connect to a DNS server. Please check your connection and try again.\r\n\r\n\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 87.24383370900068
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "CLI",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "http version",
+                "expected": "http version",
+                "success_contains": [
+                  "HTTP/1.1",
+                  "HTTP/2.0"
+                ]
+              }
+            ],
+            "story": "Demonstrate the httpie CLI version command to show the installed version without making a network request.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\nCouldn’t connect to a DNS server. Please check your connection and try again.\nFinal error:\n$ http version\r\n\r\nhttp: error: gaierror: [Errno -3] Temporary failure in name resolution\r\nCouldn’t connect to a DNS server. Please check your connection and try again.\r\n\r\n\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 127.04827591699905
+        }
+      ],
+      "fingerprint": "b2a5231d7d4c7bce933757e30fc27fd012f233b2b38716803b507ad69715f7cb",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "astral-sh/ruff",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/e5a58351645cb3a7",
+      "source": "https://github.com/astral-sh/ruff",
+      "sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+      "checked_out_sha": "91da9cefa4ea5c9582a03ee75846139db9425e34",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 129.16,
+      "grounding": null,
+      "artifacts": {},
+      "name": "ruff",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...ires_input_data': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "observable behavior",
+                "success_contains": [
+                  "ruff",
+                  "format"
+                ],
+                "python": "import ruff\\n\\nprint(ruff.__version__)\n"
+              }
+            ],
+            "story": "Demonstrate the Ruff Python library version detection using a direct import and print statement.",
+            "files": {},
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...ires_input_data': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 40.07199766699887
+        },
+        {
+          "attempt": 2,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "observable behavior",
+                "success_contains": [
+                  "0.0.2"
+                ],
+                "python": "import ruff\\n\\nprint(ruff.__version__)\n"
+              }
+            ],
+            "story": "Demonstrate the Ruff Python library version detection using a direct import and print statement.",
+            "files": {},
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...ires_input_data': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 46.31161512499966
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "observable behavior",
+                "success_contains": [
+                  "0.0.2"
+                ],
+                "python": "import ruff\\n\\nprint(ruff.__version__)\n"
+              }
+            ],
+            "story": "Demonstrate the Ruff Python library version detection using a direct import and print statement.",
+            "files": {},
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false
+          },
+          "success": false,
+          "error": "1 validation error for Plan\n  Value error, Help/version alone is not a working demo [type=value_error, input_value={'project_type': 'Python ...ires_input_data': False}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.10/v/value_error",
+          "failure_category": "unclear",
+          "duration_seconds": 42.12887199999932
+        }
+      ],
+      "fingerprint": "beb449cf6ee8b662a6576679ce42b2ee5eafc92141796c2783dcd89823a8d925",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
+      "manual_review_pending": false
+    },
+    {
+      "repo": "psf/requests",
+      "split": "tuning",
+      "cohort": "regression",
+      "protocol": "functional-execution-v2",
+      "evidence_dir": "/Volumes/Untitled/repo2demo/runs/371d965c4cd9f357",
+      "source": "https://github.com/psf/requests",
+      "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "checked_out_sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "success": false,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 212.432,
+      "grounding": null,
+      "artifacts": {},
+      "name": "requests",
+      "configuration": {
+        "backend": "local",
+        "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+        "backend_identity": {
+          "backend": "local",
+          "model": "/Volumes/Untitled/repo2demo/models/qwen3-4b",
+          "files": [
+            [
+              "._added_tokens.json",
+              4096,
+              1797053500620000000
+            ],
+            [
+              "._chat_template.jinja",
+              4096,
+              1797053500680000000
+            ],
+            [
+              "._config.json",
+              4096,
+              1797053500740000000
+            ],
+            [
+              "._generation_config.json",
+              4096,
+              1797053500770000000
+            ],
+            [
+              "._model.safetensors",
+              4096,
+              1797053500860000000
+            ],
+            [
+              "._model.safetensors.index.json",
+              4096,
+              1797053501150000000
+            ],
+            [
+              "._repo2demo-provenance.json",
+              4096,
+              1797053666580000000
+            ],
+            [
+              "._special_tokens_map.json",
+              4096,
+              1797053501250000000
+            ],
+            [
+              "._tokenizer.json",
+              4096,
+              1797053501370000000
+            ],
+            [
+              "._tokenizer_config.json",
+              4096,
+              1797053504370000000
+            ],
+            [
+              "._vocab.json",
+              4096,
+              1797053504600000000
+            ],
+            [
+              "added_tokens.json",
+              707,
+              1797053500660000000
+            ],
+            [
+              "chat_template.jinja",
+              4040,
+              1797053500700000000
+            ],
+            [
+              "config.json",
+              938,
+              1797053500760000000
+            ],
+            [
+              "generation_config.json",
+              238,
+              1797053500790000000
+            ],
+            [
+              "model.safetensors",
+              2263022417,
+              1797053666470000000
+            ],
+            [
+              "model.safetensors.index.json",
+              63964,
+              1797053501180000000
+            ],
+            [
+              "repo2demo-provenance.json",
+              143,
+              1797053666590000000
+            ],
+            [
+              "special_tokens_map.json",
+              613,
+              1797053501300000000
+            ],
+            [
+              "tokenizer.json",
+              11422654,
+              1797053504070000000
+            ],
+            [
+              "tokenizer_config.json",
+              5440,
+              1797053504490000000
+            ],
+            [
+              "vocab.json",
+              2776833,
+              1797053504960000000
+            ]
+          ]
+        },
+        "timeout": 600,
+        "keep_model_warm": true,
+        "local_decoding": "Outlines JSON schema"
+      },
+      "error": "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: Root-cause evidence from captured output:\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\nThe above exception was the direct cause of the following exception:\nraise NameResolutionError(self.host, self, e) from e\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nDuring handling of the above exception, another exception occurred:\nraise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nFinal error:\nequest\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+      "attempt_log": [
+        {
+          "attempt": 1,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source=\"import requests\\nr = requests.get('\"'\"'https://httpbin.org/basic-auth/user/pass'\"'\"', auth=('\"'\"'user'\"'\"', '\"'\"'pass'\"'\"'))\\nprint(r.headers['\"'\"'content-type'\"'\"'])\"\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "'application/json; charset=utf8'"
+                ]
+              }
+            ],
+            "story": "Demonstrate the HTTP GET request with basic authentication and extraction of the response headers.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\nThe above exception was the direct cause of the following exception:\nraise NameResolutionError(self.host, self, e) from e\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nDuring handling of the above exception, another exception occurred:\nraise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nFinal error:\nesp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /basic-auth/user/pass (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 79.70135066699913
+        },
+        {
+          "attempt": 2,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source=\"import requests\\nr = requests.get('\"'\"'https://httpbin.org/headers'\"'\"')\\nprint(r.json()['\"'\"'headers'\"'\"']['\"'\"'content-type'\"'\"'])\"\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "'application/json; charset=utf8'"
+                ]
+              }
+            ],
+            "story": "Demonstrate a GET request to a public HTTP endpoint that returns headers, and extract the content-type header from the response.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\nThe above exception was the direct cause of the following exception:\nraise NameResolutionError(self.host, self, e) from e\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nDuring handling of the above exception, another exception occurred:\nraise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nFinal error:\nequest\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 77.4587457079997
+        },
+        {
+          "attempt": 3,
+          "stage": "plan",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "expected": "observable behavior",
+                "success_contains": [
+                  "'application/json; charset=utf8'"
+                ],
+                "python": "import requests\nr = requests.get('https://httpbin.org/headers')\nprint(r.json()['headers']['content-type'])"
+              }
+            ],
+            "story": "Demonstrate a GET request to a public HTTP endpoint that returns headers, and extract the content-type header from the response.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsocket.gaierror: [Errno -3] Temporary failure in name resolution\nThe above exception was the direct cause of the following exception:\nraise NameResolutionError(self.host, self, e) from e\nurllib3.exceptions.NameResolutionError: HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nurllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nDuring handling of the above exception, another exception occurred:\nraise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\nFinal error:\nFinal error:\nequest\r\n    resp = self.send(prep, **send_kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/sessions.py\", line 784, in send\r\n    r = adapter.send(request, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/output/repo/src/requests/adapters.py\", line 729, in send\r\n    raise ConnectionError(e, request=request)\r\nrequests.exceptions.ConnectionError: HTTPSConnectionPool(host='httpbin.org', port=443): Max retries exceeded with url: /headers (Caused by NameResolutionError(\"HTTPSConnection(host='httpbin.org', port=443): Failed to resolve 'httpbin.org' ([Errno -3] Temporary failure in name resolution)\"))\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 53.69782279199899
+        }
+      ],
+      "fingerprint": "e8b24214c228799acab5fdb5bd9668c7109f9fc66ace212646fb6680f47f5dca",
+      "artifact_success": false,
+      "functional_review": null,
+      "pipeline_functional_success": false,
       "manual_review_pending": false
     }
   ],

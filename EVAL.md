@@ -4,26 +4,31 @@ Generated from retained result files by `repo2demo-eval --suite product --report
 
 ## Current product cohort
 
-The original twenty observed repositories are regression inputs. The five fresh held-out repositories were selected separately before this round of tuning; the original held-out cases are no longer fresh tests. Product results require the functional-execution-v2 protocol, a passing in-pipeline functionality check, and a separate manual frame review bound to the source URL, full SHA and MP4 hash. Reviews are by the agent unless explicitly attributed otherwise; they are not independent human annotations.
+Regression rows retain the latest reviewed outcomes across recorded tuning revisions; they are not a frozen single-revision estimate. The original twenty observed repositories are regression inputs. The five fresh held-out repositories were selected separately before this round of tuning; the original held-out cases are no longer fresh tests. Product results require the functional-execution-v2 protocol, a passing in-pipeline functionality check, and a separate manual frame review bound to the source URL, full SHA and MP4 hash. Reviews are by the agent unless explicitly attributed otherwise; they are not independent human annotations.
 
 | Cohort | Completed / selected | Videos produced | Reviewed successes | Rate (completed) | Awaiting review | Final |
 |---|---:|---:|---:|---:|---:|---|
-| Regression (previously observed) | 2 / 20 | 1 | 1 | 50.0% | 0 | False |
+| Regression (previously observed) | 7 / 20 | 2 | 2 | 28.6% | 0 | False |
 | Fresh held-out | 0 / 5 | 0 | 0 | not measured | 0 | False |
 
 ### Failure breakdown
 
 | Cohort | Failures |
 |---|---|
-| Regression (previously observed) | unclear: 1 |
+| Regression (previously observed) | unclear: 5 |
 | Fresh held-out | not measured |
 
 ### Per-repository outcomes
 
 | Repository | Cohort | Video | Pipeline functional gate | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---|---|---:|---:|---|---:|
-| psf/black | Regression (previously observed) | False | not reached / missing | False | 3 | 330.1 | unclear | not measured |
-| Textualize/rich | Regression (previously observed) | True | pass | True | 1 | 147.3 | — | 100.0% |
+| psf/black | Regression (previously observed) | False | not reached / missing | False | 3 | 369.6 | unclear | not measured |
+| Textualize/rich | Regression (previously observed) | True | pass | True | 1 | 231.1 | — | 100.0% |
+| pallets/click | Regression (previously observed) | False | not reached / missing | False | 3 | 253.5 | unclear | not measured |
+| fastapi/typer | Regression (previously observed) | True | pass | True | 1 | 203.8 | — | 100.0% |
+| httpie/cli | Regression (previously observed) | False | not reached / missing | False | 3 | 351.4 | unclear | not measured |
+| astral-sh/ruff | Regression (previously observed) | False | not reached / missing | False | 3 | 129.2 | unclear | not measured |
+| psf/requests | Regression (previously observed) | False | not reached / missing | False | 3 | 212.4 | unclear | not measured |
 
 ## Protocol and provenance
 

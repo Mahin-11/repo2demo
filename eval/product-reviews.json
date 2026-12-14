@@ -34,5 +34,56 @@
     ],
     "has_audio": false,
     "fixture": false
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/Textualize/rich",
+    "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "video_sha256": "338e7a31a8e79ba4ae552e04a61a365c14214a933c2743066155095e3e359d8c",
+    "functional_success": true,
+    "reason": "The exact executed snippet imports rich.print and formats a live nested Python mapping returned by locals(). The decoded output frames visibly show Rich colorizing mapping keys, numeric values, and object representations, and recording exits 0 with source origin file:///output/repo. This passes only that pretty-print/rendering operation. The greeting is captured in L0001 but has already scrolled off in sampled output frames; I do not claim the planned bold-magenta greeting is visible. Captions exactly cite captured lines L0149/L0155/L0158. No whole-project or product-readiness certification.",
+    "frames": [
+      3.5,
+      4.758844708999914,
+      7.566548292999869
+    ],
+    "sheet": "/private/tmp/repo2demo-review-rich-338e7a31a8e7.png",
+    "source_frame": "/private/tmp/repo2demo-review-rich-338e7a31a8e7-source.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "evidence_ids": [
+      "L0149",
+      "L0155",
+      "L0158"
+    ],
+    "quality_observations": [
+      "Readable labeled source presentation works at 3.5s.",
+      "Printing locals() floods the screen with 178 lines; greeting and source scroll off before sampled output frames.",
+      "Captions select Python exception-class entries instead of explaining or highlighting a useful Rich operation."
+    ],
+    "fixture": false
+  },
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/fastapi/typer",
+    "sha": "2af372f774cbd108a2c00a2511701beaa8101325",
+    "video_sha256": "5421875775680d4d5e9a0db95e7eb6a3b42688368ec0b893a4373973f69169c6",
+    "functional_success": true,
+    "reason": "Decoded frames visibly show a Python program calling typer.run(main), followed by Hello World. The recorder captures that output at 2.266s and an exit 0; cloned-source provenance is file:///output/repo. This demonstrates Typer dispatching one no-argument command. It does not demonstrate option parsing, multiple commands, or broader project behavior. All three captions exactly cite L0001.",
+    "frames": [
+      5.4662848760001,
+      8.283906918000866
+    ],
+    "sheet": "/private/tmp/repo2demo-review-typer-542187577568.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "evidence_ids": [
+      "L0001"
+    ],
+    "quality_observations": [
+      "Source and resulting output remain readable together.",
+      "The basic greeting demonstrates command dispatch only, and all three captions repeat the same line."
+    ],
+    "fixture": false
   }
 ]
