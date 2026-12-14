@@ -16,6 +16,7 @@ import tomllib
 import uuid
 from pathlib import Path
 
+from .commands import extract_python_source, python_snippet_command
 from .models import Plan
 from .record import TERMINAL_RUNNER, WEB_RUNNER, evidence, scrub_events
 from .security import DATA, MIN_FREE, check_disk, clean_env, dump, host, scrub
@@ -609,6 +610,26 @@ def materialize_demo_files(plan: Plan, folder: Path) -> None:
         host(["/usr/sbin/dot_clean", "-m", str(directory)], timeout=60)
 
 
+def terminal_display_commands(commands: list[str]) -> list[str | None]:
+    """Show source only for our exact adapter; commands remain the execution input."""
+    displays = []
+    for command in commands:
+        source = extract_python_source(command)
+        display = None
+        if source is not None:
+            try:
+                canonical = python_snippet_command(source, explicit=True)
+            except ValueError:
+                canonical = None
+            if canonical is not None and command.strip() == canonical:
+                candidate = "Python snippet (expressions displayed):\n" + source
+                candidate = candidate.replace("\r\n", "\n").replace("\n", "\r\n")
+                if len(candidate) <= 6000:
+                    display = candidate
+        displays.append(display)
+    return displays
+
+
 def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "home").mkdir(exist_ok=True)
@@ -644,11 +665,13 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
             image=runtime_image,
         )
     dump(folder.parent / "source-provenance.json", provenance)
+    commands = [d.command for d in plan.demos]
     ran = capture(
         folder,
         TERMINAL_RUNNER,
         {
-            "commands": [d.command for d in plan.demos],
+            "commands": commands,
+            "display_commands": terminal_display_commands(commands),
             "http_fixture": any(
                 re.search(
                     r"(?<![\w.-])(?:127\.0\.0\.1|localhost):8765(?=[/\s\'\"?#]|$)",
@@ -698,6 +721,7 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         ran += web
         lines = evidence(ran)
     return {
+        "executed_commands": commands,
         "installed_commands": setup,
         "expected_checks": expected_checks,
         "install_events": installed,

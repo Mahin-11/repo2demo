@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "protocol": "functional-execution-v2",
+    "repo": "https://github.com/Textualize/rich",
+    "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+    "video_sha256": "4a43c6eb651d68880a69f322ab6d5ce4f4aea73d30835acf57b89404f046d4f7",
+    "functional_success": true,
+    "reason": "Observed Rich styled printing from the installed cloned source: the recorded command calls rich.print with bold magenta markup; decoded frames show World in bold magenta in Hello, World!; actual output carries ANSI 1;35m and exits 0. SOURCE_ORIGIN=file:///output/repo is recorded. All captions exactly quote captured evidence L0001. This verdict covers this single styled-print operation only; it does not certify the whole project or product readiness.",
+    "frames": [
+      4.647101750000002,
+      7.456514459000118
+    ],
+    "overview_frames": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "sheet": "/Volumes/Untitled/repo2demo/product/reviews/Textualize__rich.png",
+    "reviewer": "agent review_execution",
+    "human_review": false,
+    "quality_observations": [
+      "The actual AST/shell command wrapper dominates the terminal and distracts from a two-line source example.",
+      "One line of useful output is held for most of the 18-second video.",
+      "The three grounded caption proposals all repeat Hello, World!; no additional functionality is shown."
+    ],
+    "evidence_ids": [
+      "L0001"
+    ],
+    "has_audio": false,
+    "fixture": false
+  }
+]

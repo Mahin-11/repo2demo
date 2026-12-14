@@ -6,18 +6,18 @@
       "label": "Regression (previously observed)",
       "selected": 20,
       "completed": 2,
-      "artifact_successes": 0,
+      "artifact_successes": 1,
       "awaiting_review": 0,
-      "successes": 0,
-      "success_rate": 0.0,
+      "successes": 1,
+      "success_rate": 0.5,
       "final": false,
       "failures": {
-        "timeout": 2
+        "unclear": 1
       },
       "caption_grounding": {
-        "proposed": 0,
-        "supported": 0,
-        "pass_rate": null
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0
       },
       "pipeline_functional_successes": 1
     },
@@ -50,9 +50,9 @@
       "sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
       "checked_out_sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
       "success": false,
-      "attempts": 2,
-      "failure_category": "timeout",
-      "duration_seconds": 676.675,
+      "attempts": 3,
+      "failure_category": "unclear",
+      "duration_seconds": 330.089,
       "grounding": null,
       "artifacts": {},
       "name": "black",
@@ -179,31 +179,28 @@
         "keep_model_warm": true,
         "local_decoding": "Outlines JSON schema"
       },
-      "error": "local inference hard wall-clock timeout",
+      "error": "$ python -c 'import ast,sys\r\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\r\n_r2d_source='\"'\"'from black import format_str\\n\\n# Correctly format a simple Python string with line_length=88\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\r\n_r2d_tree=ast.parse(_r2d_source)\r\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
       "attempt_log": [
         {
           "attempt": 1,
-          "stage": "functional",
+          "stage": "run",
           "plan": {
-            "project_type": "CLI",
+            "project_type": "Python library",
             "install": [
               "pip install -e ."
             ],
             "demos": [
               {
                 "python": null,
-                "command": "python -m black --line-length 88 tests/data/jupyter/non_python_notebook.ipynb",
-                "expected": "Formatted Python code output",
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Example: Format a simple Python string\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
                 "success_contains": [
-                  "\\n\\n    def example():",
-                  "line-length = 88"
+                  "formatted code"
                 ]
               }
             ],
-            "story": "Demonstrate Black's ability to format a Python notebook with a specified line length.",
-            "files": {
-              "tests/data/jupyter/non_python_notebook.ipynb": "# This is a non-Python notebook for testing Black's handling of non-Python files."
-            },
+            "story": "Demonstrate the core formatting functionality of Black by formatting a simple Python string with configurable line length.",
+            "files": {},
             "server": null,
             "port": 8000,
             "path": "/",
@@ -214,20 +211,80 @@
             "dockerfile": null
           },
           "success": false,
-          "error": "hard wall-clock timeout\nActual observed output:\nSkipping .ipynb files as Jupyter dependencies are not installed.\nYou can fix this by running ``pip install \"black[jupyter]\"``\nNo Python files are present to be formatted. Nothing to do 😴",
-          "failure_category": "no functional demonstration",
-          "duration_seconds": 631.5289677920009
+          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 158.52112137499898
         },
         {
           "attempt": 2,
-          "stage": "plan",
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Corrected example: Format a simple Python string with valid line_length\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "print('print(\\\"Hello, World!\\\")')'"
+                ]
+              }
+            ],
+            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `format_str` function with a specified line length.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
           "success": false,
-          "error": "local inference hard wall-clock timeout",
-          "failure_category": "timeout",
-          "duration_seconds": 0.2020468749997235
+          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 83.68136187500022
+        },
+        {
+          "attempt": 3,
+          "stage": "run",
+          "plan": {
+            "project_type": "Python library",
+            "install": [
+              "pip install -e ."
+            ],
+            "demos": [
+              {
+                "python": null,
+                "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from black import format_str\\n\\n# Correctly format a simple Python string with line_length=88\\nformatted = format_str(\\'\"'\"'print(\\\\\"Hello, World!\\\\\")\\'\"'\"', line_length=88)\\nprint(formatted)'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+                "expected": "observable behavior",
+                "success_contains": [
+                  "print('print(\\\"Hello, World!\\\")')'"
+                ]
+              }
+            ],
+            "story": "Demonstrate the core formatting functionality of Black by correctly formatting a simple Python string using the `format_str` function with a specified line length.",
+            "files": {},
+            "server": null,
+            "port": 8000,
+            "path": "/",
+            "interactions": [],
+            "requires_credentials": false,
+            "requires_gpu": false,
+            "requires_input_data": false,
+            "dockerfile": null
+          },
+          "success": false,
+          "error": "Root-cause evidence from captured output:\nFile \"<repo2demo-snippet>\", line 4, in <module>\nTypeError: format_str() got an unexpected keyword argument 'line_length'\nFinal error:\n_r2d_node in enumerate(_r2d_tree.body):\r\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\r\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\r\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'\r\nTraceback (most recent call last):\r\n  File \"<string>\", line 8, in <module>\r\n  File \"<repo2demo-snippet>\", line 4, in <module>\r\nTypeError: format_str() got an unexpected keyword argument 'line_length'\r\n",
+          "failure_category": "unclear",
+          "duration_seconds": 82.18342658300026
         }
       ],
-      "fingerprint": "e1cdd704543a00ec2025ea44043560c379ebd5a7fa7ac7594e94b183f5b5880f",
+      "fingerprint": "3d1480b3d9e6d42a61737bf38e72a39d484b985024bd0c08364353c0e4e5e671",
       "artifact_success": false,
       "functional_review": null,
       "pipeline_functional_success": false,
@@ -242,12 +299,70 @@
       "source": "https://github.com/Textualize/rich",
       "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
       "checked_out_sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
-      "success": false,
+      "success": true,
       "attempts": 1,
-      "failure_category": "timeout",
-      "duration_seconds": 600.551,
-      "grounding": null,
-      "artifacts": {},
+      "failure_category": null,
+      "duration_seconds": 147.274,
+      "grounding": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "errors": [],
+            "verifier": {
+              "supported": [
+                true,
+                true,
+                true
+              ],
+              "reasons": [
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line",
+                "Exact text and quote match the output line"
+              ]
+            },
+            "captions": [
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              },
+              {
+                "text": "Hello, World!",
+                "line_ids": [
+                  "L0001"
+                ],
+                "quote": "Hello, World!"
+              }
+            ]
+          }
+        ],
+        "proposed": 3,
+        "supported": 3,
+        "pass_rate": 1.0,
+        "final_pass_rate": 1.0
+      },
+      "artifacts": {
+        "video": "/Volumes/Untitled/repo2demo/product/benchmark/Textualize__rich/demo.mp4",
+        "social": "/Volumes/Untitled/repo2demo/product/benchmark/Textualize__rich/social.mp4",
+        "gif": "/Volumes/Untitled/repo2demo/product/benchmark/Textualize__rich/demo.gif",
+        "gif_start_seconds": 3,
+        "gif_excerpt_seconds": 10,
+        "fps": 12,
+        "resolution": [
+          1920,
+          1080
+        ],
+        "speed": 1.0
+      },
       "name": "rich",
       "configuration": {
         "backend": "local",
@@ -377,11 +492,84 @@
         "evidence_ids": [
           "L0001"
         ],
-        "reason": "The output directly shows the Rich library rendering formatted text with bold and magenta styling, demonstrating the actual execution of a Rich print statement and its styled output, which is a core functionality of the project.",
+        "reason": "The output 'Hello, World!' includes rich text formatting (bold magenta) as rendered by the Rich library, demonstrating actual project functionality through styled printing.",
         "deterministic_errors": [],
         "reviewer": "separate local-model skeptic; not an independent human"
       },
-      "error": "hard wall-clock timeout",
+      "video_sha256": "4a43c6eb651d68880a69f322ab6d5ce4f4aea73d30835acf57b89404f046d4f7",
+      "expected_checks": {
+        "all_matched": false,
+        "checks": [
+          {
+            "command": 0,
+            "predicted": [
+              "Hello",
+              "bold",
+              "magenta"
+            ],
+            "missing": [
+              "bold",
+              "magenta"
+            ],
+            "matched": false
+          }
+        ],
+        "policy": "Predictions are advisory; recorded output is authoritative. Functional benchmark success requires a separate frame review."
+      },
+      "installed_commands": [
+        "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "/usr/local/bin/python -I -c 'import os\nfrom pathlib import Path\ndirectory=Path('\"'\"'/output/venv/bin'\"'\"')\nscript='\"'\"'#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\"'\"'\nfor name in ('\"'\"'pip'\"'\"','\"'\"'pip3'\"'\"','\"'\"'pip3.11'\"'\"'):\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'\"'\"'O_NOFOLLOW'\"'\"',0),0o755)\n    with os.fdopen(descriptor,'\"'\"'w'\"'\"',encoding='\"'\"'utf-8'\"'\"') as output:\n        output.write(script)\n'",
+        "pip install -e ."
+      ],
+      "source_provenance": [
+        {
+          "kind": "command",
+          "t": 5.707999662263319e-06,
+          "index": 0,
+          "data": "$ python -I -c 'from pathlib import Path\r\nfrom urllib.parse import urlparse, unquote\r\nimport importlib.metadata as metadata\r\nimport json\r\nroot = Path('\"'\"'/output/repo'\"'\"')\r\norigins = []\r\nfor distribution in metadata.distributions():\r\n    try:\r\n        direct = json.loads(distribution.read_text('\"'\"'direct_url.json'\"'\"') or '\"'\"'{}'\"'\"').get('\"'\"'url'\"'\"', '\"'\"''\"'\"')\r\n        if direct:\r\n            parsed = urlparse(direct)\r\n            if parsed.scheme != '\"'\"'file'\"'\"' or parsed.netloc not in ('\"'\"''\"'\"', '\"'\"'localhost'\"'\"'):\r\n                continue\r\n            location = Path(unquote(parsed.path)).resolve()\r\n        else:\r\n            location = Path(distribution.locate_file('\"'\"''\"'\"')).resolve()\r\n        if location.is_relative_to(root):\r\n            origins.append(location.as_uri())\r\n    except (ValueError, TypeError, OSError):\r\n        continue\r\nassert origins, '\"'\"'No installed distribution originates from cloned source'\"'\"'\r\nprint('\"'\"'SOURCE_ORIGIN='\"'\"' + '\"'\"','\"'\"'.join(sorted(set(origins))))\r\n'\r\n"
+        },
+        {
+          "kind": "output",
+          "t": 0.26912224999978207,
+          "index": 0,
+          "data": "SOURCE_ORIGIN=file:///output/repo\r\n"
+        },
+        {
+          "kind": "exit",
+          "t": 0.2760444999998981,
+          "index": 0,
+          "code": 0,
+          "data": ""
+        }
+      ],
+      "plan": {
+        "project_type": "Python library",
+        "install": [
+          "pip install -e ."
+        ],
+        "demos": [
+          {
+            "python": null,
+            "command": "python -c 'import ast,sys\n_r2d_scope={'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'_repo2demo_display'\"'\"':sys.displayhook}\n_r2d_source='\"'\"'from rich import print\\nprint(\"Hello, [bold magenta]World[/bold magenta]!\")'\"'\"'\n_r2d_tree=ast.parse(_r2d_source)\nfor _r2d_index,_r2d_node in enumerate(_r2d_tree.body):\n if isinstance(_r2d_node,ast.Expr) and not (_r2d_index==0 and isinstance(_r2d_node.value,ast.Constant) and isinstance(_r2d_node.value.value,str)):\n  _r2d_tree.body[_r2d_index]=ast.copy_location(ast.Expr(ast.Call(ast.Name('\"'\"'_repo2demo_display'\"'\"',ast.Load()),[_r2d_node.value],[])),_r2d_node)\nexec(compile(ast.fix_missing_locations(_r2d_tree),'\"'\"'<repo2demo-snippet>'\"'\"','\"'\"'exec'\"'\"'),_r2d_scope)'",
+            "expected": "Hello, [bold magenta]World[/bold magenta]!",
+            "success_contains": [
+              "Hello",
+              "bold",
+              "magenta"
+            ]
+          }
+        ],
+        "story": "Demonstrate rich text formatting with bold and magenta color in terminal output.",
+        "files": {},
+        "server": null,
+        "port": 8000,
+        "path": "/",
+        "interactions": [],
+        "requires_credentials": false,
+        "requires_gpu": false,
+        "requires_input_data": false,
+        "dockerfile": null
+      },
       "attempt_log": [
         {
           "attempt": 1,
@@ -403,10 +591,8 @@
                 ]
               }
             ],
-            "story": "Demonstrate rich text formatting with bold and magenta color in the terminal using the rich library's print function.",
-            "files": {
-              "padding.py": "from rich import print\nfrom rich.padding import Padding\n\ntest = Padding(\"Hello\", (2, 4), style=\"on blue\", expand=False)\nprint(test)"
-            },
+            "story": "Demonstrate rich text formatting with bold and magenta color in terminal output.",
+            "files": {},
             "server": null,
             "port": 8000,
             "path": "/",
@@ -417,12 +603,47 @@
             "dockerfile": null
           },
           "success": true,
-          "duration_seconds": 487.7204886669988
+          "duration_seconds": 128.98954995799977
         }
       ],
-      "fingerprint": "0a9e48324080a2f64af7e6b9f9f5bd6b4b4aa0df4ae972cca5f8f8f83e698f1f",
-      "artifact_success": false,
-      "functional_review": null,
+      "fingerprint": "5081c9c6a429981db4bb934a38ccc65a373b6bcc8f56f8e31883809c65d5095c",
+      "artifact_success": true,
+      "functional_review": {
+        "protocol": "functional-execution-v2",
+        "repo": "https://github.com/Textualize/rich",
+        "sha": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+        "video_sha256": "4a43c6eb651d68880a69f322ab6d5ce4f4aea73d30835acf57b89404f046d4f7",
+        "functional_success": true,
+        "reason": "Observed Rich styled printing from the installed cloned source: the recorded command calls rich.print with bold magenta markup; decoded frames show World in bold magenta in Hello, World!; actual output carries ANSI 1;35m and exits 0. SOURCE_ORIGIN=file:///output/repo is recorded. All captions exactly quote captured evidence L0001. This verdict covers this single styled-print operation only; it does not certify the whole project or product readiness.",
+        "frames": [
+          4.647101750000002,
+          7.456514459000118
+        ],
+        "overview_frames": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ],
+        "sheet": "/Volumes/Untitled/repo2demo/product/reviews/Textualize__rich.png",
+        "reviewer": "agent review_execution",
+        "human_review": false,
+        "quality_observations": [
+          "The actual AST/shell command wrapper dominates the terminal and distracts from a two-line source example.",
+          "One line of useful output is held for most of the 18-second video.",
+          "The three grounded caption proposals all repeat Hello, World!; no additional functionality is shown."
+        ],
+        "evidence_ids": [
+          "L0001"
+        ],
+        "has_audio": false,
+        "fixture": false
+      },
       "pipeline_functional_success": true,
       "manual_review_pending": false
     }

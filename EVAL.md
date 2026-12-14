@@ -8,22 +8,22 @@ The original twenty observed repositories are regression inputs. The five fresh 
 
 | Cohort | Completed / selected | Videos produced | Reviewed successes | Rate (completed) | Awaiting review | Final |
 |---|---:|---:|---:|---:|---:|---|
-| Regression (previously observed) | 2 / 20 | 0 | 0 | 0.0% | 0 | False |
+| Regression (previously observed) | 2 / 20 | 1 | 1 | 50.0% | 0 | False |
 | Fresh held-out | 0 / 5 | 0 | 0 | not measured | 0 | False |
 
 ### Failure breakdown
 
 | Cohort | Failures |
 |---|---|
-| Regression (previously observed) | timeout: 2 |
+| Regression (previously observed) | unclear: 1 |
 | Fresh held-out | not measured |
 
 ### Per-repository outcomes
 
 | Repository | Cohort | Video | Pipeline functional gate | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
 |---|---|---|---|---|---:|---:|---|---:|
-| psf/black | Regression (previously observed) | False | not reached / missing | False | 2 | 676.7 | timeout | not measured |
-| Textualize/rich | Regression (previously observed) | False | pass | False | 1 | 600.6 | timeout | not measured |
+| psf/black | Regression (previously observed) | False | not reached / missing | False | 3 | 330.1 | unclear | not measured |
+| Textualize/rich | Regression (previously observed) | True | pass | True | 1 | 147.3 | — | 100.0% |
 
 ## Protocol and provenance
 

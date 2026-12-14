@@ -6,6 +6,7 @@ import shutil
 import time
 from pathlib import Path
 
+from .commands import extract_python_source
 from .compose import compose
 from .diagnostics import failure_excerpt
 from .execute import BROWSER_IMAGE, IMAGE, SandboxError, run_plan
@@ -15,6 +16,7 @@ from .models import Narration, Plan, classify
 from .narrate import GroundingError, narrate, verify_grounding
 from .plan import PlanError, make_plan
 from .record import save_cast
+from .repair import source_api_reference
 from .security import DATA, check_disk, dump, host, scrub, wall_clock
 
 PROTOCOL = "functional-execution-v2"
@@ -179,7 +181,13 @@ def _run(
                         flush=True,
                     )
                     for demo in plan.demos:
-                        print("PLANNED COMMAND " + scrub(demo.command), flush=True)
+                        source_code = extract_python_source(demo.command)
+                        print(
+                            "PLANNED PYTHON\n" + scrub(source_code)
+                            if source_code is not None
+                            else "PLANNED COMMAND " + scrub(demo.command),
+                            flush=True,
+                        )
                     llm.release()
                     dump(work / f"plan-{attempt}.json", previous_plan)
                     if time.monotonic() >= deadline:
@@ -222,6 +230,10 @@ def _run(
                         str(exc), exc.events if isinstance(exc, SandboxError) else None
                     )
                     category = str(classify(error, stage))
+                    if context:
+                        reference = source_api_reference(root, context, error)
+                        if reference:
+                            error = scrub(reference + "\n\nObserved failure:\n" + error)
                     entry.update(
                         stage=stage,
                         success=False,

@@ -25,3 +25,5 @@ files contains TEXT helpers only. Never write placeholder MP4/image/checkpoint/a
 When test_examples is supplied, it is source evidence of real API calls from small mock-free tests. Adapt a simple call with literal inputs into a visible result using print; do not run pytest, copy assertions as output, or claim that a test suite passed. Prefer a data-free transformation over a CLI requiring unavailable media.
 
 File names alone do not establish a runnable example. Do not choose a notebook, test dataset or script merely because it appears in a file list. When the README only shows placeholder arguments, prefer the supplied concrete source/test API call with literal input. For CLI input helpers, provide a valid tiny text file under /output/demo and use that exact path; demonstrate the resulting contents rather than an unchanged input or a skipped file.
+
+On repair, an actual source API reference may accompany the error. Use its real parameter names and imports; source definitions and docstring examples take precedence over your memory of an API. Changing comments, story or output predictions without fixing execution is rejected.

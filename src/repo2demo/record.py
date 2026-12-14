@@ -23,9 +23,12 @@ if isinstance(cfg,dict) and cfg.get('http_fixture'):
    self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
  server=HTTPServer(('127.0.0.1',8765),Fixture);Thread(target=server.serve_forever,daemon=True).start()
  print(json.dumps({'kind':'output','t':time.monotonic()-start,'index':0,'data':'[repo2demo local HTTP input fixture: 127.0.0.1:8765]\r\n'}),flush=True)
+displays=cfg.get('display_commands',[]) if isinstance(cfg,dict) else []
 for index,cmd in enumerate(commands):
- display_cmd=cmd.replace('\r\n','\n').replace('\n','\r\n')
- print(json.dumps({'kind':'command','t':time.monotonic()-start,'index':index,'data':'$ '+display_cmd+'\r\n'}),flush=True)
+ display=displays[index] if index<len(displays) else None
+ display_cmd=display if isinstance(display,str) and len(display)<=6000 else '$ '+cmd
+ display_cmd=display_cmd.replace('\r\n','\n').replace('\n','\r\n')
+ print(json.dumps({'kind':'command','t':time.monotonic()-start,'index':index,'data':display_cmd+'\r\n'}),flush=True)
  master,slave=pty.openpty();fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',30,100,0,0))
  child=subprocess.Popen(['/bin/sh','-c',cmd],stdin=subprocess.DEVNULL,stdout=slave,stderr=slave,start_new_session=True)
  os.close(slave);decoder=codecs.getincrementaldecoder('utf-8')('replace')

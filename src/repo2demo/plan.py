@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from .commands import extract_python_source
 from .llm import LLM
 from .models import Plan
+from .repair import execution_plan_identity
 
 FORMAT = {
     "project_type": "choose one of project_types",
@@ -151,11 +152,13 @@ def make_plan(
         result = Plan.model_validate(candidate)
     except ValidationError as exc:
         raise PlanError(candidate, exc) from exc
-    if previous is not None and result.model_dump() == previous:
+    if previous is not None and execution_plan_identity(
+        result
+    ) == execution_plan_identity(previous):
         raise PlanError(
             candidate,
             ValueError(
-                "Repair repeated the failed plan. Fix the original failure with a different approach: "
+                "Repair repeated the failed execution; comments, story and expected output do not repair code. Use the actual source reference and fix the original failure: "
                 + error
             ),
         )
