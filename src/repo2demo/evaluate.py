@@ -410,15 +410,9 @@ def evaluation_identity(root: Path, llm: LLM) -> dict:
     model = Path(llm.model).expanduser()
     provenance = model / "repo2demo-provenance.json"
     model_files = {
-        name: _digest(model / name)
-        for name in [
-            "config.json",
-            "tokenizer.json",
-            "tokenizer_config.json",
-            "model.safetensors.index.json",
-            "repo2demo-provenance.json",
-        ]
-        if (model / name).is_file()
+        path.name: _digest(path)
+        for path in sorted(model.glob("*"))
+        if path.suffix in {".json", ".jinja"} and path.is_file()
     }
     packages = {}
     for name in [
