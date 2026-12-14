@@ -95,6 +95,7 @@ def test_capture_retains_root_cause_after_first_stderr_chunk(monkeypatch, tmp_pa
     import repo2demo.execute as execution
 
     monkeypatch.setattr(execution, "check_disk", lambda: None)
+    monkeypatch.setattr(execution, "check_capture_reserve", lambda: None)
     monkeypatch.setattr(execution, "docker_args", lambda *args: [sys.executable])
     monkeypatch.setattr(execution, "host", lambda *args, **kwargs: "")
     script = "import sys,time;sys.stderr.write('Traceback header\\n');sys.stderr.flush();time.sleep(.05);sys.stderr.write('Detailed root cause\\n');sys.exit(1)"

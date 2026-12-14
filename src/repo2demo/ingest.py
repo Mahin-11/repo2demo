@@ -8,6 +8,7 @@ import re
 import shutil
 import stat
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -151,11 +152,13 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         "name": root.name if local.is_dir() else identity.split("/")[-1],
         "files": files[:500],
         "documents": docs,
-        "entry_points": [
-            f
-            for f in files
-            if f.endswith(("__main__.py", "cli.py", "app.py", "main.py", ".ipynb"))
-        ][:25],
+        "entry_points": find_entry_points(root, files),
+    }
+    context["entry_code"] = {
+        name: scrub((root / name).read_text(errors="replace")[:2200])
+        for name in [name for name in context["entry_points"] if name.endswith(".py")][
+            :2
+        ]
     }
     examples = [
         path
@@ -176,6 +179,76 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
         for path in examples[:2]
     }
     return root, context
+
+
+def find_entry_points(root: Path, files: list[str]) -> list[str]:
+    """Prioritize declared Python launch modules by reading metadata as data."""
+    available = set(files)
+    declared = []
+    if "pyproject.toml" in available:
+        try:
+            project = tomllib.loads((root / "pyproject.toml").read_text())
+            scripts = project.get("project", {}).get("scripts", {})
+            if isinstance(scripts, dict):
+                for name, target in sorted(scripts.items()):
+                    if not isinstance(target, str):
+                        continue
+                    module = target.partition(":")[0].strip()
+                    if not re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*", module):
+                        continue
+                    relative = module.replace(".", "/")
+                    candidates = [
+                        relative + ".py",
+                        "src/" + relative + ".py",
+                        relative + "/__init__.py",
+                        "src/" + relative + "/__init__.py",
+                    ]
+                    selected = next(
+                        (value for value in candidates if value in available), None
+                    )
+                    if selected and selected not in declared:
+                        declared.append(selected)
+        except (OSError, ValueError, TypeError):
+            pass
+    samples = {
+        "tests",
+        "test",
+        "docs",
+        "docs_src",
+        "examples",
+        "example",
+        "demo",
+        "demos",
+    }
+    candidates = [
+        name
+        for name in files
+        if Path(name).name in {"cli.py", "__main__.py", "app.py", "main.py"}
+        or name.endswith(".ipynb")
+    ]
+
+    def priority(name):
+        path = Path(name)
+        kind = (
+            0
+            if path.name == "cli.py"
+            else 1
+            if path.name == "__main__.py"
+            else 2
+            if len(path.parts) == 1
+            else 3
+        )
+        return (
+            any(part in samples for part in path.parts[:-1]),
+            kind,
+            len(path.parts),
+            name,
+        )
+
+    ordered = declared + [
+        name for name in sorted(candidates, key=priority) if name not in declared
+    ]
+    return ordered[:25]
 
 
 def source_files(root: Path):

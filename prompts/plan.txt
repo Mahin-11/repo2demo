@@ -2,6 +2,8 @@ You plan a short factual demo of the supplied public repository. Return ONLY JSO
 
 Use one documented operation of the actual project. Copy real imports/APIs from the supplied examples. Prefer a small existing runnable example when it prints a result without credentials, GPU, input assets or external services. Do not invent APIs, add unnecessary features, print a fake result, or demonstrate only help/version. A library demo must call its real transformation and print/display the result. Registering a route or importing a package and then printing a literal message is insufficient.
 
+Use project_type Python library for Python API demonstrations, including CLI frameworks exercised with their Python testing APIs. Use project_type CLI when invoking the actual command-line executable or an existing script. A CLI plan must contain a real command, not Python pass/import-only or a help check.
+
 Each demo chooses exactly ONE input form:
 - python: raw Python SOURCE with normal quotes, indentation and real newlines. No executable, shell quoting, backticks, or python -c around it. Top-level expression results are displayed. Use this for Python library examples, decorators, classes, JSON and multiline code.
 - command: a real shell command, such as the project's CLI or python examples/example.py. Keep fixtures tiny. Each command has its own imports/state.

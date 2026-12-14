@@ -69,3 +69,36 @@ def test_caption_repair_removes_rejected_candidates_and_keeps_real_pass_rate():
     assert llm.payloads == [["L1", "L2"], ["L1"]]
     assert result.captions[0].line_ids == ["L1"]
     assert report["pass_rate"] == 0.5 and report["final_pass_rate"] == 1.0
+
+
+def test_quoted_source_assignment_cannot_hide_the_actual_executed_code():
+    import shlex
+    from repo2demo.commands import extract_python_source, python_snippet_command
+
+    source = "import project\nprint(project.transform(3))"
+    fake = "_r2d_source=" + repr(source) + "; print('fake result')"
+    assert extract_python_source("python -c " + shlex.quote(fake)) == fake
+    assert extract_python_source(python_snippet_command(source)) == source
+
+
+def test_noop_python_is_rejected_before_install_but_web_smoke_is_allowed():
+    import pytest
+    from pydantic import ValidationError
+    from repo2demo.models import Plan
+
+    base = {
+        "project_type": "Python library",
+        "install": [],
+        "story": "actual operation",
+        "demos": [
+            {"python": "pass", "expected": "output", "success_contains": ["output"]}
+        ],
+    }
+    with pytest.raises(ValidationError, match="No runnable entry point"):
+        Plan.model_validate(base)
+    web = base | {
+        "project_type": "web app",
+        "server": "python app.py",
+        "interactions": [{"action": "click", "selector": "button"}] * 2,
+    }
+    assert Plan.model_validate(web).server == "python app.py"

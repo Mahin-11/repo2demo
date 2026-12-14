@@ -200,6 +200,7 @@ def _run(
 
                     functional = assess_functionality(llm, context, plan, execution)
                     execution["functional_check"] = functional
+                    result["functional_check"] = functional
                     dump(folder.parent / "functional.json", functional)
                     entry.update(
                         stage="run",
@@ -230,6 +231,8 @@ def _run(
                             work / f"failed-events-{attempt}.json", execution["events"]
                         )
                         if hasattr(exc, "report"):
+                            entry["functional_check"] = exc.report
+                            result["functional_check"] = exc.report
                             dump(folder.parent / "functional.json", exc.report)
                         observed = "\n".join(
                             row["text"] for row in execution["evidence"][-10:]

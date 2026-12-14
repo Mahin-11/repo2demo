@@ -1,0 +1,43 @@
+{
+  "suite": "product",
+  "protocol": "functional-execution-v2",
+  "summary": {
+    "tuning": {
+      "label": "Regression (previously observed)",
+      "selected": 20,
+      "completed": 0,
+      "artifact_successes": 0,
+      "awaiting_review": 0,
+      "successes": 0,
+      "success_rate": null,
+      "final": false,
+      "failures": {},
+      "caption_grounding": {
+        "proposed": 0,
+        "supported": 0,
+        "pass_rate": null
+      },
+      "pipeline_functional_successes": 0
+    },
+    "held-out": {
+      "label": "Fresh held-out",
+      "selected": 5,
+      "completed": 0,
+      "artifact_successes": 0,
+      "awaiting_review": 0,
+      "successes": 0,
+      "success_rate": null,
+      "final": false,
+      "failures": {},
+      "caption_grounding": {
+        "proposed": 0,
+        "supported": 0,
+        "pass_rate": null
+      },
+      "pipeline_functional_successes": 0
+    }
+  },
+  "records": [],
+  "excluded_records": [],
+  "heldout_freeze": null
+}

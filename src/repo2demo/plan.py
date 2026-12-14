@@ -14,7 +14,7 @@ FORMAT = {
     "install": [],
     "demos": [
         {
-            "python": "one real Python example as source, with normal quotes and newlines",
+            "command": "a real CLI invocation; for Python libraries use python source instead",
             "expected": "observable behavior",
             "success_contains": ["literal output"],
         }
@@ -71,7 +71,8 @@ def make_plan(
             len(key),
         ),
     )
-    budget = 5800
+    entry_code = context.get("entry_code", {})
+    budget = 3600 if entry_code else 5200
     docs = {}
     for key in keys:
         limit = 2800 if Path(key).name.lower().startswith("readme") else 1800
@@ -85,7 +86,20 @@ def make_plan(
         if budget <= 0:
             break
     compact["documents"] = docs
-    compact["source_examples"] = context.get("source_examples", {})
+    compact["source_examples"] = {
+        key: value[:1400]
+        for key, value in list(context.get("source_examples", {}).items())[:2]
+    }
+    compact["entry_code"] = {
+        key: value[:2000] for key, value in list(entry_code.items())[:2]
+    }
+    compact["runtime_capabilities"] = {
+        "python": "3.11 with C compiler",
+        "web": "Chromium and Node18",
+        "install_network": True,
+        "demo_network": False,
+        "helper_directory": "/output/demo",
+    }
     repair_plan = previous
     if previous is not None:
         repair_plan = {key: value for key, value in previous.items()}

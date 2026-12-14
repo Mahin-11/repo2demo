@@ -24,7 +24,8 @@ if isinstance(cfg,dict) and cfg.get('http_fixture'):
  server=HTTPServer(('127.0.0.1',8765),Fixture);Thread(target=server.serve_forever,daemon=True).start()
  print(json.dumps({'kind':'output','t':time.monotonic()-start,'index':0,'data':'[repo2demo local HTTP input fixture: 127.0.0.1:8765]\r\n'}),flush=True)
 for index,cmd in enumerate(commands):
- print(json.dumps({'kind':'command','t':time.monotonic()-start,'index':index,'data':'$ '+cmd+'\r\n'}),flush=True)
+ display_cmd=cmd.replace('\r\n','\n').replace('\n','\r\n')
+ print(json.dumps({'kind':'command','t':time.monotonic()-start,'index':index,'data':'$ '+display_cmd+'\r\n'}),flush=True)
  master,slave=pty.openpty();fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack('HHHH',30,100,0,0))
  child=subprocess.Popen(['/bin/sh','-c',cmd],stdin=subprocess.DEVNULL,stdout=slave,stderr=slave,start_new_session=True)
  os.close(slave);decoder=codecs.getincrementaldecoder('utf-8')('replace')

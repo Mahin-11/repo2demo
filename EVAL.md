@@ -1,43 +1,39 @@
 # Evaluation
 
-Generated from result.json files by `repo2demo-eval --report-only`. No missing run counts as a success.
+Generated from retained result files by `repo2demo-eval --suite product --report-only`. Missing runs are not successes. Rates remain provisional until every selected case completes and every produced video receives a manual frame-review verdict.
 
-Artifact generation requires source installation, zero exit status, visible output, verified extractive captions, and a fully decoded MP4. Benchmark success additionally requires an explicit agent frame review confirming actual project functionality, bound to the source SHA and MP4 hash. These judgments are not independent human annotations. Model-predicted literal strings are retained as advisory checks; mismatches are labeled on video. Legacy exploratory runs are excluded by protocol ID.
+## Current product cohort
 
-| Split | Completed / selected | Videos produced | Reviewed successes | Success rate (completed) | Failures |
-|---|---:|---:|---:|---:|---|
-| tuning | 15 / 15 | 6 | 5 | 33.3% | {'unclear': 5, 'install error': 1, 'caption grounding rejected': 1, 'functional review rejected': 1, 'timeout': 2} |
-| held-out | 5 / 5 | 1 | 1 | 20.0% | {'unclear': 3, 'timeout': 1} |
+The original twenty observed repositories are regression inputs. The five fresh held-out repositories were selected separately before this round of tuning; the original held-out cases are no longer fresh tests. Product results require the functional-execution-v2 protocol, a passing in-pipeline functionality check, and a separate manual frame review bound to the source URL, full SHA and MP4 hash. Reviews are by the agent unless explicitly attributed otherwise; they are not independent human annotations.
 
-A rate is final only when completed equals selected and awaiting_review is zero. Held-out prompts/code are frozen before that split. All produced benchmark videos must receive an explicit functional verdict; a rejected diagnostic never adds a success.
+| Cohort | Completed / selected | Videos produced | Reviewed successes | Rate (completed) | Awaiting review | Final |
+|---|---:|---:|---:|---:|---:|---|
+| Regression (previously observed) | 0 / 20 | 0 | 0 | not measured | 0 | False |
+| Fresh held-out | 0 / 5 | 0 | 0 | not measured | 0 | False |
 
-| Repository | Split | Video produced | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
-|---|---|---|---|---:|---:|---|---:|
-| psf/black | tuning | False | False | 3 | 154.8 | unclear | n/a |
-| Textualize/rich | tuning | True | True | 1 | 103.1 | — | 100.0% |
-| pallets/click | tuning | True | True | 1 | 74.9 | — | 100.0% |
-| fastapi/typer | tuning | False | False | 3 | 239.4 | unclear | n/a |
-| httpie/cli | tuning | True | True | 2 | 312.6 | — | 100.0% |
-| astral-sh/ruff | tuning | False | False | 3 | 113.5 | install error | n/a |
-| psf/requests | tuning | False | False | 3 | 186.2 | unclear | n/a |
-| more-itertools/more-itertools | tuning | True | True | 1 | 96.7 | — | 100.0% |
-| pydantic/pydantic | tuning | False | False | 1 | 365.6 | caption grounding rejected | 66.7% |
-| jmespath/jmespath.py | tuning | True | True | 1 | 84.4 | — | 100.0% |
-| pallets/flask | tuning | True | False | 2 | 185.4 | functional review rejected | 100.0% |
-| bottlepy/bottle | tuning | False | False | 3 | 251.6 | unclear | n/a |
-| streamlit/streamlit | tuning | False | False | 0 | 131.9 | timeout | n/a |
-| Textualize/textual | tuning | False | False | 1 | 600.3 | timeout | n/a |
-| chmln/sd | tuning | False | False | 3 | 197.4 | unclear | n/a |
-| python-humanize/humanize | held-out | True | True | 1 | 136.5 | — | 100.0% |
-| un33k/python-slugify | held-out | False | False | 3 | 136.4 | unclear | n/a |
-| lepture/mistune | held-out | False | False | 3 | 262.9 | unclear | n/a |
-| fastapi/fastapi | held-out | False | False | 3 | 444.7 | unclear | n/a |
-| gradio-app/gradio | held-out | False | False | 3 | 600.5 | timeout | n/a |
+### Failure breakdown
 
-## Accuracy review
+| Cohort | Failures |
+|---|---|
+| Regression (previously observed) | not measured |
+| Fresh held-out | not measured |
 
-See `eval/REVIEWS.md` for sampled-frame judgments by the agent. These are not independent human annotations.
+### Per-repository outcomes
 
-## Limits
+| Repository | Cohort | Video | Pipeline functional gate | Reviewed success | Attempts | Seconds | Failure | Caption pass rate |
+|---|---|---|---|---|---:|---:|---|---:|
 
-This small, deliberately mixed benchmark is not representative of all GitHub repositories. Hardware, offline execution, ARM64 package availability, and the local model affect results. Help-only output is rejected. A working library snippet demonstrates that snippet only, not the full product. Browser recordings are sampled at up to 2 fps; external resources and visual media are blocked/redacted for secret safety.
+## Protocol and provenance
+
+Execution installs the pinned source in a bounded non-root container. In-run deterministic functionality checks reject obvious import-only, literal-status, object-repr and help/version demonstrations; a separate evidence-citing skeptic checks actual code, commands and output before composition. Captions receive their own exact-quote checks and separate verifier. These gates are safeguards, not proof that an entire project works. A successful snippet demonstrates only its recorded behavior.
+
+- Selection: [regression manifest](eval/product-regression.json) and [fresh held-out manifest](eval/product-heldout.json).
+- Fresh test freeze: [code, model and runtime identity](eval/product-heldout-freeze.json), created before the first fresh source execution.
+- Manual review records: [product-reviews.json](eval/product-reviews.json). Unreviewed or rejected videos never add successes.
+- Full current records: [product-results.json](eval/product-results.json). Commands, attempts, functionality checks, caption decisions and retained evidence paths remain inspectable.
+
+Model output predictions are advisory and mismatches remain labeled. Failed clones count as completed failures with checked_out_sha=null; a requested SHA is not misrepresented as a completed checkout. Browser captures are sampled and media is hidden for redaction safety. Hardware, dependency availability, offline execution and the local model affect outcomes. The fresh test sample is small and does not establish universal reliability.
+
+## Historical baseline
+
+The original v0.1 evaluation is preserved unchanged under [eval/baseline-v0.1](eval/baseline-v0.1/EVAL.md). Its held-out result was 1/5 (20%). Those cases are now observed regressions and are never presented as fresh held-out evidence for the new code. Run `repo2demo-eval --suite baseline --report-only` to inspect the preserved summary; historical tests cannot be executed through that suite.

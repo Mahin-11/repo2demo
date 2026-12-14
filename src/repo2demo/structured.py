@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+
 from .models import Plan
 
 
@@ -37,7 +39,21 @@ def generation_schema(kind: str, payload: dict) -> dict:
             }
             for field in ("python", "command")
         ]
-        return schema
+        # Once a runtime kind is selected, its transport is unambiguous. A CLI
+        # gets a real executable command; Python library code never needs shell
+        # quoting. Web smoke commands may use either form.
+        definitions = schema.pop("$defs")
+        variants = []
+        for kind_name in ("Python library", "CLI", "web app", "notebook-ish", "other"):
+            variant = copy.deepcopy(schema)
+            variant["properties"]["project_type"] = {"const": kind_name}
+            if kind_name in {"Python library", "CLI"}:
+                field = "python" if kind_name == "Python library" else "command"
+                variant["properties"]["demos"]["items"] = next(
+                    branch for branch in demo["oneOf"] if field in branch["required"]
+                )
+            variants.append(variant)
+        return {"$defs": definitions, "oneOf": variants}
     if kind == "functionality":
         ids = [line["id"] for line in payload["evidence"]]
         return {

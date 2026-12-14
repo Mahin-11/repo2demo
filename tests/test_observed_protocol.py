@@ -163,10 +163,17 @@ def test_silent_web_smoke_can_use_real_browser_evidence(monkeypatch, tmp_path):
 
     monkeypatch.setattr(execute, "capture", captured)
     monkeypatch.setattr(execute, "host", lambda *args, **kwargs: "")
-    value = plan(
-        "python -c 'import http.server'", marker="Hello fixture"
-    ).model_dump() | {
+    value = {
         "project_type": "web app",
+        "install": [],
+        "story": "Show a browser interaction",
+        "demos": [
+            {
+                "command": "python -c 'import http.server'",
+                "expected": "Hello fixture",
+                "success_contains": ["Hello fixture"],
+            }
+        ],
         "server": "python app.py",
         "interactions": [{"action": "click", "selector": "button"}] * 2,
     }

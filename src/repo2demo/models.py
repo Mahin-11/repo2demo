@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import re
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -7,7 +8,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .commands import python_snippet_command, validate_inline_python
+from .commands import (
+    extract_python_source,
+    python_snippet_command,
+    validate_inline_python,
+)
 
 
 class Strict(BaseModel):
@@ -88,6 +93,27 @@ class Plan(Strict):
             self.server = python_snippet_command(self.server)
         if self.requires_credentials or self.requires_gpu:
             raise ValueError(Failure.CREDENTIALS)
+        if self.project_type != "web app":
+            inactive = []
+            for demo in self.demos:
+                source = extract_python_source(demo.command)
+                if source is None:
+                    inactive.append(False)
+                    continue
+                tree = ast.parse(source)
+                meaningful = any(
+                    isinstance(node, ast.Call)
+                    or (
+                        isinstance(node, ast.Expr)
+                        and not isinstance(node.value, ast.Constant)
+                    )
+                    for node in ast.walk(tree)
+                )
+                inactive.append(not meaningful)
+            if all(inactive):
+                raise ValueError(
+                    "No runnable entry point: import-only or pass-only Python is not a demo; execute a real project operation and display its result"
+                )
         if self.project_type == "web app" and (
             not self.server or not 2 <= len(self.interactions) <= 3
         ):
@@ -132,6 +158,8 @@ class Narration(Strict):
 
 def classify(message: str, stage: str = "run") -> Failure:
     s = message.lower()
+    if stage == "functional":
+        return Failure.FUNCTIONAL
     if (
         "data_directory" in s
         or "disk_guard" in s

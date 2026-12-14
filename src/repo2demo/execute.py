@@ -7,6 +7,7 @@ import math
 import os
 import re
 import selectors
+import shutil
 import sys
 import shlex
 import subprocess
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from .models import Plan
 from .record import TERMINAL_RUNNER, WEB_RUNNER, evidence, scrub_events
-from .security import DATA, check_disk, clean_env, dump, host, scrub
+from .security import DATA, MIN_FREE, check_disk, clean_env, dump, host, scrub
 
 IMAGE = "repo2demo-python:0.2"
 BROWSER_IMAGE = "repo2demo-tools:0.2"
@@ -79,10 +80,7 @@ def runtime_identity() -> tuple[int, int]:
     return (uid, gid) if uid > 0 else (1000, 1000)
 
 
-def prepare_sandbox_access(folder: Path) -> None:
-    """Root hosts transfer only a fresh, owned DATA sandbox before installation."""
-    if getattr(os, "getuid", lambda: 1000)() != 0:
-        return
+def _validate_root_sandbox(folder: Path) -> None:
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError("Sandbox ownership preparation requires a real directory")
     resolved = folder.resolve()
@@ -98,11 +96,50 @@ def prepare_sandbox_access(folder: Path) -> None:
     repo = folder / "repo"
     if repo.is_symlink() or not repo.is_dir():
         raise ValueError("Fresh sandbox must contain its own real repository directory")
+
+
+def prepare_sandbox_access(folder: Path) -> None:
+    """Root hosts transfer only a fresh, owned DATA sandbox before installation."""
+    if getattr(os, "getuid", lambda: 1000)() != 0:
+        return
+    _validate_root_sandbox(folder)
     uid, gid = runtime_identity()
     for directory, directories, files in os.walk(folder, followlinks=False):
         os.chown(directory, uid, gid, follow_symlinks=False)
         for name in [*directories, *files]:
             os.chown(Path(directory) / name, uid, gid, follow_symlinks=False)
+
+
+def prepare_install_scratch(folder: Path) -> None:
+    """Use the existing data mount for large wheels instead of memory-backed /tmp."""
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Installation scratch requires a real sandbox directory")
+    root_host = getattr(os, "getuid", lambda: 1000)() == 0
+    if root_host:
+        _validate_root_sandbox(folder)
+    scratch = folder / "tmp"
+    if scratch.is_symlink():
+        raise ValueError("Installation scratch cannot be a symlink")
+    if scratch.exists():
+        if not scratch.is_dir():
+            raise ValueError("Installation scratch must be a directory")
+        return
+    scratch.mkdir(mode=0o700)
+    if root_host:
+        uid, gid = runtime_identity()
+        os.chown(scratch, uid, gid, follow_symlinks=False)
+
+
+def check_capture_reserve() -> None:
+    """Poll filesystem capacity only; never traverse target-controlled output."""
+    check_disk()
+    if not DATA.is_dir():
+        raise RuntimeError("disk_guard: the configured data directory is unavailable")
+    free = shutil.disk_usage(DATA).free
+    if free < MIN_FREE:
+        raise RuntimeError(
+            f"disk_guard: {free} free bytes on data filesystem; minimum {MIN_FREE}; stopped running sandbox"
+        )
 
 
 def docker_args(
@@ -150,6 +187,8 @@ def docker_args(
         "PIP_DISABLE_PIP_VERSION_CHECK=1",
         "--env",
         "PIP_NO_CACHE_DIR=1",
+        "--env",
+        "TMPDIR=" + ("/output/tmp" if network else "/tmp"),
         "--env",
         "TERM=xterm-256color",
         "--env",
@@ -219,6 +258,15 @@ def capture(
     prepare_access: bool = False,
 ) -> list[dict]:
     check_disk()
+    if network:
+        try:
+            prepare_install_scratch(folder)
+        except (OSError, ValueError) as exc:
+            raise SandboxError(
+                "infrastructure: cannot prepare installation scratch: " + str(exc),
+                stage,
+                [],
+            ) from exc
     if prepare_access:
         try:
             prepare_sandbox_access(folder)
@@ -260,12 +308,21 @@ def capture(
     total = 0
     error = ""
     fatal = False
+    next_reserve_check = started
     sel = selectors.DefaultSelector()
     assert process.stdout is not None
     sel.register(process.stdout, selectors.EVENT_READ)
     try:
         while True:
-            if time.monotonic() >= deadline:
+            now = time.monotonic()
+            if now >= next_reserve_check:
+                try:
+                    check_capture_reserve()
+                except (OSError, RuntimeError) as exc:
+                    error = "infrastructure: " + str(exc)
+                    break
+                next_reserve_check = now + 1
+            if now >= deadline:
                 error = "hard wall-clock timeout"
                 break
             for key, _ in sel.select(0.2):
@@ -523,6 +580,10 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
             "browser_pids": 256 if plan.project_type == "web app" else None,
             "install_tmp_bytes": INSTALL_TMP_BYTES,
             "run_tmp_bytes": RUN_TMP_BYTES,
+            "install_tmpdir": "/output/tmp",
+            "install_disk_quota_bytes": None,
+            "data_filesystem_reserve_bytes": MIN_FREE,
+            "disk_reserve_poll_seconds": 1,
             "read_only_root": True,
         },
         "image": runtime_image,

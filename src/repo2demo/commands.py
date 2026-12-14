@@ -147,5 +147,13 @@ def extract_python_source(command: str) -> str | None:
             and isinstance(node.value, ast.Constant)
             and isinstance(node.value.value, str)
         ):
-            return node.value.value
+            original = node.value.value
+            # An assignment can merely quote code that never executes. Unwrap
+            # only the exact immutable adapter emitted by this module.
+            try:
+                canonical = python_snippet_command(original, explicit=True)
+            except ValueError:
+                return parts[2]
+            if command.strip() == canonical:
+                return original
     return parts[2]

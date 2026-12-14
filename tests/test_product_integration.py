@@ -98,6 +98,12 @@ def test_build_capacity_does_not_relax_offline_sandbox_boundaries(tmp_path):
         assert "--read-only" in args
         assert args[args.index("--cap-drop") + 1] == "ALL"
     assert run[run.index("--network") + 1] == "none"
+    install_env = [
+        install[index + 1] for index, value in enumerate(install) if value == "--env"
+    ]
+    run_env = [run[index + 1] for index, value in enumerate(run) if value == "--env"]
+    assert "TMPDIR=/output/tmp" in install_env
+    assert "TMPDIR=/tmp" in run_env
 
 
 @pytest.fixture(scope="session")
@@ -560,3 +566,189 @@ def test_real_nonroot_container_can_write_its_owned_bind_mount(sandbox_output):
         sandbox_output, ["python -c " + shlex.quote(source)]
     )
     assert (sandbox_output / "repo/generated.txt").read_text() == "actual sandbox write"
+
+
+def test_wheel_install_is_independent_of_checkout_and_keeps_runtime_resources(
+    product_runtime,
+):
+    import hashlib
+    import json
+    import uuid
+    from repo2demo import execute
+    from repo2demo.ingest import snapshot
+    from repo2demo.security import dump, host
+
+    root = Path(__file__).resolve().parents[1]
+    proof_dir = DATA / "proofs" / ("wheel-" + uuid.uuid4().hex[:8])
+    folder = proof_dir / "sandbox"
+    snapshot(root, folder / "repo")
+    (folder / "home").mkdir()
+    proof = {
+        "purpose": "Actual Docker-built wheel installed in a clean venv; no editable checkout fallback",
+        "source_commit": host(["git", "rev-parse", "HEAD"], cwd=root),
+        "runtime_image": execute.IMAGE,
+        "network_during_install": "bridge",
+        "network_during_probe": "none",
+        "build_workspace": "/tmp/wheel-source inside the bounded container tmpfs; wheel and installed venv remain external",
+    }
+    try:
+        proof["install_events"] = capture(
+            folder,
+            TERMINAL_RUNNER,
+            [
+                "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+                "python -c "
+                + shlex.quote(
+                    "import shutil;shutil.copytree('/output/repo','/tmp/wheel-source',ignore=shutil.ignore_patterns('._*','__pycache__'))"
+                ),
+                "cd /tmp/wheel-source && python -m pip wheel . --no-deps --wheel-dir /output/wheelhouse",
+                "python -m pip install /output/wheelhouse/repo2demo-*.whl",
+            ],
+            network=True,
+            deadline=time.monotonic() + 240,
+            stage="install",
+            prepare_access=True,
+        )
+        probe = (
+            "import importlib.metadata as metadata, importlib.resources as resources, json\n"
+            "from pathlib import Path\nimport repo2demo\n"
+            "module = Path(repo2demo.__file__).resolve()\n"
+            "assert module.is_relative_to(Path('/output/venv'))\n"
+            "assert not module.is_relative_to(Path('/output/repo'))\n"
+            "package = resources.files('repo2demo')\n"
+            "prompts = ['plan.txt', 'narrate.txt', 'verify.txt', 'functionality.txt']\n"
+            "runtimes = ['python.Dockerfile', 'browser.Dockerfile']\n"
+            "for name in prompts:\n    assert package.joinpath('prompts', name).is_file(), name\n"
+            "for name in runtimes:\n    assert package.joinpath('runtime', name).is_file(), name\n"
+            "print('WHEEL_PROBE=' + json.dumps({'version': metadata.version('repo2demo'), 'module': str(module), 'prompts': prompts, 'runtime_files': runtimes}, sort_keys=True))"
+        )
+        proof["offline_events"] = capture(
+            folder,
+            TERMINAL_RUNNER,
+            [
+                "cd /output/home && python -I -c " + shlex.quote(probe),
+                "cd /output/home && repo2demo --help",
+                "cd /output/home && repo2demo doctor --help",
+                "cd /output/home && repo2demo setup --help",
+            ],
+            network=False,
+            deadline=time.monotonic() + 45,
+            stage="run",
+        )
+        lines = evidence(proof["offline_events"])
+        probe_line = next(
+            line["text"] for line in lines if line["text"].startswith("WHEEL_PROBE=")
+        )
+        proof["installed_package"] = json.loads(probe_line.removeprefix("WHEEL_PROBE="))
+        wheels = list((folder / "wheelhouse").glob("repo2demo-*.whl"))
+        assert len(wheels) == 1 and not wheels[0].is_symlink()
+        proof["wheel"] = str(wheels[0])
+        proof["wheel_sha256"] = hashlib.sha256(wheels[0].read_bytes()).hexdigest()
+        exits = [row for row in proof["offline_events"] if row["kind"] == "exit"]
+        assert len(exits) == 4 and all(row["code"] == 0 for row in exits)
+        output = "\n".join(line["text"] for line in lines)
+        assert "repo2demo doctor" in output and "repo2demo setup" in output
+        proof["success"] = True
+    except Exception as exc:
+        proof["success"] = False
+        proof["error"] = str(exc)
+        if isinstance(exc, execute.SandboxError):
+            proof["failed_events"] = exc.events
+        raise
+    finally:
+        dump(proof_dir / "proof.json", proof)
+    print("WHEEL_DISTRIBUTION_PROOF " + str(proof_dir / "proof.json"))
+
+
+def test_real_large_wheel_scratch_uses_data_mount_and_offline_returns_to_tmp(
+    sandbox_output,
+):
+    source = (
+        "import os, tempfile\n"
+        "assert tempfile.gettempdir() == '/output/tmp'\n"
+        "assert os.getuid() > 0\n"
+        "block = b'x' * (1024 * 1024)\n"
+        "with tempfile.NamedTemporaryFile() as stream:\n"
+        "    for _ in range(640):\n        stream.write(block)\n"
+        "    stream.flush()\n"
+        "    assert os.fstat(stream.fileno()).st_size == 640 * 1024 * 1024\n"
+        "print('640 MiB wheel scratch available on output mount')"
+    )
+    events = capture(
+        sandbox_output,
+        TERMINAL_RUNNER,
+        ["python -c " + shlex.quote(source)],
+        network=True,
+        deadline=time.monotonic() + 90,
+        stage="install",
+        prepare_access=True,
+    )
+    assert "640 MiB wheel scratch available on output mount" in [
+        row["text"] for row in evidence(events)
+    ]
+    assert "offline temp remains /tmp" in _run(
+        sandbox_output,
+        [
+            "python -c "
+            + shlex.quote(
+                "import tempfile;assert tempfile.gettempdir() == '/tmp';print('offline temp remains /tmp')"
+            )
+        ],
+    )
+
+
+def test_capture_stops_running_process_when_periodic_data_reserve_is_exhausted(
+    monkeypatch, tmp_path
+):
+    import sys
+    from repo2demo import execute
+
+    # This is our trusted mock recorder on the host, never target-repository code.
+    recorder = (
+        "import json,time\n"
+        "start=time.monotonic()\n"
+        "for _ in range(200):\n"
+        " print(json.dumps({'kind':'output','index':0,'t':time.monotonic()-start,'data':'fixture active\\n'}),flush=True)\n"
+        " time.sleep(.05)"
+    )
+    real_popen = execute.subprocess.Popen
+    children = []
+    removals = []
+    reserve_calls = []
+
+    def spawn(*args, **kwargs):
+        child = real_popen(*args, **kwargs)
+        children.append(child)
+        return child
+
+    def host(args, **kwargs):
+        if args[:3] == ["docker", "rm", "-f"]:
+            removals.append(args)
+            for child in children:
+                if child.poll() is None:
+                    child.terminate()
+        return "fixture-image"
+
+    def reserve():
+        reserve_calls.append(time.monotonic())
+        if len(reserve_calls) > 1:
+            raise RuntimeError("disk_guard: synthetic data reserve exhausted")
+
+    monkeypatch.setattr(execute, "check_disk", lambda: None)
+    monkeypatch.setattr(execute, "check_capture_reserve", reserve)
+    monkeypatch.setattr(execute, "docker_args", lambda *args: [sys.executable])
+    monkeypatch.setattr(execute, "host", host)
+    monkeypatch.setattr(execute.subprocess, "Popen", spawn)
+    with pytest.raises(execute.SandboxError, match="disk_guard") as failure:
+        execute.capture(
+            tmp_path,
+            recorder,
+            ["fixture payload; never executed"],
+            network=False,
+            deadline=time.monotonic() + 5,
+            stage="run",
+        )
+    assert len(reserve_calls) >= 2
+    assert failure.value.events
+    assert removals
+    assert all(child.poll() is not None for child in children)
