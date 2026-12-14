@@ -4,8 +4,17 @@ from __future__ import annotations
 
 import json
 import sys
+from functools import partial
 
 from .security import scrub
+
+
+def _disable_thinking(tokenizer) -> None:
+    object.__setattr__(
+        tokenizer,
+        "apply_chat_template",
+        partial(tokenizer.apply_chat_template, enable_thinking=False),
+    )
 
 
 def main() -> None:
@@ -32,6 +41,7 @@ def main() -> None:
                 loaded = load(
                     cfg["model"], tokenizer_config={"trust_remote_code": False}
                 )
+                _disable_thinking(loaded[1])
                 constrained = outlines.from_mlxlm(*loaded)
                 progress(
                     f"model ready; active {mx.get_active_memory() // 1048576} MiB, cached {mx.get_cache_memory() // 1048576} MiB"

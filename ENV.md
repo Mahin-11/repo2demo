@@ -44,4 +44,4 @@ Historical v0.1 validation and freeze records are preserved in `eval/baseline-v0
 
 Product sandbox images: `repo2demo-python:0.2` and `repo2demo-tools:0.2`. Installation: 2 CPUs, 3072 MiB memory (no swap expansion), 2 GiB executable Linux tmpfs at `/tmp`. Offline execution: 2 CPUs, 1536 MiB memory, 128 MiB noexec tmpfs at `/tmp`. Host UID/GID mapping remains non-root. Source virtualenv pip shims and editable local installation preserve the pinned source origin. Actual package inventory: `env/product-runtime-versions.json`.
 
-Current portable unit validation: 262 passed; Docker integration is run separately, including real wheel installation outside the checkout and actual sandbox/composition fixtures. Public repository acceptance and dogfood outcomes are recorded separately from test fixtures.
+Current portable unit validation: 263 passed; Docker integration is run separately, including real wheel installation outside the checkout and actual sandbox/composition fixtures. Public repository acceptance and dogfood outcomes are recorded separately from test fixtures.
