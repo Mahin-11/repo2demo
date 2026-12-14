@@ -58,37 +58,72 @@ DOM_SANITIZER = r"""() => {
 # DOM and media sanitization occurs before each frame is persisted. No raw browser
 # video is ever written. The capture is explicitly labeled as sampled (2 fps).
 WEB_RUNNER = r"""
-import sys,json,time,subprocess,os,re
+import sys,json,time,subprocess,os,re,signal
+from collections import deque
+from threading import Thread
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-cfg=json.loads(sys.argv[1]);start=time.monotonic();server=subprocess.Popen(['/bin/sh','-c',cfg['server']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+cfg=json.loads(sys.argv[1]);start=time.monotonic()
+server=subprocess.Popen(['/bin/sh','-c',cfg['server']],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+server_tail=deque(maxlen=16)
+def read_server_output():
+ try:
+  while True:
+   block=os.read(server.stdout.fileno(),4096)
+   if not block:break
+   server_tail.append(block)
+ except (OSError,ValueError):pass
+reader=Thread(target=read_server_output,daemon=True);reader.start()
+def server_exited():
+ status=server.poll()
+ if status is not None:
+  reader.join(timeout=.2)
+  raise RuntimeError('Web server exited before recording completed (status '+str(status)+')')
 sanitize=__DOM_SANITIZER_LITERAL__
-with sync_playwright() as pw:
- browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
- page=browser.new_page(viewport={'width':1600,'height':900})
- page.route('**/*',lambda route:route.continue_() if route.request.url.startswith('http://127.0.0.1:'+str(cfg['port'])+'/') or route.request.url.startswith('data:') else route.abort())
- url='http://127.0.0.1:'+str(cfg['port'])+cfg['path']
- for attempt in range(80):
-  try:
-   response=page.goto(url,timeout=2000)
-   if response and response.status<400:break
-  except Exception:time.sleep(.25)
- else:raise RuntimeError('Web server not ready')
- out=Path('/output/browser');out.mkdir(exist_ok=True)
- def frames(label,count=4):
-  for j in range(count):
-   page.evaluate(sanitize);t=time.monotonic()-start;name=str(len(list(out.glob('*.png')))).zfill(5)+'.png'
-   page.screenshot(path=str(out/name))
-   print(json.dumps({'kind':'frame','t':t,'index':0,'file':name,'data':label+': '+page.locator('body').inner_text()[:2000]}),flush=True)
-   time.sleep(.5)
- frames('Page loaded')
- for item in cfg['interactions']:
-  target=page.locator(item['selector']).first
-  if item['action']=='fill':target.fill(item['value'],timeout=5000)
-  elif item['action']=='press':target.press(item['value'],timeout=5000)
-  else:target.click(timeout=5000)
-  frames(item['action']+' '+item['selector'])
- browser.close()
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  page=browser.new_page(viewport={'width':1600,'height':900})
+  page.route('**/*',lambda route:route.continue_() if route.request.url.startswith('http://127.0.0.1:'+str(cfg['port'])+'/') or route.request.url.startswith('data:') else route.abort())
+  url='http://127.0.0.1:'+str(cfg['port'])+cfg['path'];startup_deadline=time.monotonic()+60
+  while time.monotonic()<startup_deadline:
+   server_exited()
+   try:
+    response=page.goto(url,timeout=1500)
+    if response and response.status<400:break
+   except Exception:pass
+   time.sleep(.2)
+  else:raise RuntimeError('Web server not ready within 60 seconds')
+  out=Path('/output/browser');out.mkdir(exist_ok=True)
+  def frames(label,count=4):
+   for j in range(count):
+    server_exited();page.evaluate(sanitize);t=time.monotonic()-start;name=str(len(list(out.glob('*.png')))).zfill(5)+'.png'
+    page.screenshot(path=str(out/name))
+    print(json.dumps({'kind':'frame','t':t,'index':0,'file':name,'data':label+': '+page.locator('body').inner_text()[:2000]}),flush=True)
+    time.sleep(.5)
+  frames('Page loaded')
+  for item in cfg['interactions']:
+   server_exited();target=page.locator(item['selector']).first
+   if item['action']=='fill':target.fill(item['value'],timeout=5000)
+   elif item['action']=='press':target.press(item['value'],timeout=5000)
+   else:target.click(timeout=5000)
+   frames(item['action']+' '+item['selector'])
+  browser.close()
+except Exception as exc:
+ tail=b''.join(server_tail).decode('utf-8','replace')[-16000:]
+ print(json.dumps({'kind':'output','t':time.monotonic()-start,'index':0,'data':'Web recording failed: '+str(exc)+'\nServer output (bounded tail):\n'+tail}),flush=True)
+ raise
+finally:
+ if server.poll() is None:
+  try:os.killpg(server.pid,signal.SIGTERM)
+  except ProcessLookupError:pass
+  try:server.wait(timeout=2)
+  except subprocess.TimeoutExpired:
+   try:os.killpg(server.pid,signal.SIGKILL)
+   except ProcessLookupError:pass
+   server.wait(timeout=2)
+ reader.join(timeout=.2)
+ server.stdout.close()
 print(json.dumps({'kind':'exit','t':time.monotonic()-start,'index':0,'code':0,'data':''}),flush=True)
 """.replace("__DOM_SANITIZER_LITERAL__", repr(DOM_SANITIZER))
 

@@ -19,7 +19,42 @@ def slim(value):
 
 def generation_schema(kind: str, payload: dict) -> dict:
     if kind == "plan":
-        return slim(Plan.model_json_schema())
+        schema = slim(Plan.model_json_schema())
+        demo = schema["$defs"]["Demo"]
+        common = {
+            key: value
+            for key, value in demo["properties"].items()
+            if key not in {"python", "command"}
+        }
+        required = demo.get("required", [])
+        demo.clear()
+        demo["oneOf"] = [
+            {
+                "type": "object",
+                "properties": common | {field: {"type": "string", "minLength": 1}},
+                "required": required + [field],
+                "additionalProperties": False,
+            }
+            for field in ("python", "command")
+        ]
+        return schema
+    if kind == "functionality":
+        ids = [line["id"] for line in payload["evidence"]]
+        return {
+            "type": "object",
+            "properties": {
+                "functional": {"type": "boolean"},
+                "evidence_ids": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ids},
+                    "minItems": 0,
+                    "maxItems": 6,
+                },
+                "reason": {"type": "string", "maxLength": 500},
+            },
+            "required": ["functional", "evidence_ids", "reason"],
+            "additionalProperties": False,
+        }
     if kind == "verify":
         count = len(payload["captions"])
         return {

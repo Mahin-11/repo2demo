@@ -6,6 +6,7 @@ import hashlib
 import os
 import re
 import shutil
+import stat
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -199,6 +200,7 @@ def source_files(root: Path):
                     yield Path(directory) / name
 
         paths = walk()
+    checked_directories: dict[Path, bool] = {}
     for path in paths:
         rel = path.relative_to(root)
         if any(
@@ -208,13 +210,28 @@ def source_files(root: Path):
             for part in rel.parts
         ):
             continue
-        if (
-            any(
-                (root.joinpath(*rel.parts[:n])).is_symlink()
-                for n in range(1, len(rel.parts) + 1)
-            )
-            or not path.is_file()
-        ):
+        # Public clones are inert on the host. Check each directory once instead
+        # of repeating all ancestor lstats for every file on a slow external disk.
+        allowed = True
+        for n in range(1, len(rel.parts)):
+            directory = root.joinpath(*rel.parts[:n])
+            if directory not in checked_directories:
+                try:
+                    checked_directories[directory] = stat.S_ISDIR(
+                        directory.lstat().st_mode
+                    )
+                except OSError:
+                    checked_directories[directory] = False
+            if not checked_directories[directory]:
+                allowed = False
+                break
+        if not allowed:
+            continue
+        try:
+            metadata = path.lstat()
+        except OSError:
+            continue
+        if not stat.S_ISREG(metadata.st_mode):
             continue
         if path.suffix.lower() in {
             ".mp4",
@@ -229,13 +246,24 @@ def source_files(root: Path):
             ".gz",
         }:
             continue
-        if path.stat().st_size <= 5_000_000:
+        if metadata.st_size <= 5_000_000:
             yield path
+
+
+def remove_snapshot(path: Path) -> None:
+    """Remove an owned snapshot, tolerating only files already removed by exFAT."""
+
+    def disappeared(function, filename, error):
+        if not isinstance(error[1], FileNotFoundError):
+            raise error[1]
+
+    shutil.rmtree(path, onerror=disappeared)
 
 
 def snapshot(root: Path, destination: Path) -> None:
     """No symlinks, special files, .env, or git config/credentials enter the mount."""
     destination.mkdir(parents=True, exist_ok=True)
+    created_directories = {destination}
     for path in source_files(root):
         rel = path.relative_to(root)
         if any(
@@ -248,7 +276,9 @@ def snapshot(root: Path, destination: Path) -> None:
         if path.is_symlink() or not path.is_file():
             continue
         dest = destination / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.parent not in created_directories:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            created_directories.add(dest.parent)
         shutil.copyfile(path, dest)
         dest.chmod(0o644)
 

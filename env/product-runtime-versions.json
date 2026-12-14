@@ -1,0 +1,10 @@
+{
+  "repo2demo-python:0.2": {
+    "id": "sha256:6c3208d8120c014677c10c06589fe6ed6e9f4c65976c8fdbc722baae09a078a5",
+    "versions": "Python 3.11.14\ngcc (Debian 12.2.0-14+deb12u1) 12.2.0\n1.8.1"
+  },
+  "repo2demo-tools:0.2": {
+    "id": "sha256:106e3c89d8aaf2a9c24fc1ac41ac7e2b8c414c285847408bcadfb0d436c2da47",
+    "versions": "Python 3.11.14\ngcc (Debian 12.2.0-14+deb12u1) 12.2.0\n1.8.1\nv18.20.4\n9.2.0\nChromium 156.0.8078.149 built on Debian GNU/Linux 12 (bookworm)\nVersion: 1.62.0\nWARNING: The directory '/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+  }
+}

@@ -88,6 +88,20 @@ def narrate(llm: LLM, context: dict, lines: list[dict]) -> tuple[Narration, dict
                     "final_pass_rate": 1.0,
                 }
             payload["repair_errors"] = errors
+            payload["previous_captions"] = [
+                cap.model_dump() for cap in narration.captions
+            ]
+            payload["verifier_feedback"] = result
+            rejected = {
+                line_id
+                for cap, supported, precise in zip(narration.captions, good, exact)
+                if not (supported and precise)
+                for line_id in cap.line_ids
+            }
+            if rejected:
+                payload["evidence"] = [
+                    row for row in payload["evidence"] if row["id"] not in rejected
+                ]
         except (ValueError, TypeError) as exc:
             attempts.append({"attempt": attempt + 1, "errors": [str(exc)]})
             payload["repair_errors"] = [str(exc)]

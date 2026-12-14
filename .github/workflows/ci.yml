@@ -16,3 +16,18 @@ jobs:
       - run: python -m pip install -c env/runtime-constraints.txt -e '.[test]'
       - run: pytest -q
       - run: python scripts/scan_secrets.py
+
+  docker-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO2DEMO_DATA: ${{ runner.temp }}/repo2demo
+      REPO2DEMO_DISK_GUARD: data
+      REPO2DEMO_TEST_DOCKER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -c env/runtime-constraints.txt -e '.[test]'
+      - run: python -m pytest -q tests/test_product_integration.py

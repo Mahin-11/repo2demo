@@ -1,0 +1,60 @@
+{
+  "protocol": "observed-execution-v1",
+  "base_commit": "95df2a9b902410079f6abda549f89add5326e5bd",
+  "base_completed": {
+    "selected": 15,
+    "completed": 15,
+    "artifact_successes": 5,
+    "awaiting_review": 0,
+    "successes": 4,
+    "success_rate": 0.26666666666666666,
+    "failures": {
+      "unclear": 6,
+      "install error": 1,
+      "caption grounding rejected": 1,
+      "functional review rejected": 1,
+      "timeout": 2
+    }
+  },
+  "base_case_commits": {
+    "psf/black": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "Textualize/rich": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pallets/click": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "fastapi/typer": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "httpie/cli": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "astral-sh/ruff": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "psf/requests": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "more-itertools/more-itertools": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pydantic/pydantic": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "jmespath/jmespath.py": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pallets/flask": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "bottlepy/bottle": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "streamlit/streamlit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "Textualize/textual": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "chmln/sd": "95df2a9b902410079f6abda549f89add5326e5bd"
+  },
+  "affected_replay": {
+    "repo": "httpie/cli",
+    "reason": "localhost fixture alias repair; no prompt/model changes",
+    "implementation_commit": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f",
+    "video_sha256": "69acddf33db3be5dde4a6dfb244cf62a285285d0a706c6a21ef26350ab40d8de"
+  },
+  "heldout": "Not started; freeze marker will identify clean pre-test commit",
+  "final_case_commits": {
+    "psf/black": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "Textualize/rich": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pallets/click": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "fastapi/typer": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "httpie/cli": "50f86b3d547ff2939b6b88d2a81eae78466dfa0f",
+    "astral-sh/ruff": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "psf/requests": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "more-itertools/more-itertools": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pydantic/pydantic": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "jmespath/jmespath.py": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "pallets/flask": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "bottlepy/bottle": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "streamlit/streamlit": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "Textualize/textual": "95df2a9b902410079f6abda549f89add5326e5bd",
+    "chmln/sd": "95df2a9b902410079f6abda549f89add5326e5bd"
+  }
+}

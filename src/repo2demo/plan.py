@@ -5,20 +5,22 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .commands import extract_python_source
 from .llm import LLM
 from .models import Plan
 
 FORMAT = {
     "project_type": "choose one of project_types",
-    "install": ["python -m pip install -e ."],
+    "install": [],
     "demos": [
         {
-            "command": "real command",
+            "python": "one real Python example as source, with normal quotes and newlines",
             "expected": "observable behavior",
             "success_contains": ["literal output"],
         }
     ],
     "story": "short factual demo intent",
+    "files": {},
     "server": None,
     "port": 8000,
     "path": "/",
@@ -36,7 +38,14 @@ class PlanError(ValueError):
 
 
 def readme_evidence(text: str) -> str:
-    blocks = re.findall(r"```[^\n]*\n(.*?)```", text, re.S)
+    fences = re.findall(r"```([^\n]*)\n(.*?)```", text, re.DOTALL)
+    fences.sort(
+        key=lambda item: (
+            item[0].strip().lower() not in {"python", "py", "pycon"},
+            item[0].strip().lower() in {"mermaid", "json", "yaml", "toml"},
+        )
+    )
+    blocks = [body for _, body in fences]
     head = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", text)[:450]
     return (
         head
@@ -77,16 +86,27 @@ def make_plan(
             break
     compact["documents"] = docs
     compact["source_examples"] = context.get("source_examples", {})
+    repair_plan = previous
+    if previous is not None:
+        repair_plan = {key: value for key, value in previous.items()}
+        repair_plan["demos"] = []
+        for demo in previous.get("demos", []):
+            item = dict(demo)
+            source = extract_python_source(item.get("command") or "")
+            if source:
+                item.pop("command", None)
+                item["python"] = source
+            repair_plan["demos"].append(item)
     payload = {
         "repository": compact,
-        "previous_plan": previous,
+        "previous_plan": repair_plan,
         "error": error[-1800:],
         "format": FORMAT,
         "project_types": ["CLI", "Python library", "web app", "notebook-ish", "other"],
         "task": (
-            "Return ONLY the JSON demo plan now. Choose one minimal actual source example, not extra features. success_contains must be literal visible output, not descriptive words. Omit unused fields and never copy placeholder values."
+            "Return ONLY the JSON demo plan now. Copy one actual documented source operation. For Python code use the python field with normal source, NEVER nested shell quotes or python -c. For executable CLI commands use command instead. Prefer an existing runnable example file. Generated web app or fixtures go in files and are referenced as /output/demo/<name>. success_contains is advisory literal output. Omit unused fields and never copy placeholders."
             + (
-                " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax failed, use a raw multiline Python snippet with real newlines, not semicolon-separated decorators/functions."
+                " REPAIR REQUIRED: the previous plan failed. Correct the supplied error; do not repeat the failed code or missing API. If output assertions alone failed, use the actual output text. If Python syntax or quoting failed, replace command with python source using real newlines; omit command entirely. If installation failed, correct the dependency or local path rather than repeating it."
                 if previous is not None
                 else ""
             )

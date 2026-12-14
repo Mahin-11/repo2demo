@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -21,6 +22,7 @@ class Failure(StrEnum):
     UNCLEAR = "unclear"
     INFRA = "infrastructure unavailable"
     GROUNDING = "caption grounding rejected"
+    FUNCTIONAL = "no functional demonstration"
 
 
 class Interaction(Strict):
@@ -30,9 +32,20 @@ class Interaction(Strict):
 
 
 class Demo(Strict):
-    command: str = Field(min_length=1, max_length=5000)
+    python: str | None = Field(default=None, min_length=1, max_length=3500)
+    command: str | None = Field(default=None, min_length=1, max_length=5000)
     expected: str = Field(min_length=1, max_length=500)
-    # Literal observable output assertions, not a free-form LLM success judgment.
+
+    @model_validator(mode="after")
+    def source_transport(self) -> Demo:
+        if (self.python is None) == (self.command is None):
+            raise ValueError("Choose exactly one: python source or shell command")
+        if self.python is not None:
+            self.command = python_snippet_command(self.python, explicit=True)
+            self.python = None
+        return self
+
+    # Advisory predictions; actual recorded output is authoritative.
     success_contains: list[str] = Field(min_length=1, max_length=4)
 
 
@@ -41,6 +54,7 @@ class Plan(Strict):
     install: list[str] = Field(max_length=6)
     demos: list[Demo] = Field(min_length=1, max_length=3)
     story: str = Field(min_length=1, max_length=600)
+    files: dict[str, str] = Field(default_factory=dict, max_length=6)
     server: str | None = Field(default=None, max_length=5000)
     port: int = Field(default=8000, ge=0, le=65535)
     path: str = Field(default="/", max_length=200)
@@ -51,6 +65,23 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def policy(self) -> Plan:
+        if sum(len(value) for value in self.files.values()) > 24000:
+            raise ValueError("Demo helper files exceed 24,000 characters")
+        for name, content in self.files.items():
+            path = PurePosixPath(name)
+            if (
+                not re.fullmatch(r"[A-Za-z0-9_./-]+", name)
+                or path.is_absolute()
+                or any(
+                    part in {".", ".."} or part.startswith(".") for part in path.parts
+                )
+                or "//" in name
+                or name.endswith("/")
+                or len(content) > 6000
+            ):
+                raise ValueError(
+                    "Demo files need safe relative names under /output/demo and at most 6,000 characters each"
+                )
         for demo in self.demos:
             demo.command = python_snippet_command(demo.command)
         if self.server:
@@ -102,7 +133,8 @@ class Narration(Strict):
 def classify(message: str, stage: str = "run") -> Failure:
     s = message.lower()
     if (
-        "disk_guard" in s
+        "data_directory" in s
+        or "disk_guard" in s
         or "cannot connect to the docker" in s
         or "daemon" in s
         or "infrastructure" in s
@@ -135,4 +167,6 @@ def classify(message: str, stage: str = "run") -> Failure:
         return Failure.ENTRY
     if "grounding" in s:
         return Failure.GROUNDING
+    if "functional demonstration" in s:
+        return Failure.FUNCTIONAL
     return Failure.UNCLEAR

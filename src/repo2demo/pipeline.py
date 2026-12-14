@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .compose import compose
 from .execute import BROWSER_IMAGE, IMAGE, SandboxError, run_plan
-from .ingest import ingest, snapshot
+from .ingest import ingest, remove_snapshot, snapshot
 from .llm import LLM
 from .models import Narration, Plan, classify
 from .narrate import GroundingError, narrate, verify_grounding
@@ -16,7 +16,7 @@ from .plan import PlanError, make_plan
 from .record import save_cast
 from .security import DATA, check_disk, dump, host, scrub, wall_clock
 
-PROTOCOL = "observed-execution-v1"
+PROTOCOL = "functional-execution-v2"
 
 
 def fingerprint(context: dict, settings: dict | None = None) -> str:
@@ -37,9 +37,18 @@ def fingerprint(context: dict, settings: dict | None = None) -> str:
         "settings": settings,
         "sha": context["sha"],
         "code": code.hexdigest(),
-        "image": host(["docker", "image", "inspect", IMAGE, "--format", "{{.Id}}"]),
+        "image": _runtime_identity(),
     }
     return hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()
+
+
+def _runtime_identity() -> str:
+    try:
+        return host(["docker", "image", "inspect", IMAGE, "--format", "{{.Id}}"])
+    except RuntimeError as exc:
+        raise RuntimeError(
+            "infrastructure: trusted runtime unavailable; start Docker and run repo2demo setup"
+        ) from exc
 
 
 def archive_run(work: Path, out: Path) -> None:
@@ -107,6 +116,9 @@ def _run(
         configuration = {
             "backend": backend,
             "model": llm.model,
+            "backend_identity": llm.identity()
+            if hasattr(llm, "identity")
+            else {"backend": backend, "model": llm.model},
             "timeout": timeout,
             "keep_model_warm": llm.keep_warm,
             "local_decoding": "Outlines JSON schema"
@@ -174,7 +186,7 @@ def _run(
                     folder = work / f"attempt-{attempt}" / "sandbox"
                     # Replacing only project-owned snapshot; never reuse a failed mutable dependency tree.
                     if folder.exists():
-                        shutil.rmtree(folder)
+                        remove_snapshot(folder)
                     snapshot(root, folder / "repo")
                     stage = "execute"
                     print(
@@ -182,6 +194,13 @@ def _run(
                         flush=True,
                     )
                     execution = run_plan(plan, folder, deadline)
+                    dump(folder.parent / "execution.json", execution)
+                    stage = "functional"
+                    from .functionality import assess_functionality
+
+                    functional = assess_functionality(llm, context, plan, execution)
+                    execution["functional_check"] = functional
+                    dump(folder.parent / "functional.json", functional)
                     entry.update(
                         stage="run",
                         success=True,
@@ -206,6 +225,17 @@ def _run(
                     )
                     if isinstance(exc, SandboxError):
                         dump(work / f"failed-events-{attempt}.json", exc.events)
+                    if stage == "functional" and execution is not None:
+                        dump(
+                            work / f"failed-events-{attempt}.json", execution["events"]
+                        )
+                        if hasattr(exc, "report"):
+                            dump(folder.parent / "functional.json", exc.report)
+                        observed = "\n".join(
+                            row["text"] for row in execution["evidence"][-10:]
+                        )
+                        error += "\nActual observed output:\n" + observed
+                        entry["error"] = scrub(error)
                     attempts.append(entry)
                     dump(work / "attempts.json", attempts)
                     print(
@@ -261,6 +291,7 @@ def _run(
                 Path(artifacts["video"]).read_bytes()
             ).hexdigest(),
             expected_checks=execution.get("expected_checks"),
+            functional_check=execution.get("functional_check"),
             installed_commands=execution.get("installed_commands", []),
             source_provenance=execution.get("provenance_events", []),
             grounding=grounding,
@@ -305,7 +336,43 @@ def run(
     backend: str = "local",
     llm: LLM | None = None,
 ) -> dict:
-    with wall_clock(timeout):
-        return _run(
-            source, out, sha=sha, force=force, timeout=timeout, backend=backend, llm=llm
+    started = time.monotonic()
+    owned = llm is None
+    backend_llm = llm or LLM(backend)
+    try:
+        with wall_clock(timeout):
+            return _run(
+                source,
+                out,
+                sha=sha,
+                force=force,
+                timeout=timeout,
+                backend=backend,
+                llm=backend_llm,
+            )
+    except Exception as exc:
+        result = {
+            "protocol": PROTOCOL,
+            "source": source,
+            "sha": sha,
+            "checked_out_sha": None,
+            "success": False,
+            "attempts": 0,
+            "attempt_log": [],
+            "failure_category": str(classify(str(exc), "preflight")),
+            "error": scrub(str(exc))[-6000:],
+            "duration_seconds": round(time.monotonic() - started, 3),
+            "grounding": None,
+            "artifacts": {},
+        }
+        try:
+            dump(out.expanduser().resolve() / "result.json", result)
+        except OSError:
+            result["result_persisted"] = False
+        print(
+            "FAILED " + result["failure_category"] + ": " + result["error"], flush=True
         )
+        return result
+    finally:
+        if owned:
+            backend_llm.release(force=True)

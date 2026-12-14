@@ -1,0 +1,562 @@
+"""Behavioral product regressions; target snippets execute only inside Docker.
+
+Run real sandbox checks with REPO2DEMO_TEST_DOCKER=1. Unit-only validation
+checks remain portable to CI without a Docker daemon or local model.
+"""
+
+from __future__ import annotations
+
+import os
+import shlex
+import shutil
+import tempfile
+import time
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from repo2demo.execute import capture, docker_args, prepare_runtime_images
+from repo2demo.models import Plan
+from repo2demo.record import TERMINAL_RUNNER, evidence
+from repo2demo.security import DATA
+
+
+def python_plan(source: str, expected: str = "observed result") -> Plan:
+    return Plan.model_validate(
+        {
+            "project_type": "Python library",
+            "install": [],
+            "demos": [
+                {
+                    "python": source,
+                    "expected": "Show the actual value returned by the source",
+                    "success_contains": [expected],
+                }
+            ],
+            "story": "Demonstrate one source operation",
+        }
+    )
+
+
+def test_structured_python_is_data_during_validation(tmp_path):
+    marker = tmp_path / "target-code-must-not-run-on-host"
+    source = (
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('target only')"
+    )
+    value = python_plan(source)
+    assert value.demos[0].command
+    assert not marker.exists()
+
+
+def test_structured_python_survives_cached_plan_roundtrip():
+    source = 'import json\nprint(json.dumps({"quote": "a\\"b", "literal": r"\\n"}))'
+    value = python_plan(source)
+    cached = Plan.model_validate(value.model_dump())
+    assert cached.demos[0].command == value.demos[0].command
+
+
+def test_python_source_and_shell_command_are_unambiguous():
+    base = {
+        "project_type": "Python library",
+        "install": [],
+        "story": "One operation",
+        "demos": [{"expected": "value", "success_contains": ["value"]}],
+    }
+    for data in ({}, {"python": "print(1)", "command": "echo 2"}):
+        with pytest.raises(ValidationError):
+            Plan.model_validate(base | {"demos": [base["demos"][0] | data]})
+
+
+def _tmpfs_options(args: list[str]) -> dict[str, str | bool]:
+    mount = args[args.index("--tmpfs") + 1]
+    _, options = mount.split(":", 1)
+    result = {}
+    for option in options.split(","):
+        key, sep, value = option.partition("=")
+        result[key] = value if sep else True
+    return result
+
+
+def test_build_capacity_does_not_relax_offline_sandbox_boundaries(tmp_path):
+    install = docker_args("product-build", tmp_path, True)
+    run = docker_args("product-run", tmp_path, False)
+    build_tmp = _tmpfs_options(install)
+    run_tmp = _tmpfs_options(run)
+    assert int(build_tmp["size"]) >= 256 * 1024 * 1024
+    assert int(run_tmp["size"]) <= 128 * 1024 * 1024
+    assert "exec" in build_tmp and "noexec" in run_tmp
+    for args in [install, run]:
+        uid, gid = map(int, args[args.index("--user") + 1].split(":"))
+        assert uid > 0 and gid >= 0
+        if os.getuid() > 0:
+            assert (uid, gid) == (os.getuid(), os.getgid())
+        assert args[args.index("--memory") + 1] == "1536m"
+        assert args[args.index("--memory-swap") + 1] == "1536m"
+        assert args[args.index("--cpus") + 1] == "2"
+        assert args.count("--mount") == 1
+        assert "--read-only" in args
+        assert args[args.index("--cap-drop") + 1] == "ALL"
+    assert run[run.index("--network") + 1] == "none"
+
+
+@pytest.fixture(scope="session")
+def product_runtime():
+    if os.environ.get("REPO2DEMO_TEST_DOCKER") != "1":
+        pytest.skip("Set REPO2DEMO_TEST_DOCKER=1 for actual bounded Docker checks")
+    return prepare_runtime_images(browser=False)
+
+
+@pytest.fixture
+def sandbox_output(product_runtime):
+    base = DATA / "test-product"
+    base.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="product-", dir=base))
+    (folder / "repo").mkdir()
+    from repo2demo.execute import prepare_sandbox_access
+
+    prepare_sandbox_access(folder)
+    try:
+        yield folder
+    finally:
+
+        def ignore_disappeared_companion(function, path, error):
+            # exFAT can remove ._dir automatically when its directory disappears.
+            if not isinstance(error[1], FileNotFoundError):
+                raise error[1]
+
+        shutil.rmtree(folder, onerror=ignore_disappeared_companion)
+
+
+def _run(folder: Path, commands: list[str], *, install: bool = False) -> list[str]:
+    events = capture(
+        folder,
+        TERMINAL_RUNNER,
+        commands,
+        network=install,
+        deadline=time.monotonic() + 45,
+        stage="install" if install else "run",
+    )
+    assert any(row["kind"] == "exit" and row["code"] == 0 for row in events)
+    return [row["text"] for row in evidence(events)]
+
+
+@pytest.mark.parametrize(
+    "source,expected",
+    [
+        (
+            'def decorate(fn):\n    return lambda: "Hello, " + fn()\n@decorate\ndef greeting():\n    return "World"\nprint(greeting())',
+            "Hello, World",
+        ),
+        (
+            'import json\nprint(json.dumps({"literal": r"\\n", "quote": "a\\"b", "shell": "$(uname) `id`"}, sort_keys=True))',
+            '{"literal": "\\\\n", "quote": "a\\"b", "shell": "$(uname) `id`"}',
+        ),
+        (
+            "from __future__ import annotations\n"
+            "def identity(value: MissingType) -> MissingType:\n"
+            "    return value\nprint(identity(7))",
+            "7",
+        ),
+        ("import math\nmath.sqrt(81)", "9.0"),
+        ("print(2 + 2)", "4"),
+    ],
+)
+def test_python_source_roundtrips_through_real_offline_execution(
+    sandbox_output, source, expected
+):
+    value = python_plan(source, expected)
+    output = _run(sandbox_output, [value.demos[0].command])
+    assert expected in output
+
+
+def test_real_build_tmp_can_hold_scientific_build_dependencies(sandbox_output):
+    source = (
+        "import os\nfrom pathlib import Path\n"
+        "assert os.getuid() > 0\n"
+        "with Path('/tmp/build-dependency-proof').open('wb') as stream:\n"
+        "    for _ in range(192):\n"
+        "        stream.write(b'x' * (1024 * 1024))\n"
+        "print('192 MiB build scratch available')"
+    )
+    output = _run(sandbox_output, ["python -c " + shlex.quote(source)], install=True)
+    assert "192 MiB build scratch available" in output
+    source = (
+        "import os, subprocess\nfrom pathlib import Path\n"
+        "assert not Path('/tmp/build-dependency-proof').exists()\n"
+        "script = Path('/tmp/noexec-proof')\n"
+        "script.write_text('#!/bin/sh\\necho should-not-run\\n')\n"
+        "script.chmod(0o700)\n"
+        "try:\n    subprocess.run([str(script)], check=True)\n"
+        "except PermissionError:\n    print('offline tmp is fresh and non-executable')\n"
+        "else:\n    raise AssertionError('run tmp unexpectedly executable')"
+    )
+    assert "offline tmp is fresh and non-executable" in _run(
+        sandbox_output, ["python -c " + shlex.quote(source)]
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../escape.py",
+        "/escape.py",
+        "nested/../../escape.py",
+        "nested//app.py",
+        "./app.py",
+        ".env",
+        "nested\\app.py",
+    ],
+)
+def test_generated_helper_paths_cannot_escape_even_if_plan_validation_is_bypassed(
+    tmp_path, name
+):
+    from repo2demo.execute import materialize_demo_files
+
+    folder = tmp_path / "sandbox"
+    folder.mkdir()
+    value = python_plan("print(4)")
+    value.files = {name: "print('helper')"}
+    with pytest.raises(ValueError):
+        materialize_demo_files(value, folder)
+    assert not (tmp_path / "escape.py").exists()
+    assert not (folder / "demo").exists()
+
+
+def test_generated_helpers_cannot_reuse_existing_directory_or_follow_symlinks(tmp_path):
+    from repo2demo.execute import materialize_demo_files
+
+    folder = tmp_path / "sandbox"
+    folder.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    sentinel = outside / "app.py"
+    sentinel.write_text("original source")
+    (folder / "demo").symlink_to(outside, target_is_directory=True)
+    value = python_plan("print(4)")
+    value.files = {"app.py": "replacement"}
+    with pytest.raises((ValueError, OSError)):
+        materialize_demo_files(value, folder)
+    assert sentinel.read_text() == "original source"
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"app.py": "x" * 6001},
+        {f"part{i}.py": "x" * 5000 for i in range(6)},
+        {f"part{i}.py": "x" for i in range(7)},
+    ],
+)
+def test_generated_helper_budgets_are_enforced_at_executor_boundary(tmp_path, files):
+    from repo2demo.execute import materialize_demo_files
+
+    value = python_plan("print(4)")
+    value.files = files
+    with pytest.raises(ValueError):
+        materialize_demo_files(value, tmp_path)
+    assert not (tmp_path / "demo").exists()
+
+
+def test_helper_staging_precedes_install_and_keeps_cloned_source_unchanged(
+    monkeypatch, tmp_path
+):
+    from repo2demo import execute
+
+    folder = tmp_path / "sandbox"
+    source = folder / "repo" / "app.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("original tracked source")
+    marker = tmp_path / "helper-must-not-execute-on-host"
+    helper = (
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('target only')"
+    )
+    value = python_plan("print(4)")
+    value.files = {"app.py": helper}
+    observed_stages = []
+
+    def captured(folder, script, payload, **kwargs):
+        observed_stages.append(kwargs["stage"])
+        assert (folder / "demo/app.py").read_text() == helper
+        assert source.read_text() == "original tracked source"
+        assert not marker.exists()
+        if kwargs["stage"] == "install":
+            return []
+        return [
+            {"kind": "output", "index": 0, "t": 0.1, "data": "4\n"},
+            {"kind": "exit", "index": 0, "t": 0.2, "code": 0, "data": ""},
+        ]
+
+    monkeypatch.setattr(execute, "capture", captured)
+    result = execute.run_plan(value, folder, time.monotonic() + 5)
+    assert observed_stages == ["install", "run"]
+    assert result["evidence"][0]["text"] == "4"
+    assert source.read_text() == "original tracked source"
+    assert not marker.exists()
+
+
+def test_real_source_install_and_generated_helper_use_same_clone(sandbox_output):
+    from repo2demo.execute import run_plan
+
+    repo = sandbox_output / "repo"
+    setup = (
+        "from setuptools import setup\n"
+        "setup(name='repo2demo-product-fixture', version='0.0.0', "
+        "py_modules=['product_fixture'])\n"
+    )
+    module = "def render(value):\n    return value.upper()\n"
+    (repo / "setup.py").write_text(setup)
+    (repo / "product_fixture.py").write_text(module)
+    value = Plan.model_validate(
+        {
+            "project_type": "Python library",
+            "install": [],
+            "files": {
+                "preview.py": (
+                    "from product_fixture import render\nprint(render('from clone'))\n"
+                )
+            },
+            "demos": [
+                {
+                    "command": "cd /output/demo && python preview.py",
+                    "expected": "Uppercase text from the source-installed fixture",
+                    "success_contains": ["FROM CLONE"],
+                }
+            ],
+            "story": "Exercise a cloned source API from a separate helper directory",
+        }
+    )
+    result = run_plan(value, sandbox_output, time.monotonic() + 150)
+    assert "FROM CLONE" in [row["text"] for row in result["evidence"]]
+    assert any(
+        "SOURCE_ORIGIN=file:///output/repo" in row["data"]
+        for row in result["provenance_events"]
+    )
+    assert "python -m pip install -e ." in result["installed_commands"]
+    assert (repo / "setup.py").read_text() == setup
+    assert (repo / "product_fixture.py").read_text() == module
+    assert (sandbox_output / "demo/preview.py").is_file()
+
+
+def test_explicit_data_root_expands_home_without_writing(monkeypatch):
+    from repo2demo.security import default_data_root
+
+    monkeypatch.setenv("REPO2DEMO_DATA", "~/repo2demo-configured-output")
+    assert default_data_root() == Path.home() / "repo2demo-configured-output"
+
+
+def test_public_user_data_root_falls_back_to_xdg_without_mac_drive(
+    monkeypatch, tmp_path
+):
+    from repo2demo.security import default_data_root
+
+    original = Path.is_dir
+    monkeypatch.delenv("REPO2DEMO_DATA", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "portable-data"))
+    monkeypatch.setattr(
+        Path,
+        "is_dir",
+        lambda path: False if path == Path("/Volumes/Untitled") else original(path),
+    )
+    selected = default_data_root()
+    assert selected == tmp_path / "portable-data/repo2demo"
+    assert not selected.exists()
+
+
+def test_disk_preflight_checks_existing_parent_without_creating_output(
+    monkeypatch, tmp_path
+):
+    from types import SimpleNamespace
+    from repo2demo import security
+
+    target = tmp_path / "not-created" / "runs"
+    checked = []
+    monkeypatch.setattr(security, "DATA", target)
+    monkeypatch.setenv("REPO2DEMO_DISK_GUARD", "data")
+
+    def usage(path):
+        checked.append(path)
+        return SimpleNamespace(free=security.MIN_FREE + 1)
+
+    monkeypatch.setattr(security.shutil, "disk_usage", usage)
+    security.check_disk()
+    assert checked == [tmp_path]
+    assert not target.exists()
+
+
+def test_data_path_file_and_missing_volume_get_actionable_errors(monkeypatch, tmp_path):
+    from repo2demo import security
+
+    target = tmp_path / "file"
+    target.write_text("an existing file")
+    monkeypatch.setattr(security, "DATA", target)
+    with pytest.raises(RuntimeError, match="expected a directory"):
+        security.check_disk()
+    target = Path("/Volumes/repo2demo-test-drive-not-mounted/output")
+    monkeypatch.setattr(security, "DATA", target)
+    with pytest.raises(RuntimeError, match="connect.*REPO2DEMO_DATA"):
+        security.check_disk()
+    assert not target.exists()
+
+
+def test_failed_browser_server_is_fast_and_retains_scrubbed_root_cause(sandbox_output):
+    from repo2demo.execute import BROWSER_IMAGE, SandboxError
+    from repo2demo.record import WEB_RUNNER
+
+    prepare_runtime_images(browser=True)
+    (sandbox_output / "repo/fail.py").write_text(
+        "import sys\n"
+        "print('fixture startup failed', file=sys.stderr, flush=True)\n"
+        "print('gh' + 'p_' + 'x' * 36, file=sys.stderr, flush=True)\n"
+        "sys.exit(7)\n"
+    )
+    started = time.monotonic()
+    with pytest.raises(SandboxError, match="fixture startup failed") as failure:
+        capture(
+            sandbox_output,
+            WEB_RUNNER,
+            {"server": "python fail.py", "port": 8765, "path": "/", "interactions": []},
+            network=False,
+            deadline=started + 25,
+            stage="run",
+            image=BROWSER_IMAGE,
+        )
+    text = str(failure.value)
+    assert time.monotonic() - started < 15
+    assert "status 7" in text
+    assert "[REDACTED]" in text
+    assert "gh" + "p_" + "x" * 36 not in text
+
+
+def test_missing_runtime_is_actionable_before_any_container_or_pull(
+    monkeypatch, tmp_path
+):
+    from repo2demo import execute
+
+    selected = "repo2demo-test-missing:0"
+    monkeypatch.setattr(execute, "check_disk", lambda: None)
+
+    def missing(args, **kwargs):
+        assert args[-1] == selected
+        raise RuntimeError("fixture: no local image")
+
+    def forbidden_process(*args, **kwargs):
+        raise AssertionError(
+            "Missing runtime must not start a container or registry pull"
+        )
+
+    monkeypatch.setattr(execute, "host", missing)
+    monkeypatch.setattr(execute.subprocess, "Popen", forbidden_process)
+    with pytest.raises(execute.SandboxError, match="repo2demo setup") as failure:
+        execute.capture(
+            tmp_path,
+            TERMINAL_RUNNER,
+            ["python -c 'print(4)'"],
+            network=False,
+            deadline=time.monotonic() + 5,
+            stage="run",
+            image=selected,
+        )
+    assert failure.value.events == []
+    assert failure.value.stage == "run"
+    assert "infrastructure" in str(failure.value)
+
+
+@pytest.mark.parametrize(
+    "uid,gid,expected",
+    [
+        (1001, 127, (1001, 127)),
+        (501, 20, (501, 20)),
+        (1001, 0, (1001, 0)),
+        (0, 0, (1000, 1000)),
+    ],
+)
+def test_runtime_identity_matches_host_owner_and_never_uses_root(
+    monkeypatch, uid, gid, expected
+):
+    from repo2demo import execute
+
+    monkeypatch.setattr(execute.os, "getuid", lambda: uid)
+    monkeypatch.setattr(execute.os, "getgid", lambda: gid)
+    assert execute.runtime_identity() == expected
+    assert execute.runtime_identity()[0] > 0
+
+
+def test_root_ownership_preparation_rejects_outside_existing_or_symlink_scopes(
+    monkeypatch, tmp_path
+):
+    from repo2demo import execute
+
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "repo").mkdir()
+    outside = tmp_path / "outside"
+    (outside / "repo").mkdir(parents=True)
+    real = data / "real"
+    (real / "repo").mkdir(parents=True)
+    link = data / "linked"
+    link.symlink_to(real, target_is_directory=True)
+    no_repo = data / "no-repo"
+    no_repo.mkdir()
+    linked_repo = data / "linked-repo"
+    linked_repo.mkdir()
+    (linked_repo / "repo").symlink_to(outside / "repo", target_is_directory=True)
+    calls = []
+    monkeypatch.setattr(execute, "DATA", data)
+    monkeypatch.setattr(execute.os, "getuid", lambda: 0)
+    monkeypatch.setattr(execute.os, "getgid", lambda: 0)
+    monkeypatch.setattr(
+        execute.os, "chown", lambda *args, **kwargs: calls.append((args, kwargs))
+    )
+    for folder in [data, outside, link, no_repo, linked_repo, Path("/")]:
+        with pytest.raises(ValueError):
+            execute.prepare_sandbox_access(folder)
+    assert calls == []
+
+
+def test_root_ownership_preparation_does_not_follow_repo_symlinks(
+    monkeypatch, tmp_path
+):
+    from repo2demo import execute
+
+    data = tmp_path / "data"
+    folder = data / "sandbox"
+    repo = folder / "repo"
+    repo.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    sentinel = outside / "sentinel"
+    sentinel.write_text("untouched")
+    (repo / "external-directory").symlink_to(outside, target_is_directory=True)
+    (repo / "external-file").symlink_to(sentinel)
+    calls = []
+    monkeypatch.setattr(execute, "DATA", data)
+    monkeypatch.setattr(execute.os, "getuid", lambda: 0)
+    monkeypatch.setattr(execute.os, "getgid", lambda: 0)
+    monkeypatch.setattr(
+        execute.os,
+        "chown",
+        lambda path, uid, gid, **kwargs: calls.append((Path(path), uid, gid, kwargs)),
+    )
+    execute.prepare_sandbox_access(folder)
+    assert calls
+    assert all(path.is_relative_to(folder) for path, _, _, _ in calls)
+    assert all((uid, gid) == (1000, 1000) for _, uid, gid, _ in calls)
+    assert all(options == {"follow_symlinks": False} for _, _, _, options in calls)
+    assert not any(
+        path.parent == repo / "external-directory" for path, _, _, _ in calls
+    )
+    assert sentinel.read_text() == "untouched"
+
+
+def test_real_nonroot_container_can_write_its_owned_bind_mount(sandbox_output):
+    source = (
+        "import os\nfrom pathlib import Path\n"
+        "assert os.getuid() > 0\n"
+        "Path('/output/repo/generated.txt').write_text('actual sandbox write')\n"
+        "print('non-root bind write succeeded')"
+    )
+    assert "non-root bind write succeeded" in _run(
+        sandbox_output, ["python -c " + shlex.quote(source)]
+    )
+    assert (sandbox_output / "repo/generated.txt").read_text() == "actual sandbox write"

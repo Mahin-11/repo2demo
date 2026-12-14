@@ -15,7 +15,22 @@ from pathlib import Path
 from typing import Any
 
 MIN_FREE = 8_000_000_000
-DATA = Path(os.environ.get("REPO2DEMO_DATA", "/Volumes/Untitled/repo2demo"))
+
+
+def default_data_root() -> Path:
+    configured = os.environ.get("REPO2DEMO_DATA")
+    if configured:
+        return Path(configured).expanduser()
+    external = Path("/Volumes/Untitled")
+    if external.is_dir():
+        return external / "repo2demo"
+    return (
+        Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
+        / "repo2demo"
+    )
+
+
+DATA = default_data_root()
 # Match structured credentials and well-known token formats; never persist matches.
 PATTERNS = [
     re.compile(
@@ -44,14 +59,24 @@ def scrub(text: str) -> str:
 
 
 def check_disk() -> None:
+    if DATA.exists() and not DATA.is_dir():
+        raise RuntimeError(f"data_directory: expected a directory at {DATA}")
+    if (
+        len(DATA.parts) >= 3
+        and DATA.parts[1] == "Volumes"
+        and not Path(*DATA.parts[:3]).is_dir()
+    ):
+        raise RuntimeError(
+            f"data_directory: connect the configured data drive or set REPO2DEMO_DATA: {DATA}"
+        )
     location = DATA if os.environ.get("REPO2DEMO_DISK_GUARD") == "data" else Path("/")
+    while not location.exists() and location != location.parent:
+        location = location.parent
     free = shutil.disk_usage(location).free
     if free < MIN_FREE:
         raise RuntimeError(
             f"disk_guard: {free} free bytes on {location}; minimum {MIN_FREE}; stopped new work"
         )
-    if not DATA.parent.is_dir():
-        raise RuntimeError(f"External data parent is unavailable: {DATA.parent}")
 
 
 def clean_env() -> dict[str, str]:

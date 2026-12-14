@@ -9,7 +9,7 @@ def test_python_examples_are_explicit_commands_without_host_execution(tmp_path):
         + ").write_text('never on host')"
     )
     command = python_snippet_command(source)
-    assert command.startswith("python -c ") and "ast.Interactive" in command
+    assert command.startswith("python -c ") and "sys.displayhook" in command
     assert not target.exists()
 
 

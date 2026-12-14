@@ -7,8 +7,8 @@ import math
 import os
 import re
 import selectors
+import sys
 import shlex
-import shutil
 import subprocess
 import time
 import tomllib
@@ -17,15 +17,98 @@ from pathlib import Path
 
 from .models import Plan
 from .record import TERMINAL_RUNNER, WEB_RUNNER, evidence, scrub_events
-from .security import check_disk, clean_env, dump, host, scrub
+from .security import DATA, check_disk, clean_env, dump, host, scrub
 
-IMAGE = "python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d"
-BROWSER_IMAGE = "repo2demo-tools:0.1"
+IMAGE = "repo2demo-python:0.2"
+BROWSER_IMAGE = "repo2demo-tools:0.2"
+RUNTIME_CONTEXT = Path(__file__).resolve().parent / "runtime"
+CLI_DOCKERFILE = RUNTIME_CONTEXT / "python.Dockerfile"
+BROWSER_DOCKERFILE = RUNTIME_CONTEXT / "browser.Dockerfile"
+INSTALL_TMP_BYTES = 512 * 1024 * 1024
+RUN_TMP_BYTES = 128 * 1024 * 1024
+
+
+def prepare_runtime_images(
+    *, browser: bool = False, timeout: float = 900
+) -> dict[str, str]:
+    """Prepare only project-owned tooling, before a target's execution deadline."""
+    check_disk()
+    selected = [(IMAGE, CLI_DOCKERFILE)]
+    if browser:
+        selected.append((BROWSER_IMAGE, BROWSER_DOCKERFILE))
+    deadline = time.monotonic() + timeout
+    prepared = {}
+    for image, dockerfile in selected:
+        try:
+            identity = host(
+                ["docker", "image", "inspect", "--format", "{{.Id}}", image]
+            )
+        except RuntimeError:
+            if not dockerfile.is_file():
+                raise RuntimeError(
+                    f"Trusted runtime resource is missing: {dockerfile.name}"
+                )
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Runtime setup deadline exceeded")
+            print("SETUP building trusted runtime " + image, flush=True)
+            host(
+                [
+                    "docker",
+                    "build",
+                    "--quiet",
+                    "--file",
+                    str(dockerfile),
+                    "--tag",
+                    image,
+                    str(RUNTIME_CONTEXT),
+                ],
+                timeout=remaining,
+            )
+            identity = host(
+                ["docker", "image", "inspect", "--format", "{{.Id}}", image]
+            )
+        prepared[image] = identity
+    return prepared
+
+
+def runtime_identity() -> tuple[int, int]:
+    """Match native bind ownership without ever running a container as root."""
+    uid = getattr(os, "getuid", lambda: 1000)()
+    gid = getattr(os, "getgid", lambda: 1000)()
+    return (uid, gid) if uid > 0 else (1000, 1000)
+
+
+def prepare_sandbox_access(folder: Path) -> None:
+    """Root hosts transfer only a fresh, owned DATA sandbox before installation."""
+    if getattr(os, "getuid", lambda: 1000)() != 0:
+        return
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Sandbox ownership preparation requires a real directory")
+    resolved = folder.resolve()
+    data_root = DATA.resolve()
+    if (
+        data_root == Path(data_root.anchor)
+        or resolved in {data_root, Path(resolved.anchor), Path.home().resolve()}
+        or not resolved.is_relative_to(data_root)
+    ):
+        raise ValueError(
+            "Root sandbox ownership preparation is limited to fresh DATA subdirectories"
+        )
+    repo = folder / "repo"
+    if repo.is_symlink() or not repo.is_dir():
+        raise ValueError("Fresh sandbox must contain its own real repository directory")
+    uid, gid = runtime_identity()
+    for directory, directories, files in os.walk(folder, followlinks=False):
+        os.chown(directory, uid, gid, follow_symlinks=False)
+        for name in [*directories, *files]:
+            os.chown(Path(directory) / name, uid, gid, follow_symlinks=False)
 
 
 def docker_args(
     name: str, folder: Path, network: bool, image: str = IMAGE
 ) -> list[str]:
+    uid, gid = runtime_identity()
     return [
         "docker",
         "run",
@@ -33,7 +116,7 @@ def docker_args(
         name,
         "--init",
         "--user",
-        "1000:1000",
+        f"{uid}:{gid}",
         "--cpus",
         "2",
         "--memory",
@@ -48,7 +131,9 @@ def docker_args(
         "no-new-privileges",
         "--read-only",
         "--tmpfs",
-        "/tmp:rw,nosuid,nodev," + ("exec" if network else "noexec") + ",size=134217728",
+        "/tmp:rw,nosuid,nodev,"
+        + ("exec" if network else "noexec")
+        + f",size={INSTALL_TMP_BYTES if network else RUN_TMP_BYTES}",
         "--shm-size",
         "128m",
         "--network",
@@ -131,8 +216,28 @@ def capture(
     deadline: float,
     stage: str,
     image: str = IMAGE,
+    prepare_access: bool = False,
 ) -> list[dict]:
     check_disk()
+    if prepare_access:
+        try:
+            prepare_sandbox_access(folder)
+        except (OSError, ValueError) as exc:
+            raise SandboxError(
+                "infrastructure: cannot prepare fresh sandbox ownership: " + str(exc),
+                stage,
+                [],
+            ) from exc
+    try:
+        host(["docker", "image", "inspect", image])
+    except RuntimeError as exc:
+        raise SandboxError(
+            "infrastructure: required runtime image "
+            + image
+            + " is unavailable; ensure Docker is running and run repo2demo setup",
+            stage,
+            [],
+        ) from exc
     name = "repo2demo-" + uuid.uuid4().hex[:12]
     cmd = docker_args(name, folder, network, image) + [
         "-I",
@@ -265,16 +370,74 @@ def source_install_commands(plan: Plan, repo: Path) -> list[str]:
     return commands
 
 
+def materialize_demo_files(plan: Plan, folder: Path) -> None:
+    """Stage generated harnesses outside cloned source, before untrusted install."""
+    files = plan.files
+    if not files:
+        return
+    if not isinstance(files, dict) or len(files) > 6:
+        raise ValueError("At most six generated demo files are allowed")
+    checked = []
+    total = 0
+    for name, text in files.items():
+        if not isinstance(name, str) or not isinstance(text, str):
+            raise ValueError("Generated demo files require text names and contents")
+        parts = name.split("/")
+        if (
+            not name
+            or "\\" in name
+            or any(
+                not part or part in {".", ".."} or part.startswith(".")
+                for part in parts
+            )
+            or "\x00" in name
+            or len(text) > 6000
+        ):
+            raise ValueError("Unsafe generated demo file path or oversized contents")
+        total += len(text)
+        checked.append((parts, text))
+    if total > 24000:
+        raise ValueError("Generated demo files exceed 24000 characters")
+    if folder.is_symlink():
+        raise ValueError("The sandbox folder cannot be a symlink")
+    directory = folder / "demo"
+    directory.mkdir(mode=0o700, exist_ok=False)
+    for parts, text in checked:
+        parent = directory
+        for component in parts[:-1]:
+            parent = parent / component
+            if parent.is_symlink():
+                raise ValueError("Generated demo parents cannot be symlinks")
+            parent.mkdir(mode=0o700, exist_ok=True)
+            if not parent.is_dir():
+                raise ValueError("Generated demo parent is not a directory")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(parent / parts[-1], flags, 0o644)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+            output.write(text)
+    if sys.platform == "darwin" and Path("/usr/sbin/dot_clean").exists():
+        host(["/usr/sbin/dot_clean", "-m", str(directory)], timeout=60)
+
+
 def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "home").mkdir(exist_ok=True)
+    materialize_demo_files(plan, folder)
+    runtime_image = BROWSER_IMAGE if plan.project_type == "web app" else IMAGE
     # exFAT does not implement POSIX permissions; Docker Desktop exposes this mount writable.
     setup = [
         "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
         *source_install_commands(plan, folder / "repo"),
     ]
     installed = capture(
-        folder, TERMINAL_RUNNER, setup, network=True, deadline=deadline, stage="install"
+        folder,
+        TERMINAL_RUNNER,
+        setup,
+        network=True,
+        deadline=deadline,
+        stage="install",
+        image=runtime_image,
+        prepare_access=True,
     )
     dump(folder.parent / "install-events.json", installed)
     provenance = []
@@ -287,6 +450,7 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
             network=False,
             deadline=deadline,
             stage="install",
+            image=runtime_image,
         )
     dump(folder.parent / "source-provenance.json", provenance)
     ran = capture(
@@ -305,6 +469,7 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         network=False,
         deadline=deadline,
         stage="run",
+        image=runtime_image,
     )
     lines = evidence(ran)
     checks = []
@@ -327,25 +492,6 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     if not lines and plan.project_type != "web app":
         raise SandboxError("No visible output", "run", ran)
     if plan.project_type == "web app":
-        try:
-            host(["docker", "image", "inspect", BROWSER_IMAGE])
-        except Exception:
-            from .security import DATA
-
-            archive = DATA / "tooling-image.tar"
-            if not archive.exists() or (
-                os.environ.get("REPO2DEMO_DISK_GUARD") != "data"
-                and shutil.disk_usage("/").free < 10_000_000_000
-            ):
-                raise SandboxError(
-                    "infrastructure: browser image requires at least 10 GB free before loading",
-                    "run",
-                    ran,
-                )
-            host(
-                ["docker", "image", "load", "-i", str(archive)],
-                timeout=max(1, deadline - time.monotonic()),
-            )
         web = capture(
             folder,
             WEB_RUNNER,
@@ -369,12 +515,15 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
         "evidence": lines,
         "network_during_run": "none",
         "limits": {
-            "uid": 1000,
+            "uid": runtime_identity()[0],
+            "gid": runtime_identity()[1],
             "cpus": 2,
             "memory": "1536m",
             "pids": 128,
             "browser_pids": 256 if plan.project_type == "web app" else None,
+            "install_tmp_bytes": INSTALL_TMP_BYTES,
+            "run_tmp_bytes": RUN_TMP_BYTES,
             "read_only_root": True,
         },
-        "image": IMAGE,
+        "image": runtime_image,
     }

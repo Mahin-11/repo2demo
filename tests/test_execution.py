@@ -1,6 +1,6 @@
 import pytest
 
-from repo2demo.execute import docker_args
+from repo2demo.execute import docker_args, runtime_identity
 from repo2demo.models import Narration
 from repo2demo.narrate import verify_grounding
 from repo2demo.record import scrub_events
@@ -9,13 +9,14 @@ from repo2demo.record import scrub_events
 def test_sandbox_flags(tmp_path):
     args = docker_args("test", tmp_path, False)
     for flag, value in [
-        ("--user", "1000:1000"),
+        ("--user", ":".join(map(str, runtime_identity()))),
         ("--network", "none"),
         ("--memory", "1536m"),
         ("--cap-drop", "ALL"),
         ("--log-driver", "none"),
     ]:
         assert args[args.index(flag) + 1] == value
+    assert runtime_identity()[0] > 0
     assert args.count("--mount") == 1
     assert "--privileged" not in args and "--env-file" not in args
     assert "--read-only" in args

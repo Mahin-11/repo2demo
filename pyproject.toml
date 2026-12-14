@@ -21,7 +21,7 @@ repo2demo-eval = "repo2demo.evaluate:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-repo2demo = ["prompts/*.txt"]
+repo2demo = ["prompts/*.txt", "runtime/*.Dockerfile"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
