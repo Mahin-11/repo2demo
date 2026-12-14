@@ -26,7 +26,7 @@ def candidate(
         "project_type": "Python library" if field == "python" else "CLI",
         "install": [],
         "demos": [
-            {"expected": expected, "success_contains": [success], field: transport}
+            {field: transport, "expected": expected, "success_contains": [success]}
         ],
         "story": "Execute a real operation",
     }
@@ -80,3 +80,22 @@ def test_malformed_json_error_requests_repair_without_a_previous_candidate():
     make_plan(llm, context, error=error)
     assert llm.payload["previous_plan"] is None and llm.payload["error"] == error
     assert "REPAIR REQUIRED" in llm.payload["task"]
+
+
+def test_constrained_decoder_emits_transport_before_output_predictions(plan_regex):
+    for field in ("python", "command"):
+        source_first = candidate(field=field)
+        output_first = candidate(field=field)
+        item = output_first["demos"][0]
+        transport = item.pop(field)
+        item[field] = transport
+        assert plan_regex.fullmatch(json.dumps(source_first))
+        assert not plan_regex.fullmatch(json.dumps(output_first))
+        assert Plan.model_validate(source_first) == Plan.model_validate(output_first)
+
+
+def test_generation_focuses_on_one_demo_while_public_plan_still_accepts_two(plan_regex):
+    raw = candidate()
+    raw["demos"] *= 2
+    assert len(Plan.model_validate(raw).demos) == 2
+    assert not plan_regex.fullmatch(json.dumps(raw))

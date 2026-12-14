@@ -22,6 +22,7 @@ def slim(value):
 def generation_schema(kind: str, payload: dict) -> dict:
     if kind == "plan":
         schema = slim(Plan.model_json_schema())
+        schema["properties"]["demos"]["maxItems"] = 1
         demo = schema["$defs"]["Demo"]
         common = {
             key: value
@@ -35,7 +36,7 @@ def generation_schema(kind: str, payload: dict) -> dict:
         demo["oneOf"] = [
             {
                 "type": "object",
-                "properties": common | {field: {"type": "string", "minLength": 1}},
+                "properties": {field: {"type": "string", "minLength": 1}} | common,
                 "required": required + [field],
                 "additionalProperties": False,
             }
