@@ -102,3 +102,35 @@ def test_noop_python_is_rejected_before_install_but_web_smoke_is_allowed():
         "interactions": [{"action": "click", "selector": "button"}] * 2,
     }
     assert Plan.model_validate(web).server == "python app.py"
+
+
+def test_repairs_keep_root_cause_when_installer_tail_is_generic():
+    from repo2demo.diagnostics import failure_excerpt
+
+    root = "error: [Errno 1] Operation not permitted: /tmp/pkg/._PKG-INFO"
+    events = [{"kind": "output", "data": root + "\n" + ("generic pip advice\n" * 300)}]
+    message = "metadata-generation-failed\n" + ("generic pip advice\n" * 300)
+    result = failure_excerpt(message, events)
+    assert "._PKG-INFO" in result and "[Errno 1]" in result
+    assert len(result) <= 3600
+
+
+def test_binary_placeholder_is_not_a_valid_generated_fixture():
+    import pytest
+    from pydantic import ValidationError
+    from repo2demo.models import Plan
+
+    with pytest.raises(ValidationError, match="placeholder media"):
+        Plan(
+            project_type="CLI",
+            install=[],
+            demos=[
+                {
+                    "command": "tool /output/demo/game.mp4",
+                    "expected": "frames",
+                    "success_contains": ["frames"],
+                }
+            ],
+            story="process video",
+            files={"game.mp4": "placeholder"},
+        )

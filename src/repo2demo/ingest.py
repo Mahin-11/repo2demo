@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import os
 import re
@@ -174,6 +175,7 @@ def ingest(source: str, sha: str | None = None) -> tuple[Path, dict]:
     examples.sort(
         key=lambda path: (len(path.relative_to(root).parts), path.stat().st_size)
     )
+    context["test_examples"] = find_test_examples(root, files)
     context["source_examples"] = {
         str(path.relative_to(root)): scrub(path.read_text(errors="replace")[:1800])
         for path in examples[:2]
@@ -249,6 +251,232 @@ def find_entry_points(root: Path, files: list[str]) -> list[str]:
         name for name in sorted(candidates, key=priority) if name not in declared
     ]
     return ordered[:25]
+
+
+def find_test_examples(root: Path, files: list[str]) -> dict[str, str]:
+    """Read bounded, mock-free API usage evidence; never import or run tests."""
+    samples = {"tests", "test", "docs", "examples", "example", "demo", "demos"}
+    modules = set()
+    for name in files:
+        parts = Path(name).parts
+        if len(parts) == 3 and parts[0] == "src" and parts[-1] == "__init__.py":
+            modules.add(parts[1])
+        elif len(parts) == 2 and parts[-1] == "__init__.py" and parts[0] not in samples:
+            modules.add(parts[0])
+        elif (
+            len(parts) == 1
+            and name.endswith(".py")
+            and not name.startswith(("test_", "."))
+            and Path(name).stem
+            not in {"setup", "conftest", "main", "app", "cli", "manage"}
+        ):
+            modules.add(Path(name).stem)
+    if not modules:
+        return {}
+
+    def imported(node):
+        if isinstance(node, ast.Import):
+            return {alias.asname or alias.name.split(".")[0] for alias in node.names}
+        if isinstance(node, ast.ImportFrom):
+            return {
+                alias.asname or alias.name for alias in node.names if alias.name != "*"
+            }
+        return set()
+
+    def project_import(node):
+        if isinstance(node, ast.Import):
+            return {
+                alias.asname or alias.name.split(".")[0]
+                for alias in node.names
+                if alias.name.split(".")[0] in modules
+            }
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.level == 0
+            and (node.module or "").split(".")[0] in modules
+        ):
+            return imported(node)
+        return set()
+
+    def call_root(node):
+        while isinstance(node, ast.Attribute):
+            node = node.value
+        return node.id if isinstance(node, ast.Name) else None
+
+    def literal(node, names):
+        if isinstance(node, ast.Constant):
+            return True
+        if isinstance(node, ast.Name):
+            return node.id in names
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            return all(literal(value, names) for value in node.elts)
+        if isinstance(node, ast.Dict):
+            return all(
+                key is not None and literal(key, names) and literal(value, names)
+                for key, value in zip(node.keys, node.values)
+            )
+        return (
+            isinstance(node, ast.UnaryOp)
+            and isinstance(node.op, (ast.UAdd, ast.USub))
+            and literal(node.operand, names)
+        )
+
+    selected = []
+    for name in files:
+        path = root / name
+        if path.suffix != ".py" or not path.name.startswith("test_"):
+            continue
+        try:
+            metadata = path.lstat()
+            if not stat.S_ISREG(metadata.st_mode) or not 40 <= metadata.st_size <= 4000:
+                continue
+            source = path.read_text(errors="replace")
+            tree = ast.parse(source)
+        except (OSError, SyntaxError, ValueError):
+            continue
+        forbidden = {
+            "mock",
+            "mocks",
+            "mocker",
+            "monkeypatch",
+            "patch",
+            "magicmock",
+            "asyncmock",
+            "mock_open",
+            "create_autospec",
+            "fixture",
+            "fixtures",
+        }
+        if any(
+            isinstance(node, (ast.Name, ast.arg))
+            and (node.id if isinstance(node, ast.Name) else node.arg).lower()
+            in forbidden
+            or isinstance(node, ast.Attribute)
+            and node.attr.lower() in forbidden | {"__version__", "version_info"}
+            or isinstance(node, (ast.Import, ast.ImportFrom))
+            and any(
+                part.lower() in forbidden or part == "pytest_mock"
+                for value in (
+                    [alias.name for alias in node.names]
+                    if isinstance(node, ast.Import)
+                    else [node.module or "", *[alias.name for alias in node.names]]
+                )
+                for part in value.split(".")
+            )
+            or isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value in {"--help", "--version"}
+            for node in ast.walk(tree)
+        ):
+            continue
+        imports = [
+            node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))
+        ]
+        assignments = {}
+        constants = set()
+        for node in tree.body:
+            if isinstance(node, ast.Assign):
+                names = {
+                    target.id for target in node.targets if isinstance(target, ast.Name)
+                }
+                for value in names:
+                    assignments[value] = node
+                if literal(node.value, constants):
+                    constants.update(names)
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                assignments[node.target.id] = node
+                if node.value is not None and literal(node.value, constants):
+                    constants.add(node.target.id)
+        global_functions = {
+            node.name
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        candidates = []
+        for function in tree.body:
+            if (
+                not isinstance(function, ast.FunctionDef)
+                or not function.name.startswith("test_")
+                or function.args.posonlyargs
+                or function.args.args
+                or function.args.kwonlyargs
+                or function.args.vararg
+                or function.args.kwarg
+            ):
+                continue
+            if re.search(r"(?:^|_)(?:version|help|metadata)(?:_|$)", function.name):
+                continue
+            loads = {
+                node.id
+                for node in ast.walk(function)
+                if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+            }
+            local = {
+                node.id
+                for node in ast.walk(function)
+                if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)
+            }
+            required = (loads & assignments.keys()) - local
+            if required - constants or loads & (global_functions - {function.name}):
+                continue
+            bindings = (
+                set().union(
+                    *(
+                        project_import(node)
+                        for node in [
+                            *imports,
+                            *[
+                                node
+                                for node in ast.walk(function)
+                                if isinstance(node, (ast.Import, ast.ImportFrom))
+                            ],
+                        ]
+                    )
+                )
+                - local
+            )
+            calls = [
+                node
+                for node in ast.walk(function)
+                if isinstance(node, ast.Call) and call_root(node.func) in bindings
+            ]
+            if not calls:
+                continue
+            function_constants = set(constants)
+            for node in ast.walk(function):
+                if isinstance(node, ast.Assign) and literal(
+                    node.value, function_constants
+                ):
+                    function_constants.update(
+                        target.id
+                        for target in node.targets
+                        if isinstance(target, ast.Name)
+                    )
+            count = sum(
+                all(literal(arg, function_constants) for arg in call.args)
+                and all(
+                    literal(keyword.value, function_constants)
+                    for keyword in call.keywords
+                )
+                for call in calls
+            )
+            relevant_imports = [node for node in imports if imported(node) & loads]
+            global_nodes = sorted(
+                {assignments[value] for value in required}, key=lambda node: node.lineno
+            )
+            nodes = [*relevant_imports, *global_nodes, function]
+            excerpt = scrub(
+                "\n\n".join(
+                    ast.get_source_segment(source, node) or "" for node in nodes
+                )
+            )
+            if len(excerpt) <= 1400:
+                candidates.append((-count, len(excerpt), function.lineno, excerpt))
+        if candidates:
+            choice = min(candidates)
+            selected.append((choice[:2], len(Path(name).parts), name, choice[-1]))
+    selected.sort(key=lambda value: (value[0], value[1], value[2]))
+    return {name: excerpt for _, _, name, excerpt in selected[:2]}
 
 
 def source_files(root: Path):

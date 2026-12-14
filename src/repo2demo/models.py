@@ -15,6 +15,28 @@ from .commands import (
 )
 
 
+BINARY_HELPER_SUFFIXES = {
+    ".mp4",
+    ".mov",
+    ".avi",
+    ".webm",
+    ".mkv",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".pt",
+    ".pth",
+    ".onnx",
+    ".safetensors",
+    ".zip",
+    ".tar",
+    ".gz",
+    ".pdf",
+    ".docx",
+}
+
+
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -28,6 +50,7 @@ class Failure(StrEnum):
     INFRA = "infrastructure unavailable"
     GROUNDING = "caption grounding rejected"
     FUNCTIONAL = "no functional demonstration"
+    INPUT = "needs input data"
 
 
 class Interaction(Strict):
@@ -66,6 +89,7 @@ class Plan(Strict):
     interactions: list[Interaction] = Field(default_factory=list, max_length=3)
     requires_credentials: bool = False
     requires_gpu: bool = False
+    requires_input_data: bool = False
     dockerfile: str | None = None
 
     @model_validator(mode="after")
@@ -74,6 +98,10 @@ class Plan(Strict):
             raise ValueError("Demo helper files exceed 24,000 characters")
         for name, content in self.files.items():
             path = PurePosixPath(name)
+            if path.suffix.lower() in BINARY_HELPER_SUFFIXES:
+                raise ValueError(
+                    "files accepts text helpers, not placeholder media or model bytes; generate real binary fixtures inside the sandbox or select a data-free operation"
+                )
             if (
                 not re.fullmatch(r"[A-Za-z0-9_./-]+", name)
                 or path.is_absolute()
@@ -93,6 +121,8 @@ class Plan(Strict):
             self.server = python_snippet_command(self.server)
         if self.requires_credentials or self.requires_gpu:
             raise ValueError(Failure.CREDENTIALS)
+        if self.requires_input_data:
+            raise ValueError(Failure.INPUT)
         if self.project_type != "web app":
             inactive = []
             for demo in self.demos:
@@ -188,6 +218,12 @@ def classify(message: str, stage: str = "run") -> Failure:
         return Failure.TIMEOUT
     if stage == "install":
         return Failure.INSTALL
+    if "needs input data" in s or re.search(
+        r"(?:no such file|not found|does not exist|cannot open|failed to open).{0,300}\.(?:mp4|mov|avi|webm|mkv|png|jpg|jpeg|wav)",
+        s,
+        re.DOTALL,
+    ):
+        return Failure.INPUT
     if any(
         x in s
         for x in ("no runnable", "no entry point", "command not found", "no such file")

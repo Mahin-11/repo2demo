@@ -27,6 +27,7 @@ FORMAT = {
     "interactions": [],
     "requires_credentials": False,
     "requires_gpu": False,
+    "requires_input_data": False,
     "dockerfile": None,
 }
 
@@ -72,7 +73,8 @@ def make_plan(
         ),
     )
     entry_code = context.get("entry_code", {})
-    budget = 3600 if entry_code else 5200
+    test_examples = context.get("test_examples", {})
+    budget = 2600 if test_examples else 3600 if entry_code else 5200
     docs = {}
     for key in keys:
         limit = 2800 if Path(key).name.lower().startswith("readme") else 1800
@@ -88,10 +90,16 @@ def make_plan(
     compact["documents"] = docs
     compact["source_examples"] = {
         key: value[:1400]
-        for key, value in list(context.get("source_examples", {}).items())[:2]
+        for key, value in list(context.get("source_examples", {}).items())[
+            : 1 if test_examples else 2
+        ]
     }
     compact["entry_code"] = {
-        key: value[:2000] for key, value in list(entry_code.items())[:2]
+        key: value[:1800]
+        for key, value in list(entry_code.items())[: 1 if test_examples else 2]
+    }
+    compact["test_examples"] = {
+        key: value[:1400] for key, value in list(test_examples.items())[:2]
     }
     compact["runtime_capabilities"] = {
         "python": "3.11 with C compiler",
@@ -114,7 +122,7 @@ def make_plan(
     payload = {
         "repository": compact,
         "previous_plan": repair_plan,
-        "error": error[-1800:],
+        "error": error[:2600],
         "format": FORMAT,
         "project_types": ["CLI", "Python library", "web app", "notebook-ish", "other"],
         "task": (

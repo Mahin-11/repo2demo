@@ -83,16 +83,16 @@ def test_build_capacity_does_not_relax_offline_sandbox_boundaries(tmp_path):
     run = docker_args("product-run", tmp_path, False)
     build_tmp = _tmpfs_options(install)
     run_tmp = _tmpfs_options(run)
-    assert int(build_tmp["size"]) >= 256 * 1024 * 1024
-    assert int(run_tmp["size"]) <= 128 * 1024 * 1024
+    assert int(build_tmp["size"]) == 2 * 1024 * 1024 * 1024
+    assert int(run_tmp["size"]) == 128 * 1024 * 1024
     assert "exec" in build_tmp and "noexec" in run_tmp
-    for args in [install, run]:
+    for args, memory in [(install, "3072m"), (run, "1536m")]:
         uid, gid = map(int, args[args.index("--user") + 1].split(":"))
         assert uid > 0 and gid >= 0
         if os.getuid() > 0:
             assert (uid, gid) == (os.getuid(), os.getgid())
-        assert args[args.index("--memory") + 1] == "1536m"
-        assert args[args.index("--memory-swap") + 1] == "1536m"
+        assert args[args.index("--memory") + 1] == memory
+        assert args[args.index("--memory-swap") + 1] == memory
         assert args[args.index("--cpus") + 1] == "2"
         assert args.count("--mount") == 1
         assert "--read-only" in args
@@ -102,7 +102,7 @@ def test_build_capacity_does_not_relax_offline_sandbox_boundaries(tmp_path):
         install[index + 1] for index, value in enumerate(install) if value == "--env"
     ]
     run_env = [run[index + 1] for index, value in enumerate(run) if value == "--env"]
-    assert "TMPDIR=/output/tmp" in install_env
+    assert "TMPDIR=/tmp" in install_env
     assert "TMPDIR=/tmp" in run_env
 
 
@@ -660,19 +660,19 @@ def test_wheel_install_is_independent_of_checkout_and_keeps_runtime_resources(
     print("WHEEL_DISTRIBUTION_PROOF " + str(proof_dir / "proof.json"))
 
 
-def test_real_large_wheel_scratch_uses_data_mount_and_offline_returns_to_tmp(
+def test_real_large_wheel_scratch_uses_linux_tmp_and_offline_returns_to_tmp(
     sandbox_output,
 ):
     source = (
         "import os, tempfile\n"
-        "assert tempfile.gettempdir() == '/output/tmp'\n"
+        "assert tempfile.gettempdir() == '/tmp'\n"
         "assert os.getuid() > 0\n"
         "block = b'x' * (1024 * 1024)\n"
         "with tempfile.NamedTemporaryFile() as stream:\n"
         "    for _ in range(640):\n        stream.write(block)\n"
         "    stream.flush()\n"
         "    assert os.fstat(stream.fileno()).st_size == 640 * 1024 * 1024\n"
-        "print('640 MiB wheel scratch available on output mount')"
+        "print('640 MiB wheel scratch available in Linux tmpfs')"
     )
     events = capture(
         sandbox_output,
@@ -683,7 +683,7 @@ def test_real_large_wheel_scratch_uses_data_mount_and_offline_returns_to_tmp(
         stage="install",
         prepare_access=True,
     )
-    assert "640 MiB wheel scratch available on output mount" in [
+    assert "640 MiB wheel scratch available in Linux tmpfs" in [
         row["text"] for row in evidence(events)
     ]
     assert "offline temp remains /tmp" in _run(
@@ -752,3 +752,361 @@ def test_capture_stops_running_process_when_periodic_data_reserve_is_exhausted(
     assert failure.value.events
     assert removals
     assert all(child.poll() is not None for child in children)
+
+
+@pytest.mark.parametrize(
+    "target,selected",
+    [("pkg.cli:main", "src/pkg/cli.py"), ("pkg:main", "pkg/__init__.py")],
+)
+def test_declared_entrypoint_precedes_fallback_modules_without_importing_source(
+    tmp_path, target, selected
+):
+    import json
+    from repo2demo.ingest import find_entry_points
+
+    marker = tmp_path / "must-not-import"
+    module = tmp_path / selected
+    module.parent.mkdir(parents=True)
+    module.write_text(
+        f"from pathlib import Path;Path({str(marker)!r}).write_text('bad')"
+    )
+    (tmp_path / "pyproject.toml").write_text(
+        "[project.scripts]\nrun = " + json.dumps(target) + "\n"
+    )
+    points = find_entry_points(
+        tmp_path, ["pyproject.toml", "cli.py", "examples/app.py", selected]
+    )
+    assert points[0] == selected
+    assert not marker.exists()
+
+
+def test_malicious_entrypoint_metadata_is_data_and_never_executes(tmp_path):
+    import json
+    from repo2demo.ingest import find_entry_points
+
+    marker = tmp_path / "must-not-execute-metadata"
+    target = f"__import__('pathlib').Path({str(marker)!r}).write_text('bad'):main"
+    (tmp_path / "pyproject.toml").write_text(
+        "[project.scripts]\nrun = " + json.dumps(target) + "\n"
+    )
+    points = find_entry_points(tmp_path, ["pyproject.toml", "app.py"])
+    assert points == ["app.py"]
+    assert not marker.exists()
+
+
+def test_declared_entrypoint_cannot_reintroduce_unselected_source_files(tmp_path):
+    from repo2demo.ingest import find_entry_points
+
+    module = tmp_path / "hidden/cli.py"
+    module.parent.mkdir()
+    module.write_text("raise RuntimeError('unselected source must not be imported')")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project.scripts]\nrun = "hidden.cli:main"\n'
+    )
+    assert find_entry_points(tmp_path, ["pyproject.toml", "examples/app.py"]) == [
+        "examples/app.py"
+    ]
+
+
+def test_sample_apps_cannot_outrank_live_cli_and_package_entrypoints(tmp_path):
+    from repo2demo.ingest import find_entry_points
+
+    files = [
+        "tests/cli.py",
+        "examples/__main__.py",
+        "docs/app.py",
+        "legacy/app.py",
+        "pkg/__main__.py",
+        "pkg/cli.py",
+        "app.py",
+        "main.py",
+    ]
+    points = find_entry_points(tmp_path, files)
+    assert points[:2] == ["pkg/cli.py", "pkg/__main__.py"]
+    samples = {"tests/cli.py", "examples/__main__.py", "docs/app.py"}
+    assert all(
+        points.index(real) < points.index(sample)
+        for real in set(files) - samples
+        for sample in samples
+    )
+
+
+def test_real_orchestrator_builds_three_decodable_artifacts_and_reuses_cache(
+    monkeypatch, product_runtime
+):
+    import hashlib
+    import json
+    import subprocess
+    import uuid
+    import imageio_ffmpeg
+    from PIL import Image
+    from repo2demo import pipeline
+    from repo2demo.security import dump
+
+    proof_dir = DATA / "proofs" / ("orchestrator-fixture-" + uuid.uuid4().hex[:8])
+    root = proof_dir / "synthetic-source"
+    root.mkdir(parents=True)
+    files = {
+        "setup.py": (
+            "from setuptools import setup\n"
+            "setup(name='repo2demo-orchestrator-fixture', version='0.0.0', py_modules=['orchestrator_fixture'])\n"
+        ),
+        "orchestrator_fixture.py": (
+            "def describe(values):\n"
+            "    return {'count': len(values), 'sum': sum(values), 'sorted': sorted(values)}\n"
+        ),
+        "README.md": "Synthetic orchestration fixture; not a public repository result or model-quality benchmark.\n",
+    }
+    for name, content in files.items():
+        (root / name).write_text(content)
+    identity = "https://github.com/example/repo2demo-orchestrator-fixture"
+    source_sha = "a" * 40
+    context = {
+        "name": "orchestrator_fixture",
+        "source": identity,
+        "sha": source_sha,
+        "source_digest": hashlib.sha256(
+            json.dumps(files, sort_keys=True).encode()
+        ).hexdigest(),
+        "files": list(files),
+        "documents": {"README.md": files["README.md"]},
+        "entry_points": ["orchestrator_fixture.py"],
+        "source_examples": {
+            "orchestrator_fixture.py": files["orchestrator_fixture.py"]
+        },
+    }
+    expected = ["count: 3", "sum: 10", "sorted: [2, 3, 5]"]
+
+    class FixtureLLM:
+        """Explicit test fixture: no real model, API calls, or evaluation credit."""
+
+        model = "fixture-only-no-inference"
+        keep_warm = False
+
+        def __init__(self):
+            self.calls = []
+
+        def identity(self):
+            return {"backend": "synthetic-test-fixture", "model": self.model}
+
+        def release(self, *, force=False):
+            pass
+
+        def complete(self, name, payload, max_tokens=1800):
+            self.calls.append(name)
+            if name == "plan":
+                return {
+                    "project_type": "Python library",
+                    "install": [],
+                    "demos": [
+                        {
+                            "python": (
+                                "from orchestrator_fixture import describe\n"
+                                "result = describe([5, 2, 3])\n"
+                                "for key, value in result.items():\n    print(f'{key}: {value}')"
+                            ),
+                            "expected": "Describe an actual list using the source-installed fixture",
+                            "success_contains": expected,
+                        }
+                    ],
+                    "story": "Synthetic test fixture: source API transforms a list into recorded summary values",
+                }
+            if name == "functionality":
+                assert [row["text"] for row in payload["evidence"]] == expected
+                return {
+                    "functional": True,
+                    "evidence_ids": [row["id"] for row in payload["evidence"]],
+                    "reason": "Synthetic fixture verifier cites the actual captured count, sum and sorted values from the source API call.",
+                }
+            if name == "narrate":
+                assert [row["text"] for row in payload["evidence"]] == expected
+                return {
+                    "title": payload["name"],
+                    "outro": payload["source"],
+                    "captions": [
+                        {
+                            "text": row["text"],
+                            "quote": row["text"],
+                            "line_ids": [row["id"]],
+                        }
+                        for row in payload["evidence"]
+                    ],
+                }
+            if name == "verify":
+                observed = {row["id"]: row["text"] for row in payload["evidence"]}
+                supported = [
+                    all(
+                        observed[line] == cap["quote"] == cap["text"]
+                        for line in cap["line_ids"]
+                    )
+                    for cap in payload["captions"]
+                ]
+                return {
+                    "supported": supported,
+                    "reasons": ["Exact captured fixture output"] * len(supported),
+                }
+            raise AssertionError("Unexpected fixture model stage: " + name)
+
+    def ingest(source, sha=None):
+        assert source == identity and sha == source_sha
+        return root, dict(context)
+
+    monkeypatch.setattr(pipeline, "ingest", ingest)
+    client = FixtureLLM()
+    output = proof_dir / "artifacts"
+    result = pipeline.run(
+        identity, output, sha=source_sha, force=True, timeout=180, llm=client
+    )
+    proof = {
+        "purpose": "Synthetic orchestration fixture: mock ingestion and LLM only; actual Docker source installation/execution, functional gate, deterministic caption checks and FFmpeg composition. Excluded from all evaluation metrics.",
+        "real_model_used": False,
+        "real_github_clone_used": False,
+        "result": result,
+    }
+    try:
+        assert result["success"], result
+        assert result["sha"] == result["checked_out_sha"] == source_sha
+        assert result["functional_check"]["functional"] is True
+        assert result["grounding"]["final_pass_rate"] == 1.0
+        assert result["attempts"] == 1
+        assert set(client.calls) == {"plan", "functionality", "narrate", "verify"}
+        assert "SOURCE_ORIGIN=file:///output/repo" in "".join(
+            row["data"] for row in result["source_provenance"]
+        )
+        work = Path(result["evidence_dir"])
+        assert (work / "session.cast").is_file()
+        assert (
+            json.loads((work / "attempt-1/functional.json").read_text())["functional"]
+            is True
+        )
+        assert (
+            json.loads((work / "grounding.json").read_text())["final_pass_rate"] == 1.0
+        )
+        persisted = json.loads((output / "result.json").read_text())
+        assert (
+            persisted["sha"] == source_sha
+            and persisted["functional_check"]["functional"]
+        )
+        ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+        for key, size in [("video", (1920, 1080)), ("social", (1080, 1080))]:
+            path = Path(result["artifacts"][key])
+            reader = imageio_ffmpeg.read_frames(str(path))
+            metadata = next(reader)
+            reader.close()
+            assert metadata["size"] == size
+            subprocess.run(
+                [ffmpeg, "-v", "error", "-i", str(path), "-f", "null", "-"],
+                check=True,
+                capture_output=True,
+                timeout=30,
+            )
+        with Image.open(result["artifacts"]["gif"]) as gif:
+            duration = 0
+            for index in range(gif.n_frames):
+                gif.seek(index)
+                gif.load()
+                duration += gif.info.get("duration", 0)
+            assert 9500 <= duration <= 10500
+        calls = list(client.calls)
+        video = Path(result["artifacts"]["video"])
+        modified = video.stat().st_mtime_ns
+        cached = pipeline.run(identity, output, sha=source_sha, timeout=180, llm=client)
+        assert cached["success"] and cached["cached"] is True
+        assert client.calls == calls
+        assert video.stat().st_mtime_ns == modified
+        assert cached["video_sha256"] == result["video_sha256"]
+        proof["cached_result"] = cached
+        proof["fixture_stage_calls"] = client.calls
+        proof["success"] = True
+    except Exception as exc:
+        proof["success"] = False
+        proof["error"] = str(exc)
+        raise
+    finally:
+        dump(proof_dir / "proof.json", proof)
+    print("ORCHESTRATOR_FIXTURE_PROOF " + str(proof_dir / "proof.json"))
+
+
+@pytest.fixture
+def local_install_tree(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    marker = tmp_path / "setup-must-not-run-on-host"
+    setup = f"from pathlib import Path;Path({str(marker)!r}).write_text('bad')"
+    (repo / "setup.py").write_text(setup)
+    (repo / "lib").mkdir()
+    (repo / "lib/setup.py").write_text(setup)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "setup.py").write_text(setup)
+    (repo / "outside-link").symlink_to(outside, target_is_directory=True)
+    return repo, marker
+
+
+@pytest.mark.parametrize(
+    "command,target",
+    [
+        ("pip install .", "."),
+        ("python -m pip install '.[test]'", ".[test]"),
+        ("pip3 install ./lib", "./lib"),
+        ("pip install --no-deps .", "."),
+    ],
+)
+def test_simple_local_source_installs_become_editable_without_executing_setup(
+    local_install_tree, command, target
+):
+    from repo2demo.execute import editable_source_install
+
+    repo, marker = local_install_tree
+    normalized = shlex.split(editable_source_install(command, repo))
+    assert normalized.count("-e") == 1
+    assert normalized[normalized.index("-e") + 1] == target
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install . && echo done",
+        "pip install .; echo done",
+        "pip install . | tee install.log",
+        'pip install "$PROJECT"',
+        "pip install https://example.com/package.whl",
+        "pip install ./distribution.whl",
+        "pip install ../outside",
+        "pip install ./outside-link",
+        "python -c \"print('pip install .')\"",
+        "pip install --target . remote-package",
+        "pip install --upgrade-strategy only-if-needed remote-package",
+        "pip install --unknown-option .",
+        "pip install -- .",
+        "pip install -e .",
+        "pip install --editable=.",
+    ],
+)
+def test_complex_remote_option_and_outside_installs_are_not_rewritten(
+    local_install_tree, command
+):
+    from repo2demo.execute import editable_source_install
+
+    repo, marker = local_install_tree
+    assert editable_source_install(command, repo) == command
+    assert not marker.exists()
+
+
+def test_actual_editable_commands_preserve_the_original_install_proposal(
+    local_install_tree,
+):
+    from repo2demo.execute import source_install_commands
+
+    repo, marker = local_install_tree
+    value = python_plan("import math\nprint(math.sqrt(16))")
+    value.install = ["pip install ."]
+    assert shlex.split(source_install_commands(value, repo)[0]) == [
+        "pip",
+        "install",
+        "-e",
+        ".",
+    ]
+    assert value.install == ["pip install ."]
+    assert not marker.exists()

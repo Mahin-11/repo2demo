@@ -25,8 +25,10 @@ BROWSER_IMAGE = "repo2demo-tools:0.2"
 RUNTIME_CONTEXT = Path(__file__).resolve().parent / "runtime"
 CLI_DOCKERFILE = RUNTIME_CONTEXT / "python.Dockerfile"
 BROWSER_DOCKERFILE = RUNTIME_CONTEXT / "browser.Dockerfile"
-INSTALL_TMP_BYTES = 512 * 1024 * 1024
+INSTALL_TMP_BYTES = 2 * 1024 * 1024 * 1024
 RUN_TMP_BYTES = 128 * 1024 * 1024
+INSTALL_MEMORY = "3072m"
+RUN_MEMORY = "1536m"
 
 
 def prepare_runtime_images(
@@ -110,26 +112,6 @@ def prepare_sandbox_access(folder: Path) -> None:
             os.chown(Path(directory) / name, uid, gid, follow_symlinks=False)
 
 
-def prepare_install_scratch(folder: Path) -> None:
-    """Use the existing data mount for large wheels instead of memory-backed /tmp."""
-    if folder.is_symlink() or not folder.is_dir():
-        raise ValueError("Installation scratch requires a real sandbox directory")
-    root_host = getattr(os, "getuid", lambda: 1000)() == 0
-    if root_host:
-        _validate_root_sandbox(folder)
-    scratch = folder / "tmp"
-    if scratch.is_symlink():
-        raise ValueError("Installation scratch cannot be a symlink")
-    if scratch.exists():
-        if not scratch.is_dir():
-            raise ValueError("Installation scratch must be a directory")
-        return
-    scratch.mkdir(mode=0o700)
-    if root_host:
-        uid, gid = runtime_identity()
-        os.chown(scratch, uid, gid, follow_symlinks=False)
-
-
 def check_capture_reserve() -> None:
     """Poll filesystem capacity only; never traverse target-controlled output."""
     check_disk()
@@ -157,9 +139,9 @@ def docker_args(
         "--cpus",
         "2",
         "--memory",
-        "1536m",
+        INSTALL_MEMORY if network else RUN_MEMORY,
         "--memory-swap",
-        "1536m",
+        INSTALL_MEMORY if network else RUN_MEMORY,
         "--pids-limit",
         "256" if image == BROWSER_IMAGE else "128",
         "--cap-drop",
@@ -188,7 +170,7 @@ def docker_args(
         "--env",
         "PIP_NO_CACHE_DIR=1",
         "--env",
-        "TMPDIR=" + ("/output/tmp" if network else "/tmp"),
+        "TMPDIR=/tmp",
         "--env",
         "TERM=xterm-256color",
         "--env",
@@ -258,15 +240,6 @@ def capture(
     prepare_access: bool = False,
 ) -> list[dict]:
     check_disk()
-    if network:
-        try:
-            prepare_install_scratch(folder)
-        except (OSError, ValueError) as exc:
-            raise SandboxError(
-                "infrastructure: cannot prepare installation scratch: " + str(exc),
-                stage,
-                [],
-            ) from exc
     if prepare_access:
         try:
             prepare_sandbox_access(folder)
@@ -407,8 +380,165 @@ def installable_python_source(repo: Path) -> bool:
     return config.is_file() and "[metadata]" in config.read_text()
 
 
+def editable_source_install(command: str, repo: Path) -> str:
+    """Normalize only literal, simple local-source pip targets; preserve proposals."""
+    if any(
+        character in command
+        for character in ("$", "`", "\n", "\r", "*", "?", "~", "{", "}", "(", ")", "#")
+    ):
+        return command
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|<>")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return command
+    if not tokens or any(token and set(token) <= set(";&|<>") for token in tokens):
+        return command
+    if tokens[0] in {
+        "pip",
+        "pip3",
+        "pip3.11",
+        "/output/venv/bin/pip",
+        "/output/venv/bin/pip3",
+        "/output/venv/bin/pip3.11",
+    }:
+        install = 1
+    elif (
+        len(tokens) >= 4
+        and re.fullmatch(r"(?:/output/venv/bin/)?python(?:3(?:\.11)?)?", tokens[0])
+        and tokens[1:3] == ["-m", "pip"]
+    ):
+        install = 3
+    else:
+        return command
+    if len(tokens) <= install or tokens[install] != "install":
+        return command
+    value_options = {
+        "-e",
+        "--editable",
+        "-r",
+        "--requirement",
+        "-c",
+        "--constraint",
+        "--build-constraint",
+        "--upgrade-strategy",
+        "--target",
+        "-t",
+        "--prefix",
+        "--root",
+        "--platform",
+        "--python-version",
+        "--implementation",
+        "--abi",
+        "--index-url",
+        "-i",
+        "--extra-index-url",
+        "--find-links",
+        "-f",
+        "--trusted-host",
+        "--config-settings",
+        "-C",
+        "--global-option",
+        "--install-option",
+        "--cache-dir",
+        "--timeout",
+        "--retries",
+        "--proxy",
+        "--cert",
+        "--client-cert",
+        "--log",
+        "--report",
+        "--group",
+        "--only-binary",
+        "--no-binary",
+        "--progress-bar",
+        "--root-user-action",
+    }
+    flags = {
+        "--upgrade",
+        "-U",
+        "--pre",
+        "--no-deps",
+        "--no-build-isolation",
+        "--force-reinstall",
+        "--ignore-installed",
+        "--no-cache-dir",
+        "--prefer-binary",
+        "--user",
+        "--break-system-packages",
+        "--compile",
+        "--no-compile",
+        "--use-pep517",
+        "--no-use-pep517",
+        "--require-hashes",
+        "--dry-run",
+        "--ignore-requires-python",
+    }
+    normalized = tokens[: install + 1]
+    position = install + 1
+    changed = False
+    positional = False
+    while position < len(tokens):
+        token = tokens[position]
+        if not positional and token == "--":
+            normalized.append(token)
+            position += 1
+            positional = True
+            continue
+        if not positional and token.startswith("-"):
+            option, equal, value = token.partition("=")
+            if option in value_options:
+                normalized.append(token)
+                if not equal:
+                    if position + 1 >= len(tokens):
+                        return command
+                    normalized.append(tokens[position + 1])
+                    position += 1
+            elif token in flags or re.fullmatch(r"-(?:q+|v+)", token):
+                normalized.append(token)
+            elif token.startswith("-e") and len(token) > 2:
+                normalized.append(token)
+            else:
+                return command
+            position += 1
+            continue
+        target = re.sub(r"\[[A-Za-z0-9_,.-]+\]$", "", token)
+        directory = None
+        if ":" not in target:
+            if target == "/output/repo":
+                directory = repo
+            elif target.startswith("/output/repo/"):
+                directory = repo / target[len("/output/repo/") :]
+            elif not target.startswith("/"):
+                directory = repo / target
+        try:
+            local = (
+                directory is not None
+                and directory.resolve().is_relative_to(repo.resolve())
+                and directory.is_dir()
+                and not any(
+                    (directory / name).is_symlink()
+                    for name in ("setup.py", "pyproject.toml", "setup.cfg")
+                )
+                and installable_python_source(directory)
+            )
+        except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+            local = False
+        if local and not positional:
+            normalized.append("-e")
+            changed = True
+        elif local and positional:
+            # Inserting an option after -- changes pip semantics; leave this command alone.
+            return command
+        normalized.append(token)
+        position += 1
+    return shlex.join(normalized) if changed else command
+
+
 def source_install_commands(plan: Plan, repo: Path) -> list[str]:
-    commands = list(plan.install)
+    commands = [editable_source_install(command, repo) for command in plan.install]
     local_install = False
     for command in commands:
         if not re.search(r"\bpip(?:3)?\s+install\b", command):
@@ -425,6 +555,9 @@ def source_install_commands(plan: Plan, repo: Path) -> list[str]:
     if installable_python_source(repo) and not local_install:
         commands.append("python -m pip install -e .")
     return commands
+
+
+PIP_SHIMS = "import os\nfrom pathlib import Path\ndirectory=Path('/output/venv/bin')\nscript='#!/bin/sh\\nexec /output/venv/bin/python -m pip \"$@\"\\n'\nfor name in ('pip','pip3','pip3.11'):\n    descriptor=os.open(directory/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0),0o755)\n    with os.fdopen(descriptor,'w',encoding='utf-8') as output:\n        output.write(script)\n"
 
 
 def materialize_demo_files(plan: Plan, folder: Path) -> None:
@@ -484,6 +617,7 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
     # exFAT does not implement POSIX permissions; Docker Desktop exposes this mount writable.
     setup = [
         "/usr/local/bin/python -m venv --without-pip --system-site-packages /output/venv",
+        "/usr/local/bin/python -I -c " + shlex.quote(PIP_SHIMS),
         *source_install_commands(plan, folder / "repo"),
     ]
     installed = capture(
@@ -575,12 +709,14 @@ def run_plan(plan: Plan, folder: Path, deadline: float) -> dict:
             "uid": runtime_identity()[0],
             "gid": runtime_identity()[1],
             "cpus": 2,
-            "memory": "1536m",
+            "memory": RUN_MEMORY,
+            "install_memory": INSTALL_MEMORY,
+            "run_memory": RUN_MEMORY,
             "pids": 128,
             "browser_pids": 256 if plan.project_type == "web app" else None,
             "install_tmp_bytes": INSTALL_TMP_BYTES,
             "run_tmp_bytes": RUN_TMP_BYTES,
-            "install_tmpdir": "/output/tmp",
+            "install_tmpdir": "/tmp",
             "install_disk_quota_bytes": None,
             "data_filesystem_reserve_bytes": MIN_FREE,
             "disk_reserve_poll_seconds": 1,

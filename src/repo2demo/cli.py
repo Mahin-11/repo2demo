@@ -13,6 +13,7 @@ from .security import DATA, scrub
 
 
 FAILURE_HINTS = {
+    "needs input data": "This repository needs input assets. Choose a bundled/public fixture or a data-free operation; missing media is not a successful demo.",
     "install error": "Inspect install-events.json or failed-events-*.json in the evidence directory. The target may need unsupported build tools or packages.",
     "needs credentials/GPU": "Choose a credential-free CPU example. Host keys and GPUs are never forwarded to a target repository.",
     "timeout": "Inspect the last completed stage and attempt log. --timeout accepts up to 3600 seconds when a longer bounded run is appropriate.",

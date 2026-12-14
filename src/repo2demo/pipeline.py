@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from .compose import compose
+from .diagnostics import failure_excerpt
 from .execute import BROWSER_IMAGE, IMAGE, SandboxError, run_plan
 from .ingest import ingest, remove_snapshot, snapshot
 from .llm import LLM
@@ -215,7 +216,9 @@ def _run(
                     if isinstance(exc, PlanError):
                         previous_plan = exc.candidate
                         entry["plan"] = exc.candidate
-                    error = scrub(str(exc))
+                    error = failure_excerpt(
+                        str(exc), exc.events if isinstance(exc, SandboxError) else None
+                    )
                     category = str(classify(error, stage))
                     entry.update(
                         stage=stage,
@@ -246,6 +249,7 @@ def _run(
                     )
                     if category in {
                         "needs credentials/GPU",
+                        "needs input data",
                         "infrastructure unavailable",
                         "timeout",
                     }:
